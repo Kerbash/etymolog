@@ -1,10 +1,10 @@
 import React, { useCallback } from 'react';
-import { useProcessingLockModal } from 'cyber-components/graphics/loading/processingLockModal/processingLockModal';
+import { useProcessingLockModal } from '@vendor/cyber-components/graphics/loading/processingLockModal/processingLockModal';
 import ProcessingLockModalProgressContent, {
     type ProcessingProgressHandle,
-} from 'cyber-components/graphics/loading/processingLockModalProgressContent/ProcessingLockModalProgressContent';
+} from '@vendor/cyber-components/graphics/loading/processingLockModalProgressContent/ProcessingLockModalProgressContent';
 import { useEtymolog } from '../../db';
-import { downloadBlob } from 'utils-func/graphic/export';
+import { downloadBlob } from '@vendor/utils-func/graphic/export';
 import { exportAsJson, exportAsImage, importFromJson, importFromImage } from '../../db/exportImport';
 import type { ImportReport } from '../../db/exportImport/types';
 import { useNotify } from '../shared';

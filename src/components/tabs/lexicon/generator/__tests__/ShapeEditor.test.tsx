@@ -58,7 +58,7 @@ function patternInputs(): HTMLInputElement[] {
 }
 
 function weightInputs(): HTMLInputElement[] {
-    return Array.from(view.container.querySelectorAll<HTMLInputElement>('input[type="number"]'));
+    return Array.from(view.container.querySelectorAll<HTMLInputElement>('input[inputmode="decimal"]'));
 }
 
 /** A `<select>` located by the text of the `<label for>` that names it. */
@@ -352,17 +352,35 @@ describe('ShapeEditor — weights', () => {
         expect(templates()[0].weight).toBe(6);
     });
 
-    it('treats a value that overflows to Infinity as out of range', async () => {
-        // A `type="number"` input happily holds `1e999`, and `Number()` of it
-        // is `Infinity` — which fails `Number.isFinite` but is a RANGE problem,
-        // not a "that is not a number" problem, and has to read as one.
+    it('refuses exponent notation ("1e999", "5e") as not a number, and persists nothing', async () => {
+        // A raw `type="number"` input happily held `1e999` (Infinity) and `5e`;
+        // the weight is a text field now and the shared strict parser refuses
+        // anything that is not plain digits.
         open();
         type(weightInputs()[0], '1e999');
         await waitForWrite();
 
-        expect(view.text()).toContain('How often must be between');
-        expect(view.text()).not.toContain('How often must be a number');
+        expect(view.text()).toContain('How often must be a number between');
         expect(templates()[0].weight).toBe(6);
+
+        type(weightInputs()[0], '5e');
+        await waitForWrite();
+        expect(view.text()).toContain('How often must be a number between');
+        expect(weightInputs()[0].value).toBe('5e'); // what was typed is never rewritten
+        expect(templates()[0].weight).toBe(6);
+    });
+
+    it('is not a spinner: a text field the mouse wheel cannot change', () => {
+        open();
+        for (const input of weightInputs()) expect(input.type).toBe('text');
+    });
+
+    it('accepts a decimal weight', async () => {
+        open();
+        type(weightInputs()[1], '2.5');
+        await waitForWrite();
+        expect(templates()[1].weight).toBe(2.5);
+        expect(view.text()).not.toContain('How often must be');
     });
 
     it('says nothing at all while the weight is fine', () => {

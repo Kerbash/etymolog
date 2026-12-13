@@ -10,6 +10,8 @@
  * rather than reimplemented.
  */
 
+export { useMediaQuery } from './hooks/useMediaQuery';
+
 export { default as PageHeader } from './pageHeader';
 export { default as NotFoundNotice } from './notFound';
 export type { NotFoundNoticeProps } from './notFound';

@@ -17,7 +17,7 @@
 
 import classNames from "classnames";
 
-import { SmartForm, useSmartForm } from "smart-form/smartForm";
+import { SmartForm, useSmartForm } from "@vendor/smart-form/smartForm";
 
 import type { Glyph } from "../../../db";
 import { FormActionBar } from "../../shared";

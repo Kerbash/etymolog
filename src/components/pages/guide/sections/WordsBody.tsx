@@ -32,7 +32,10 @@ export default function WordsBody({ slug }: { slug: string }) {
                     <ul className={styles.bullets}>
                         <li>
                             <strong>Pronunciation</strong> is the heart of a word — type it in IPA. It
-                            drives auto-spelling and is what the charts and generator speak in.
+                            drives auto-spelling and is what the charts and generator speak in. Tapping
+                            the field opens the <strong>IPA picker</strong>: pick sounds from the
+                            consonant and vowel charts, from your own <em>Mine</em> sounds, or by
+                            searching a spelling like &quot;sh&quot;.
                         </li>
                         <li>
                             <strong>Auto-spell vs Native</strong> — leave auto-spell on and Etymolog

@@ -12,7 +12,7 @@
 
 import { useEffect, useMemo, useState } from 'react';
 
-import EmptyState from 'cyber-components/display/emptyState';
+import EmptyState from '@vendor/cyber-components/display/emptyState';
 
 import { useEtymolog } from '../../../db/context/etymologContext';
 import type { GraphemeComplete, PhraseTranslationResult } from '../../../db/types';

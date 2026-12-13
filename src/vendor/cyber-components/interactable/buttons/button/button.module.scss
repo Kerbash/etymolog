@@ -1,0 +1,27 @@
+@layer defaults {
+    .button {
+        display: inline-grid;
+        place-items: center;
+        width: fit-content;
+        color: var(--interactive-base);
+
+        font-size: 1em;
+
+        text-decoration: none;
+
+        // Smoothly fade between enabled/disabled looks (the disabled state
+        // is toggled via the `.disabled` class for `appearDisabled`, or the
+        // `:disabled` pseudo for a native-disabled button).
+        transition: opacity 0.25s ease-out, filter 0.25s ease-out;
+
+        &:disabled, &.disabled {
+            opacity: 0.3;
+            cursor: not-allowed;
+            filter: grayscale(1);
+        }
+
+        // Variants (primary/secondary/custom/outline/danger) live in
+        // button.variants.module.scss. `//` not `/* */` so the note is
+        // stripped at compile time instead of shipping in every page's CSS.
+    }
+}

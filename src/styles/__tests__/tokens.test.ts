@@ -47,12 +47,24 @@ import { join, relative, resolve, sep } from 'node:path';
 const SRC = resolve(__dirname, '..', '..');
 const SCANNED_EXTENSIONS = ['.css', '.scss', '.ts', '.tsx'];
 
+/**
+ * `src/vendor/` is deliberately NOT scanned. It holds the UI / form library this
+ * app builds on (see `src/vendor/README.md`), and a library follows different
+ * house rules from the app: its components expose optional tuning knobs as
+ * custom properties with a fallback (`var(--gallery-gap, 1rem)`, `--shimmer-base`),
+ * which invariants 1 and 2 would flag by design, and a few carry fixed utility
+ * colours. The ratchet exists to keep the APP themeable; it is the app's
+ * stylesheets and components that must paint with `index.css` tokens only.
+ */
+const VENDORED_DIR = 'vendor';
+
 /** Every scanned file under src/, as POSIX-style paths relative to src/. */
 function collectFiles(dir: string, acc: string[] = []): string[] {
     for (const entry of readdirSync(dir)) {
         const full = join(dir, entry);
         if (statSync(full).isDirectory()) {
             if (entry === 'node_modules') continue;
+            if (dir === SRC && entry === VENDORED_DIR) continue;
             collectFiles(full, acc);
             continue;
         }
@@ -195,7 +207,7 @@ describe('token ratchet — definitions', () => {
         expect(FILES).toContain(INDEX_CSS_KEY);
     });
 
-    it('index.css defines the complete CLAUDE.md semantic set', () => {
+    it('index.css defines the complete semantic set', () => {
         // Spot-check the names most likely to be dropped in a future edit —
         // the ones with no consumer TODAY are exactly the ones that quietly
         // disappear and then break the first component that reaches for them.
@@ -218,7 +230,7 @@ describe('token ratchet — definitions', () => {
     });
 
     it('index.css defines all 16 shape tokens', () => {
-        // Mirrors SHAPE_TOKEN_NAMES in apps/nochi/src/styles/themeTokens.ts.
+        // The shape-token family the vendored components rely on.
         const shape = [
             '--radius-surface', '--radius-control', '--radius-pill', '--radius-chip', '--radius-media',
             '--shadow-surface', '--shadow-raised', '--shadow-overlay',

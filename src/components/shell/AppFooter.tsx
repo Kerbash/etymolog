@@ -1,4 +1,4 @@
-import BasicFooter from 'cyber-components/layout/basic/footer/footer';
+import BasicFooter from '@vendor/cyber-components/layout/basic/footer/footer';
 
 import { formatBuildStamp } from '../../config/version';
 import { PersistenceStatusText } from './PersistenceStatus';
@@ -20,7 +20,7 @@ export default function AppFooter() {
                     {/* Full build stamp (version · commit · build time) rather
                         than the bare version: "which build is this?" is
                         unanswerable from a semver alone once two builds share
-                        it. See VERSIONING.md. */}
+                        it. */}
                     Etymolog {formatBuildStamp()} — an open-source conlang lexicon and script
                     management tool.
                 </span>

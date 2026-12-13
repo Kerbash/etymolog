@@ -85,7 +85,7 @@ describe('migration registry', () => {
         expect(MIGRATIONS.map(m => m.version)).toEqual(
             Array.from({ length: CURRENT_SCHEMA_VERSION }, (_, i) => i + 1)
         );
-        expect(CURRENT_SCHEMA_VERSION).toBe(9);
+        expect(CURRENT_SCHEMA_VERSION).toBe(10);
     });
 
     it('only the table rebuilds (v6 lexicon_ancestry, v9 grapheme_glyphs) need foreign keys off', () => {
@@ -169,9 +169,11 @@ describe('runMigrations across every legacy fixture', () => {
                     'variant_groups', 'grapheme_variants', 'grapheme_glyphs', 'block_scheme', 'phonemes',
                     'lexicon', 'lexicon_spelling', 'lexicon_ancestry',
                     'lexicon_ancestry_closure', 'lexicon_meanings', 'lexicon_folders',
+                    'glyph_pieces',
                 ]) {
                     expect(tableExists(db, table), table).toBe(true);
                 }
+                expect(columnExists(db, 'glyph_pieces', 'svg_data')).toBe(true);
                 expect(columnExists(db, 'glyphs', 'category')).toBe(true);
                 expect(columnExists(db, 'graphemes', 'category')).toBe(true);
                 expect(columnExists(db, 'glyphs', 'folder_id')).toBe(true);
@@ -305,7 +307,7 @@ describe('specific migration behaviours', () => {
         expect(fkViolations(db)).toBeGreaterThan(0);
 
         const result = runMigrations(db);
-        expect(result.applied).toEqual([6, 7, 8, 9]);
+        expect(result.applied).toEqual([6, 7, 8, 9, 10]);
         expect(fkViolations(db)).toBe(0);
         // The repair resyncs the derived spelling index from the (repaired) glyph_order.
         const expectedSpellingRows = [glyphOrderOf(db, 1), glyphOrderOf(db, 2)]
@@ -423,7 +425,7 @@ describe('migration v7 (nested folders) on a populated v6 database', () => {
     it('applies exactly v7 (then v8) and adds the folders table + column, data intact', async () => {
         const db = await openPopulatedV6();
         const result = runMigrations(db);
-        expect(result).toEqual({ from: 6, to: CURRENT_SCHEMA_VERSION, applied: [7, 8, 9] });
+        expect(result).toEqual({ from: 6, to: CURRENT_SCHEMA_VERSION, applied: [7, 8, 9, 10] });
 
         expect(tableExists(db, 'lexicon_folders')).toBe(true);
         expect(columnExists(db, 'lexicon', 'folder_id')).toBe(true);
@@ -491,7 +493,7 @@ describe('migration v8 (glyph + grapheme folders) on a populated v7 database', (
     it('applies exactly v8 and adds the two folder tables + columns, data intact', async () => {
         const db = await openPopulatedV7();
         const result = runMigrations(db);
-        expect(result).toEqual({ from: 7, to: CURRENT_SCHEMA_VERSION, applied: [8, 9] });
+        expect(result).toEqual({ from: 7, to: CURRENT_SCHEMA_VERSION, applied: [8, 9, 10] });
 
         expect(tableExists(db, 'glyph_folders')).toBe(true);
         expect(tableExists(db, 'grapheme_folders')).toBe(true);
@@ -522,7 +524,7 @@ describe('migration v8 (glyph + grapheme folders) on a populated v7 database', (
     it('is a full path from v6: preV6 migrates straight to the current version', async () => {
         const db = await openFixture('preV6');
         const result = runMigrations(db);
-        expect(result).toEqual({ from: 5, to: CURRENT_SCHEMA_VERSION, applied: [6, 7, 8, 9] });
+        expect(result).toEqual({ from: 5, to: CURRENT_SCHEMA_VERSION, applied: [6, 7, 8, 9, 10] });
         expect(tableExists(db, 'glyph_folders')).toBe(true);
         expect(tableExists(db, 'grapheme_folders')).toBe(true);
     });
@@ -554,7 +556,7 @@ describe('migration v9 (grapheme variants) on a populated v8 database', () => {
 
     it('applies exactly v9 and gives each grapheme one default variant holding its glyph rows', async () => {
         const db = await openV8();
-        expect(runMigrations(db)).toEqual({ from: 8, to: CURRENT_SCHEMA_VERSION, applied: [9] });
+        expect(runMigrations(db)).toEqual({ from: 8, to: CURRENT_SCHEMA_VERSION, applied: [9, 10] });
 
         const variants = db.exec(
             'SELECT grapheme_id, name, is_default, sort_order, group_id FROM grapheme_variants ORDER BY grapheme_id'
@@ -623,7 +625,7 @@ describe('migration v9 (grapheme variants) on a populated v8 database', () => {
             raw.run('INSERT INTO grapheme_glyphs (id, grapheme_id, glyph_id, position) VALUES (7, 99, 1, 0)');
             raw.run('PRAGMA foreign_keys = ON');
         });
-        expect(runMigrations(db).applied).toEqual([9]);
+        expect(runMigrations(db).applied).toEqual([9, 10]);
         expect(scalar(db, 'SELECT COUNT(*) FROM grapheme_glyphs WHERE grapheme_id = 99')).toBe(0);
         expect(count(db, 'grapheme_glyphs')).toBe(3);
         expect(fkViolations(db)).toBe(0);
@@ -693,5 +695,39 @@ describe('migration v9 (grapheme variants) on a populated v8 database', () => {
         expect(scalar(db, 'SELECT COUNT(*) FROM grapheme_variants WHERE grapheme_id = 2')).toBe(0);
         expect(scalar(db, 'SELECT COUNT(*) FROM grapheme_glyphs WHERE grapheme_id = 2')).toBe(0);
         expect(fkViolations(db)).toBe(0);
+    });
+});
+
+describe('schema v10: glyph_pieces', () => {
+    const openV8 = async (): Promise<Database> => openFresh(await buildV8Bytes(MIGRATIONS));
+    const masterSql = (db: Database, type: 'table' | 'index', name: string): string | undefined =>
+        db.exec(`SELECT sql FROM sqlite_master WHERE type = '${type}' AND name = '${name}'`)[0]?.values[0]?.[0] as
+            | string
+            | undefined;
+
+    it('adds an empty, usable glyph_pieces table when migrating up', async () => {
+        const db = await openV8();
+        expect(tableExists(db, 'glyph_pieces')).toBe(false);
+        runMigrations(db); // v8 → 10 applies [9, 10]
+        expect(readUserVersion(db)).toBe(CURRENT_SCHEMA_VERSION);
+        expect(tableExists(db, 'glyph_pieces')).toBe(true);
+        expect(count(db, 'glyph_pieces')).toBe(0);
+        // The table is real and writable.
+        db.run("INSERT INTO glyph_pieces (name, svg_data) VALUES ('P1', '<svg/>')");
+        expect(count(db, 'glyph_pieces')).toBe(1);
+        expect(scalar(db, "SELECT name FROM glyph_pieces WHERE id = 1")).toBe('P1');
+        expect(fkViolations(db)).toBe(0);
+    });
+
+    it('fresh and migrated sqlite_master text match for glyph_pieces', async () => {
+        const fresh = await openFresh();
+        const migrated = await openV8();
+        runMigrations(migrated);
+        expect(masterSql(fresh, 'table', 'glyph_pieces')).toBeDefined();
+        expect(masterSql(migrated, 'table', 'glyph_pieces')).toBe(masterSql(fresh, 'table', 'glyph_pieces'));
+        expect(masterSql(migrated, 'index', 'idx_glyph_pieces_name')).toBe(
+            masterSql(fresh, 'index', 'idx_glyph_pieces_name'),
+        );
+        expect(schemaFingerprint(migrated)).toEqual(schemaFingerprint(fresh));
     });
 });

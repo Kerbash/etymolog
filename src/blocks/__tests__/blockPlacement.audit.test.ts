@@ -1,5 +1,5 @@
 /**
- * Reviewer audit for BLOCK_PLACEMENT_PLAN.md — the owner's scenario end to
+ * Block placement audit — a scenario end to
  * end: a square sign in a FLAT box. With `fit` it shrinks to the box height
  * and sits centred; pinned `bottom` with `fill` it spans the box width and
  * spills upward, measured up to the block's own edge.

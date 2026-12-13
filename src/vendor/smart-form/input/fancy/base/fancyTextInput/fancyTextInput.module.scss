@@ -1,0 +1,309 @@
+/* FancyTextInput.module.scss - Base styles for fancy input variants */
+
+/**
+ * Base fancy text input container
+ *
+ * This class provides the foundation for all fancy input variants.
+ * It includes:
+ * - Layout structure (flexbox container)
+ * - Border and background theming
+ * - Focus states and transitions
+ * - Common positioning for child elements
+ *
+ * CSS Custom Properties (can be overridden):
+ * --input-border: Border and outline color
+ * --input-background: Background color of the input field
+ * --input-text: Text color inside the input
+ * --input-label: Label and character counter color
+ * --input-success: Success/valid state icon color
+ * --input-warning: Error/warning state color
+ * --input-outline-focus: Focus outline color
+ */
+.fancyTextInput {
+    /* Default color values - can be overridden via inline styles or parent CSS */
+    --input-border: var(--border-secondary);
+    --input-background: var(--surface-base);
+    --input-text: var(--text-primary);
+    --input-label: var(--text-primary-muted);
+    --input-success: var(--status-success);
+    --input-warning: var(--status-error);
+    --input-info: var(--status-info);
+    --input-outline-focus: var(--border-primary);
+
+    /* Layout */
+    width: 100%;
+    height: auto;
+    line-height: normal;
+    display: flex;
+    position: relative !important;
+    cursor: text;
+
+    /* Visual styling */
+    border: 1px solid var(--input-border);
+    background: var(--input-background);
+    border-radius: 0.5em;
+
+    /* Focus outline setup */
+    outline-offset: 2px;
+    outline: 0 solid var(--input-border);
+
+    /* Margin for warning messages */
+    &.showWarningMargin {
+        margin-bottom: 2em;
+    }
+
+    /* Hover state */
+    &:hover {
+        outline: 3px solid color-mix(in srgb, var(--input-outline-focus) 30%, transparent);
+    }
+
+    /* Focus state */
+    &:focus-within,
+    &:active {
+        outline: 3px solid var(--input-outline-focus);
+    }
+
+    /* Smooth transitions for all elements */
+    &,
+    * {
+        transition: transform 0.2s ease-in-out, border 0.2s ease-in-out, background 0.2s ease-in-out,
+        color 0.2s ease-in-out, opacity 0.2s ease-in-out, outline-width 0.06s ease-in-out,
+        outline-color 0.2s ease-in-out;
+    }
+
+    /* Required asterisk */
+    .requiredAstrisk {
+        color: var(--input-warning);
+    }
+
+    /* Validation/status icon */
+    .icon {
+        float: right;
+        color: var(--input-success) !important;
+        margin-right: var(--icon-shift, 0.5em);
+    }
+
+    /* Character counter */
+    .wordCounter {
+        position: absolute;
+        top: 100%;
+        right: 0;
+        color: var(--input-label);
+        font-size: 0.8em;
+        padding: 0 0.5em;
+        margin: 5px 0;
+    }
+
+    /* Warning/error message
+     *
+     * Anchored left-and-right so the box has a defined width — long messages
+     * wrap inside the field's footprint instead of bleeding past it. The
+     * `padding-right: 0.5em` matches the symmetric horizontal padding.
+     */
+    .warning {
+        position: absolute;
+        top: 100%;
+        left: 0;
+        right: 0;
+        color: var(--input-warning);
+        font-size: 0.8em;
+        padding: 0 0.5em;
+        margin: 5px 0;
+        box-sizing: border-box;
+    }
+
+    /* When the char counter is rendered to the right of the warning row,
+     * reserve roughly the counter's footprint so the warning wraps before
+     * it collides with text like "0 / 21". 5em (at the warning's own
+     * 0.8em font) clears counters up to "9999 / 9999" with margin to spare.
+     */
+    &:has(.wordCounter) .warning {
+        padding-right: 5em;
+    }
+
+    /* Label base styles (to be customized by variants) */
+    .label {
+        position: absolute;
+        color: var(--input-label);
+        opacity: 0.7;
+        padding: 0 1em;
+        pointer-events: none; // Prevent label from blocking input interactions
+    }
+
+    /* Input/textarea base styles */
+    .input {
+        color: var(--input-text);
+        font-size: inherit;
+        width: 100%;
+        height: 100%;
+        padding: 1em;
+        border-radius: 0.5em;
+        border: none;
+        outline: none;
+        background: transparent;
+    }
+
+    /* Description text */
+    .description {
+        margin: 0;
+        font-size: 0.875em;
+        color: var(--input-label);
+    }
+
+    /* Disabled state */
+    &:disabled,
+    &.disabled {
+        filter: grayscale(1);
+        cursor: not-allowed !important;
+    }
+
+    /* Read-only state */
+    &.readOnly {
+        border-color: transparent;
+        background: transparent;
+        cursor: default !important;
+
+        .input {
+            background-color: transparent;
+            cursor: default !important;
+
+            &::placeholder {
+                color: var(--text-primary-muted);
+            }
+        }
+
+        .label {
+            color: transparent;
+        }
+
+        &:hover {
+            border-color: transparent;
+            outline: none;
+        }
+
+        &.notEmpty .label {
+            color: var(--text-primary-muted);
+        }
+    }
+
+    /* Error state */
+    &.error {
+        outline: 0 solid var(--input-warning);
+        border-color: var(--input-warning);
+        background: var(--status-error-bg);
+
+        .input {
+            color: var(--input-warning);
+
+            &::placeholder {
+                color: var(--input-warning);
+            }
+        }
+
+        .icon {
+            color: var(--input-warning) !important;
+        }
+
+        .label {
+            color: var(--input-warning);
+        }
+
+        &:focus-within,
+        &:hover,
+        &:active {
+            outline: 3px solid var(--input-warning);
+        }
+    }
+
+    /* Success state — async validity confirmed (e.g. "code available").
+     * Mirrors `.error` but in the success token, and deliberately leaves the
+     * typed value at its normal colour (the value is GOOD, not flagged). */
+    &.success {
+        outline: 0 solid var(--input-success);
+        border-color: var(--input-success);
+        background: var(--status-success-bg);
+
+        .icon {
+            color: var(--input-success) !important;
+        }
+
+        .label {
+            color: var(--input-success);
+        }
+
+        // `.warning` (the message container) hardcodes the error colour via its
+        // always-applied layout class and outranks SmartNotification's own
+        // `.success` modifier in the cross-module cascade; re-point it here at
+        // higher specificity so the "available" notice text matches its check.
+        .warning {
+            color: var(--input-success);
+        }
+
+        &:focus-within,
+        &:hover,
+        &:active {
+            outline: 3px solid var(--input-success);
+        }
+    }
+
+    /* Info state — transient neutral status (e.g. "checking availability…"). */
+    &.info {
+        outline: 0 solid var(--input-info);
+        border-color: var(--input-info);
+        background: var(--status-info-bg);
+
+        .icon {
+            color: var(--input-info) !important;
+        }
+
+        .label {
+            color: var(--input-info);
+        }
+
+        .warning {
+            color: var(--input-info);
+        }
+
+        &:focus-within,
+        &:hover,
+        &:active {
+            outline: 3px solid var(--input-info);
+        }
+    }
+
+    /* Not empty state (to be customized by variants) */
+    &.notEmpty {
+        .input {
+            // Variants can add padding adjustments here
+        }
+
+        .label {
+            // Variants can add label transformation here
+        }
+
+        .requiredAstrisk {
+            color: inherit;
+        }
+    }
+
+    /**
+     * Autofill detection and styling
+     *
+     * Handles browser autofill styling to maintain consistent appearance
+     * when browsers auto-populate form fields.
+     */
+    &:has(.input:-webkit-autofill) {
+        border: 1px solid black;
+
+        .label {
+            color: black;
+        }
+
+        .icon {
+            position: absolute;
+            top: 50%;
+            transform: translateY(-50%);
+            right: 0;
+        }
+    }
+}

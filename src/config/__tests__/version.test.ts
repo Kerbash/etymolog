@@ -1,8 +1,8 @@
 /**
- * @fileoverview etymolog build-stamp wiring (VERSIONING.md).
+ * @fileoverview etymolog build-stamp wiring.
  *
- * Two things matter here and neither is covered by the shared
- * `packages/utils-func/version/buildStamp.test.ts`:
+ * Two things matter here and neither is covered by the generic build-stamp
+ * formatting helpers' own tests:
  *
  *  1. `APP_VERSION` really tracks package.json. It used to be a hand-written
  *     literal that had drifted a whole minor version away — and unlike a footer
@@ -40,7 +40,7 @@ describe('APP_VERSION', () => {
 describe('EXPORT_SCHEMA_VERSION', () => {
     it('is a number describing the envelope shape, independent of APP_VERSION', () => {
         expect(typeof EXPORT_SCHEMA_VERSION).toBe('number');
-        expect(EXPORT_SCHEMA_VERSION).toBe(4);
+        expect(EXPORT_SCHEMA_VERSION).toBe(5);
     });
 });
 

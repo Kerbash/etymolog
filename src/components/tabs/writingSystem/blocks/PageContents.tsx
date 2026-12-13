@@ -1,6 +1,6 @@
 /**
  * PageContents — the "On this page" jump links shown under the Blocks page
- * header (BLOCK_PLACEMENT_PLAN.md §5).
+ * header.
  *
  * A wrapped row of chip links, one per section, in the page's own render
  * order. Each link is a REAL `<a href="#id">` (so it reads and copies as an

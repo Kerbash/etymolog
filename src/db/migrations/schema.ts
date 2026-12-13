@@ -266,6 +266,9 @@ export function createSchema(database: Database): void {
     // database has NO row; the API returns the default scheme.
     createBlockSchemeTable(database);
 
+    // Saved reusable glyph parts (schema v10). Standalone, no FKs.
+    createGlyphPiecesTable(database);
+
     database.run(`PRAGMA user_version = ${CURRENT_SCHEMA_VERSION}`);
 
     dbLog.info(`Schema created (user_version ${CURRENT_SCHEMA_VERSION})`);
@@ -511,4 +514,23 @@ export function createBlockSchemeTable(database: Database): void {
             updated_at TEXT DEFAULT (datetime('now'))
         )
     `);
+}
+
+/**
+ * The `glyph_pieces` table (schema v10): reusable glyph parts the user saves
+ * from the glyph editor's palette ("My pieces"). A standalone table with no
+ * foreign keys — a piece is just a named 300-space `currentColor` SVG. Shared
+ * verbatim between `createSchema` and migration v10.
+ */
+export function createGlyphPiecesTable(database: Database): void {
+    database.run(`
+        CREATE TABLE IF NOT EXISTS glyph_pieces (
+            id INTEGER PRIMARY KEY AUTOINCREMENT,
+            name TEXT NOT NULL,
+            svg_data TEXT NOT NULL,
+            created_at TEXT DEFAULT (datetime('now')),
+            updated_at TEXT DEFAULT (datetime('now'))
+        )
+    `);
+    database.run(`CREATE INDEX IF NOT EXISTS idx_glyph_pieces_name ON glyph_pieces(name)`);
 }

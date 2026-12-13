@@ -1,7 +1,7 @@
-import Modal from 'cyber-components/container/modal/modal.tsx';
-import { SmartForm, useSmartForm } from 'smart-form/smartForm';
-import LabelShiftTextInput from 'smart-form/input/fancy/redditStyle/labelShiftTextInput/labelShiftTextInput';
-import TextInputValidatorFactory from 'smart-form/commonValidatorFactory/textValidatorFactory/textValidatorFactory';
+import Modal from '@vendor/cyber-components/container/modal/modal.tsx';
+import { SmartForm, useSmartForm } from '@vendor/smart-form/smartForm';
+import LabelShiftTextInput from '@vendor/smart-form/input/fancy/redditStyle/labelShiftTextInput/labelShiftTextInput';
+import TextInputValidatorFactory from '@vendor/smart-form/commonValidatorFactory/textValidatorFactory/textValidatorFactory';
 
 import { DialogPanel, FormActionBar } from '../../shared';
 import styles from './ConlangNameModal.module.scss';
@@ -22,7 +22,7 @@ const MAX_NAME_LENGTH = 100;
  * This is the FIRST input a new user ever meets, and until now it was a raw
  * `<input>` with an inline style, a placeholder and no `<label>` — announced by
  * a screen reader as "edit text, blank". It is a SmartForm now, like every
- * other form in the monorepo: `LabelShiftTextInput` carries a real label,
+ * other form in the app: `LabelShiftTextInput` carries a real label,
  * validation is declared rather than hand-rolled (`isValid` used to be a
  * `trim().length > 0` in the component), and the submit button is gated on
  * `formState.isSubmittable`.

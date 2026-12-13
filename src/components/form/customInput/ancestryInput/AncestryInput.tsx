@@ -3,12 +3,12 @@
 import styles from "./AncestryInput.module.scss";
 import classNames from "classnames";
 import { forwardRef, useCallback, useEffect, useId, useImperativeHandle, useMemo, useRef, useState } from "react";
-import type { registerFieldReturnType } from "smart-form/types";
+import type { registerFieldReturnType } from "@vendor/smart-form/types";
 import type { Lexicon, AncestryType, LexiconAncestorFormRow, LexiconAncestryNode } from "../../../../db/types";
-import IconButton from "cyber-components/interactable/buttons/iconButton/iconButton.tsx";
-import HoverToolTip from "cyber-components/interactable/information/hoverToolTip/hoverToolTip.tsx";
-import ReorderableList from "cyber-components/interactable/reorderableList";
-import SvgIcon from "cyber-components/graphics/decor/svgIcon/svgIcon";
+import IconButton from "@vendor/cyber-components/interactable/buttons/iconButton/iconButton.tsx";
+import HoverToolTip from "@vendor/cyber-components/interactable/information/hoverToolTip/hoverToolTip.tsx";
+import ReorderableList from "@vendor/cyber-components/interactable/reorderableList";
+import SvgIcon from "@vendor/cyber-components/graphics/decor/svgIcon/svgIcon";
 import AncestryPreviewTree from "./AncestryPreviewTree";
 import { useEditedSinceMount } from "../useEditedSinceMount";
 

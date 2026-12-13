@@ -1,0 +1,32 @@
+// horizontalDivider.module.scss
+.horizontalDivider {
+    width: 100%;
+    height: var(--line-height, 1px);
+    background-color: var(--line-color, var(--border-secondary));
+    border: none;
+    margin: var(--margin);
+
+    // Ensure it behaves like a block element
+    display: block;
+
+    // Utility modifiers (you can use these with className prop)
+    &.thin {
+        height: 1px;
+    }
+
+    &.thick {
+        height: 3px;
+    }
+
+    &.dashed {
+        background: none;
+        border-top: var(--line-height, 1px) dashed var(--line-color, var(--border-secondary));
+        height: 0;
+    }
+
+    &.dotted {
+        background: none;
+        border-top: var(--line-height, 1px) dotted var(--line-color, var(--border-secondary));
+        height: 0;
+    }
+}

@@ -63,8 +63,8 @@ describe('GuideLegend — counts', () => {
         const coverage = computeCoverage(FLOWING, []);
         const flavourTotal = coverage.flavour.present.length + coverage.flavour.missing.length;
 
-        expect(view.text()).toContain(`Flavour · ${flavourTotal}`);
-        expect(view.text()).not.toContain(`Flavour · ${flavourTotal} (0 in your script)`);
+        expect(view.text()).toContain(`Extra · ${flavourTotal}`);
+        expect(view.text()).not.toContain(`Extra · ${flavourTotal} (0 in your script)`);
     });
 
     it('adds the tail on avoid only when the script actually has one', () => {

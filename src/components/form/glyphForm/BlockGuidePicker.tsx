@@ -5,6 +5,7 @@
  */
 
 import { useId } from 'react';
+import { Link } from 'react-router-dom';
 
 import { describeBoxSize, type BlockGuideOption } from './blockGuide';
 
@@ -15,13 +16,35 @@ export interface BlockGuidePickerProps {
     /** The chosen option, or `null` for no guide. */
     chosen: BlockGuideOption | null;
     onChange: (key: string | null) => void;
+    /** Whether the script uses blocks — gates the "set up templates" hint. */
+    blocksEnabled?: boolean;
+    /** Resolved link to Writing System → Blocks (built via `url_mapping`). */
+    blocksHref?: string;
 }
 
 const NONE = '';
 
-export default function BlockGuidePicker({ options, chosen, onChange }: BlockGuidePickerProps) {
+export default function BlockGuidePicker({ options, chosen, onChange, blocksEnabled, blocksHref }: BlockGuidePickerProps) {
     const hintId = useId();
-    if (options.length === 0) return null;
+    if (options.length === 0) {
+        // Blocks are on for this script but no template exists yet: point the way
+        // instead of silently showing nothing. For scripts that don't use blocks,
+        // stay quiet (render nothing).
+        if (blocksEnabled) {
+            return (
+                <p className={styles.guideHint} data-block-guide-empty="">
+                    Block guide: no block templates yet —{' '}
+                    {blocksHref ? (
+                        <Link to={blocksHref}>set them up in Writing System → Blocks</Link>
+                    ) : (
+                        'set them up in Writing System → Blocks'
+                    )}
+                    .
+                </p>
+            );
+        }
+        return null;
+    }
 
     const templates: { id: string; name: string; boxes: BlockGuideOption[] }[] = [];
     for (const option of options) {

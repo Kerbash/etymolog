@@ -118,7 +118,7 @@ Every strategy advances by the cell (`utils/cell.ts` — `stepX = cellWidth + sp
 | `card` | 80 | 0 | 0 | The lexicon grid card's glyph band (with `fit="shrink"`) |
 ## Blocks
 
-A script with an enabled **block scheme** (`BLOCK_SCRIPT_PLAN.md`; roles + templates, one per script, stored in the `block_scheme` table) draws runs of spelling entries as ONE composed picture — an abugida syllable, a Mayan-style glyph block. The work happens in normalization, so every layout strategy, the core renderer and the interactive wrapper are unchanged: **a strategy sees one glyph per block** and positions it like any other glyph.
+A script with an enabled **block scheme** (roles + templates, one per script, stored in the `block_scheme` table) draws runs of spelling entries as ONE composed picture — an abugida syllable, a Mayan-style glyph block. The work happens in normalization, so every layout strategy, the core renderer and the interactive wrapper are unchanged: **a strategy sees one glyph per block** and positions it like any other glyph.
 
 **What composes.** Only `SpellingDisplayEntry[]` input (words, translator output, previews built from a spelling). `Glyph[]`, `GraphemeComplete[]`, `number[]` and pre-normalized `RenderableGlyph[]` never go through the engine — which is how the Script Maker's per-variant previews show exactly one variant. Within a spelling, `normalizeSpellingDisplay` runs `segmentEntries` (`src/blocks`, pure, first template wins):
 

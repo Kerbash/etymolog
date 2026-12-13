@@ -9,8 +9,8 @@
 
 import { useParams } from 'react-router-dom';
 
-import EmptyState from 'cyber-components/display/emptyState';
-import Button, { buttonStyles } from 'cyber-components/interactable/buttons/button';
+import EmptyState from '@vendor/cyber-components/display/emptyState';
+import Button, { buttonStyles } from '@vendor/cyber-components/interactable/buttons/button';
 import { Link } from 'react-router-dom';
 
 import { useEtymolog } from '../../../../db';

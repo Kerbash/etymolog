@@ -34,7 +34,7 @@ export type SvgAlign =
     | 'xMinYMax' | 'xMidYMax' | 'xMaxYMax';
 
 /**
- * How a nested source is placed in its cell (BLOCK_PLACEMENT_PLAN.md §2).
+ * How a nested source is placed in its cell.
  * Omitted ⇒ `xMidYMid meet` with no `overflow` — the exact bytes written before
  * placement existed. `scale: 'slice'` also writes `overflow="visible"` so the
  * sign spills past the cell instead of being cropped.

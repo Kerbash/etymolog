@@ -1,0 +1,153 @@
+.flex {
+    display: flex;
+}
+/* Flex Row */
+.flexRow {
+    @extend .flex;
+    flex-direction: row !important;
+}
+
+/* Flex Center */
+@mixin flexCenterTemplate($direction: column) {
+    display: flex;
+    flex-direction: $direction;
+    justify-content: center;
+    align-items: center;
+    align-content: center;
+}
+
+.flexCenter {
+    @include flexCenterTemplate();
+}
+
+/* Flex Column */
+
+.flexColumn {
+    @extend .flex;
+    flex-direction: column !important;
+}
+
+/* justify-content */
+.justifyContentStart {
+    justify-content: start;
+}
+
+.justifyContentEnd {
+    justify-content: end;
+}
+
+.justifyContentCenter {
+    justify-content: center;
+}
+
+.justifyContentSpaceBetween {
+    justify-content: space-between;
+}
+
+/* align-items */
+.alignItemsStart {
+    align-items: start !important;
+}
+
+.alignItemsEnd {
+    align-items: end !important;
+}
+
+.alignItemsCenter {
+    align-items: center !important;
+}
+
+/* Flex Grow */
+.flexGrow {
+    flex-grow: 1;
+}
+
+.flexShrink {
+    flex-shrink: 1;
+}
+
+.flexNoGrow {
+    flex-grow: 0;
+    flex-shrink: 0;
+    flex-basis: auto;
+}
+
+.flexNoShrink {
+    flex-shrink: 0;
+}
+
+/* Flex Gap */
+.flexGapXXS {
+    gap: 0.1em;
+}
+
+.flexGapXS {
+    gap: 0.25em;
+}
+
+.flexGapS {
+    gap: 0.5em;
+}
+
+.flexGapM {
+    gap: 1em;
+}
+
+.flexGapL {
+    gap: 1.6em;
+}
+
+.flexGapXL {
+    gap: 2.4em;
+}
+
+.flexGapXXL {
+    gap: 3.2em;
+}
+
+/* Flex Wrap */
+.flexWrap {
+    flex-wrap: wrap;
+}
+
+.flexWrapReverse {
+    flex-wrap: wrap-reverse;
+}
+
+.flexWrapNoWrap {
+    flex-wrap: nowrap;
+}
+
+/* Align Self */
+
+.alignSelfStart {
+    align-self: start;
+}
+.alignSelfEnd {
+    align-self: end;
+}
+.alignSelfCenter {
+    align-self: center;
+}
+.alignSelfStretch {
+    align-self: stretch;
+}
+.alignSelfBaseline {
+    align-self: baseline;
+}
+/* Justify Self */
+.justifySelfStart {
+    justify-self: start;
+}
+.justifySelfEnd {
+    justify-self: end;
+}
+.justifySelfCenter {
+    justify-self: center;
+}
+.justifySelfStretch {
+    justify-self: stretch;
+}
+.justifySelfBaseline {
+    justify-self: baseline;
+}

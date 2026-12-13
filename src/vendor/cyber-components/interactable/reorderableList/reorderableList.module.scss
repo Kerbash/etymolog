@@ -1,0 +1,24 @@
+// =============================================================================
+// reorderableList — structural only.
+//
+// The generic list deliberately imposes NO visual chrome (no borders, no
+// surfaces, no colours): the consumer styles its own rows via `renderItem`.
+// These rules only handle list-reset + the layout axis. Any colour that ever
+// lands here must come from a semantic token — never raw hex.
+// =============================================================================
+
+.list {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: flex;
+    flex-direction: column;
+}
+
+.item {
+    // Establishes a stacking + positioning context so the dragged row's
+    // `z-index` (set inline by the component while dragging) lifts it above
+    // its siblings. No visual styling — that's the consumer's row.
+    position: relative;
+    list-style: none;
+}

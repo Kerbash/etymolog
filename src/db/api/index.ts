@@ -119,6 +119,7 @@ import { wordSymbolApi } from './wordSymbolApi';
 import { folderApi, glyphFolderApi, graphemeFolderApi } from './folderApi';
 import { variantApi, variantGroupApi } from './variantApi';
 import { blockSchemeApi } from './blockSchemeApi';
+import { pieceApi } from './pieceApi';
 
 /**
  * Complete Etymolog API.
@@ -139,10 +140,12 @@ export const etymologApi = {
     variantGroup: variantGroupApi,
     variant: variantApi,
     blockScheme: blockSchemeApi,
+    piece: pieceApi,
 } as const;
 
 // Re-export individual APIs for direct access if needed
-export { glyphApi, graphemeApi, phonemeApi, settingsApi, databaseApi, lexiconApi, phraseApi, wordSymbolApi, folderApi, glyphFolderApi, graphemeFolderApi, variantApi, variantGroupApi, blockSchemeApi };
+export { glyphApi, graphemeApi, phonemeApi, settingsApi, databaseApi, lexiconApi, phraseApi, wordSymbolApi, folderApi, glyphFolderApi, graphemeFolderApi, variantApi, variantGroupApi, blockSchemeApi, pieceApi };
+export type { PieceApi, CreateGlyphPieceRequest, UpdateGlyphPieceRequest, GlyphPieceListResponse } from './pieceApi';
 
 // Re-export utility functions
 export { getCurrentSettings, subscribeToSettings, initDatabase };

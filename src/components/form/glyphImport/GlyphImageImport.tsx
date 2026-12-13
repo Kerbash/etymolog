@@ -18,8 +18,8 @@
 import classNames from 'classnames';
 import { useCallback, useId, useRef, useState } from 'react';
 
-import Button from 'cyber-components/interactable/buttons/button';
-import { flex, sizing } from 'utils-styles';
+import Button from '@vendor/cyber-components/interactable/buttons/button';
+import { flex, sizing } from '@vendor/utils-styles';
 
 import { importFileToGlyphSvg, type GlyphImportMode } from './rasterToGlyphSvg';
 

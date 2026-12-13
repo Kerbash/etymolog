@@ -1,10 +1,10 @@
 import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import classNames from 'classnames';
-import { flex } from 'utils-styles';
+import { flex } from '@vendor/utils-styles';
 
-import Button, { buttonStyles } from 'cyber-components/interactable/buttons/button';
-import QuickFactsRow from 'cyber-components/display/quickFactsRow';
+import Button, { buttonStyles } from '@vendor/cyber-components/interactable/buttons/button';
+import QuickFactsRow from '@vendor/cyber-components/display/quickFactsRow';
 
 import ConlangNameModal from './ConlangNameModal.tsx';
 import { ImportButton } from '../../exportImport/ExportImportButtons.tsx';

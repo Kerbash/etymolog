@@ -3,7 +3,7 @@
  * ---------------
  * "Other forms" of the grapheme form: every visual form of the sign besides
  * the default one. Same sound, different look — a block layout picks the form
- * by its variant group (see `BLOCK_SCRIPT_PLAN.md` §0).
+ * by its variant group.
  *
  * One card per {@link VariantDraft}: a name, a group `<select>` (+ "Manage
  * groups…", which opens the shared {@link VariantGroupsDialog}), the form's
@@ -20,8 +20,8 @@
 
 import { useCallback, useId, useRef, useState } from "react";
 
-import IconButton from "cyber-components/interactable/buttons/iconButton/iconButton.tsx";
-import Button, { buttonStyles } from "cyber-components/interactable/buttons/button";
+import IconButton from "@vendor/cyber-components/interactable/buttons/iconButton/iconButton.tsx";
+import Button, { buttonStyles } from "@vendor/cyber-components/interactable/buttons/button";
 
 import { useEtymolog, type Glyph } from "../../../db";
 import VariantGroupsDialog from "../../tabs/grapheme/variantGroups/VariantGroupsDialog";

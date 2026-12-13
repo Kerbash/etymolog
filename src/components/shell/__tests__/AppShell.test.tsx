@@ -281,3 +281,46 @@ describe('AppShell — unsaved changes', () => {
         expect(pathname()).toBe('/script-maker');
     });
 });
+
+describe('AppShell — guide tooltip on start-up', () => {
+    /** The guide button's tooltip wrapper names the tooltip only while it is open. */
+    const guideTipOpen = () => {
+        const button = container.querySelector('[aria-label="Open the guide"]');
+        return !!button?.parentElement?.hasAttribute('aria-describedby');
+    };
+
+    afterEach(() => {
+        vi.useRealTimers();
+    });
+
+    it('opens on its own and closes after 10 seconds', async () => {
+        vi.useFakeTimers();
+        const { GUIDE_HINT_MS, resetGuideHintForTests } = await import('../AppHeader');
+        resetGuideHintForTests();
+        mount('/lexicon');
+        expect(guideTipOpen()).toBe(true);
+        expect(document.body.textContent).toContain('Guide');
+
+        act(() => {
+            vi.advanceTimersByTime(GUIDE_HINT_MS - 1);
+        });
+        expect(guideTipOpen()).toBe(true);
+
+        act(() => {
+            vi.advanceTimersByTime(1);
+        });
+        expect(guideTipOpen()).toBe(false);
+    });
+
+    it('shows once per page load — remounting the shell (back from /guide) does not reopen it', async () => {
+        const { resetGuideHintForTests } = await import('../AppHeader');
+        resetGuideHintForTests();
+        mount('/lexicon');
+        expect(guideTipOpen()).toBe(true);
+
+        act(() => root.unmount());
+        root = createRoot(container);
+        mount('/lexicon');
+        expect(guideTipOpen()).toBe(false);
+    });
+});

@@ -1,0 +1,155 @@
+// Confirmation overlay styles for Modal's built-in confirm-close behavior
+
+// Overlay that covers the modal content
+.confirmationOverlay {
+    position: fixed;
+    inset: 0;
+    z-index: 100;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+// Semi-transparent backdrop for the confirmation overlay
+.confirmationBackdrop {
+    position: absolute;
+    inset: 0;
+    background-color: rgba(0, 0, 0, 0.6);
+    backdrop-filter: blur(2px);
+    cursor: pointer;
+}
+
+.confirmationPanel {
+    position: relative;
+    z-index: 1;
+    padding: 1.5em;
+    background-color: var(--surface-overlay);
+    border-radius: 0.5em;
+    border: 2px solid var(--status-warning);
+    color: var(--text-primary);
+
+    max-width: 400px;
+    width: 90%;
+
+    text-align: center;
+
+    // Animation
+    animation: slideIn 0.2s ease-out;
+}
+
+// `frame="inline"` modifier — the panel is the whole dialog, mounted directly
+// as a <Modal>'s content. The modal panel owns the entrance/exit transition
+// (300ms scale + opacity) and the grid centering, so the entrance animation is
+// dropped (it would run on top of the modal's) and the width is stated against
+// the modal panel box instead of the viewport (`width: 90%` resolves against an
+// indefinite grid-item width there). Declared AFTER `.confirmationPanel` so the
+// equal-specificity overrides land.
+.confirmationPanelInline {
+    width: 400px;
+    max-width: 100%;
+    box-sizing: border-box;
+    animation: none;
+}
+
+@keyframes slideIn {
+    from {
+        opacity: 0;
+        transform: scale(0.95);
+    }
+    to {
+        opacity: 1;
+        transform: scale(1);
+    }
+}
+
+.confirmationTitle {
+    margin: 0;
+    font-size: 1.25rem;
+    font-weight: 600;
+    color: var(--text-primary);
+}
+
+.confirmationMessage {
+    margin: 0;
+    font-size: 0.95rem;
+    color: var(--text-secondary-muted);
+    line-height: 1.5;
+}
+
+.confirmationExtra {
+    display: flex;
+    flex-direction: column;
+    gap: 0.5em;
+}
+
+.buttonContainer {
+    justify-content: center;
+    margin-top: 0.5em;
+}
+
+.cancelButton {
+    padding: 0.5em 1em;
+    border: 1px solid var(--border-secondary);
+    border-radius: 0.25em;
+    background-color: var(--surface-base);
+
+    &:hover {
+        background-color: var(--status-error-bg);
+        border-color: var(--status-error);
+    }
+}
+
+// Hover fills with the solid `--status-warning` slab, so the label needs a
+// colour measured AGAINST that slab. It used to be `--surface-base`, which is
+// translucent (alpha 0.55) — the amber read straight through it and the label
+// landed under AA on several palettes (worst ≈3.1:1). `--bg-primary` is the
+// polarity-inverting chrome token the shared Button danger variant already
+// paints on a status slab (`button.variants.module.scss` `.danger`), and it
+// measures ≥4.5:1 on both the light and dark palettes.
+.confirmButton {
+    padding: 0.5em 1em;
+    border: 1px solid var(--status-warning);
+    border-radius: 0.25em;
+    background-color: var(--status-warning-bg);
+
+    &:hover {
+        background-color: var(--status-warning);
+        color: var(--bg-primary);
+    }
+}
+
+// `tone="danger"` modifier — the confirm control for an IRREVERSIBLE action.
+// Declared AFTER `.confirmButton` so the equal-specificity overrides land
+// (the class is applied alongside, not instead of, the base). Uses the
+// PERSISTENT status family (`--status-bad`) rather than the transient
+// `--status-error`: the button is stating what the action IS, not reporting a
+// transient failure.
+//
+// Hover fills with the same hue, and the label is `--bg-primary` — MEASURED,
+// not eyeballed. This used to be `--white`, argued as "keeps its contrast on
+// the saturated fill in both themes"; the arithmetic says otherwise. `--white`
+// is a fixed utility colour, documented as NOT theme-switched, and on the dark
+// palette's lighter `--status-bad` it measures only ≈2.6:1 on dark themes
+// — a standing bet that every theme's danger slab is dark, which many of them
+// are not. `--bg-primary` inverts WITH the theme (near-white on light, near-
+// black on dark) and clears AA on both light and dark palettes (worst
+// ≈4.5:1). It is also what the shared Button danger variant already
+// paints on this exact slab (`button.variants.module.scss` `.danger`), and now
+// every shared component that fills with a solid status slab uses it too —
+// dataGallery, processingLockModal and navigationGuard were all
+// migrated off fixed/translucent labels.
+//
+// The contrast margin on some palettes is thin by design of the palette, not by
+// accident: a nudge to a preset's `--bg-primary` or `--status-bad` should be
+// re-checked against this slab instead of shipping grey-on-red.
+.confirmDanger {
+    border-color: var(--status-bad);
+    background-color: var(--status-bad-bg);
+    color: var(--status-bad);
+
+    &:hover {
+        background-color: var(--status-bad);
+        color: var(--bg-primary);
+    }
+}
+

@@ -1,0 +1,70 @@
+// QuickFactsRow — horizontal label+value strip with dashed dividers.
+
+.row {
+    display: grid;
+    gap: 0;
+    margin-top: 0.5rem;
+    border-top: 1px solid var(--border-secondary);
+}
+
+.cell {
+    padding: 0.85rem 1rem 0.25rem 0;
+    border-right: 1px dashed var(--border-secondary);
+    display: flex;
+    flex-direction: column;
+    gap: 0.25rem;
+
+    &:last-child {
+        border-right: none;
+        padding-right: 0;
+    }
+
+    &:not(:first-child) {
+        padding-left: 1rem;
+    }
+}
+
+.label {
+    font-size: 0.62rem;
+    letter-spacing: 0.22em;
+    text-transform: uppercase;
+    color: var(--text-primary-muted);
+    margin-bottom: 0.25rem;
+}
+
+.value {
+    font-size: 1rem;
+    color: var(--text-primary);
+    font-weight: 500;
+
+    &.big {
+        font-size: 1.4rem;
+        font-weight: 400;
+        font-variant-numeric: tabular-nums;
+    }
+}
+
+// Stack to one column on narrow viewports.
+@media (max-width: 760px) {
+    .row {
+        grid-template-columns: 1fr !important;
+    }
+
+    .cell {
+        border-right: none !important;
+        border-bottom: 1px dashed var(--border-secondary);
+        padding: 0.65rem 0;
+
+        &:last-child {
+            border-bottom: none;
+        }
+
+        &:not(:first-child) {
+            padding-left: 0;
+        }
+    }
+
+    .value.big {
+        font-size: 1.2rem;
+    }
+}

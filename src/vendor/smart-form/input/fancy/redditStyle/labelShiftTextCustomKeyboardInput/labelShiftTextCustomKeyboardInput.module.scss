@@ -1,0 +1,74 @@
+/* LabelShiftTextCustomKeyboardInput.module.scss */
+.labelShiftTextCustomKeyboardInput {
+    /* Default color values - can be overridden via inline styles or parent CSS */
+    --input-border: var(--border-secondary);
+    --input-background: var(--surface-base);
+    --input-text: var(--text-primary);
+    --input-label: var(--text-primary-muted);
+    --input-success: var(--status-success);
+    --input-warning: var(--status-error);
+    --input-outline-focus: var(--border-primary);
+
+    &.notEmpty {
+        .input {
+            padding: 1.5em 1em 0.5em 1em;
+        }
+
+        .label {
+            transform: translateY(-50%);
+            font-size: 0.9em;
+        }
+
+        .requiredAstrisk {
+            color: inherit;
+        }
+    }
+
+    // Disabled state styles
+    &.readOnly {
+        border-color: transparent;
+        background: transparent;
+        cursor: default !important;
+
+        .labelShiftTextCustomKeyboardInput__input {
+            background-color: transparent;
+            cursor: default !important;
+
+            &::placeholder {
+                color: var(--text-primary-muted);
+            }
+        }
+
+        .labelShiftTextCustomKeyboardInput__label {
+            color: transparent;
+        }
+
+        // Remove hover effects for disabled state
+        &:hover {
+            border-color: transparent;
+        }
+
+        // Ensure the label stays shifted up if there's a value
+        &.notEmpty .labelShiftTextCustomKeyboardInput__label {
+            color: var(--text-primary-muted);
+        }
+    }
+
+    &__asterisk {
+        color: var(--input-warning);
+    }
+
+    .label {
+        margin: 1em 0;
+        position: absolute;
+        color: var(--input-label);
+        opacity: 0.7;
+        padding: 0 1em;
+        pointer-events: none; // Prevent label from blocking input interactions
+
+        :-webkit-autofill {
+            color: black;
+            background: red !important;
+        }
+    }
+}

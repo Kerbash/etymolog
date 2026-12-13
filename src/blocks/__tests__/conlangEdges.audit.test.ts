@@ -1,5 +1,5 @@
 /**
- * Audit tests for CONLANG_EDGES_PLAN.md Phase A (marks, joins, stress) —
+ * Audit tests for marks, joins and stress —
  * written by the reviewer, independent of the implementer's own tests.
  *
  * Every case here is a cross-module property: the segmenter, the composer

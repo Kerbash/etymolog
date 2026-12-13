@@ -13,12 +13,12 @@
  *    `sibilantClusters` in the normalised form;
  *  - it is a named radiogroup of real radios; "Recommended" sits on By syllable;
  *  - no phonology jargon in anything visible (P3);
- *  - "Vowels next to each other" (DIPHTHONG_BLOCKS_PLAN.md §4.2): add by
+ *  - "Vowels next to each other": add by
  *    button and by Enter (trimmed, NFC), duplicates and empties ignored, chips
  *    removable, suggestions are buttons (and vanish once listed), a visible
  *    warning for an entry that is not two vowels, the cap line, the example
  *    line — and the radios / checkbox KEEP the list (template order drops it);
- *  - "Consonants that can carry a syllable" (CONLANG_EDGES_PLAN.md §5.1): the
+ *  - "Consonants that can carry a syllable": the
  *    same behaviours under `data-syllabic-*`, its own warning / example /
  *    "Suggested from your signs:" row, and every control keeping BOTH lists;
  *  - the visible line on `.`, `‿` and the stress marks under By syllable.

@@ -38,7 +38,7 @@ import { useCallback, useMemo, useRef, useState } from 'react';
 import classNames from 'classnames';
 import { Link } from 'react-router-dom';
 
-import NotificationBanner from 'cyber-components/interactable/information/notificationBanner';
+import NotificationBanner from '@vendor/cyber-components/interactable/information/notificationBanner';
 
 import { useEtymolog } from '../../../../db';
 import type {

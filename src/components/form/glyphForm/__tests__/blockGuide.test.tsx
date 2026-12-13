@@ -3,8 +3,10 @@ import { createRoot, type Root } from 'react-dom/client';
 import { act } from 'react-dom/test-utils';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 
+import { MemoryRouter } from 'react-router-dom';
+
 import type { BlockScheme } from '../../../../blocks/types';
-import { blockGuideOptions, describeBoxSize, guideKey, roleColours, setBlockGuideKey } from '../blockGuide';
+import { blockGuideLines, blockGuideOptions, describeBoxSize, guideKey, roleColours, setBlockGuideKey } from '../blockGuide';
 import BlockGuideOverlay from '../BlockGuideOverlay';
 import BlockGuidePicker from '../BlockGuidePicker';
 
@@ -101,5 +103,66 @@ describe('BlockGuidePicker + overlay', () => {
         expect([chosen.getAttribute('x'), chosen.getAttribute('width'), chosen.getAttribute('height')]).toEqual(['75', '75', '150']);
         expect((chosen as SVGElement).style.getPropertyValue('--role-colour')).toBe('var(--red)');
         expect(container.querySelectorAll('rect')).toHaveLength(2);
+    });
+});
+
+describe('blockGuideLines (box edges → snap guides)', () => {
+    it('returns the four box edges in 300-space for the chosen box', () => {
+        const [cBox, vBox] = blockGuideOptions(scheme); // cell = 75..225 at inset 0.25
+        // C box: x 0..0.5, y 0..1 → x-edges 75 & 150, y-edges 75 & 225.
+        expect(blockGuideLines(cBox, 0.25)).toEqual([
+            { axis: 'x', at: 75 },
+            { axis: 'x', at: 150 },
+            { axis: 'y', at: 75 },
+            { axis: 'y', at: 225 },
+        ]);
+        // V box: x 0.5..1 → x-edges 150 & 225.
+        expect(blockGuideLines(vBox, 0.25)).toEqual([
+            { axis: 'x', at: 150 },
+            { axis: 'x', at: 225 },
+            { axis: 'y', at: 75 },
+            { axis: 'y', at: 225 },
+        ]);
+    });
+});
+
+describe('BlockGuidePicker — no-templates hint', () => {
+    let container: HTMLDivElement;
+    let root: Root;
+    beforeEach(() => {
+        container = document.createElement('div');
+        document.body.appendChild(container);
+        root = createRoot(container);
+    });
+    afterEach(() => {
+        try { act(() => root.unmount()); } catch { /* already unmounted */ }
+        container.remove();
+    });
+
+    it('shows a linked hint when blocks are enabled but there are no templates', () => {
+        act(() =>
+            root.render(
+                <MemoryRouter>
+                    <BlockGuidePicker options={[]} chosen={null} onChange={() => {}} blocksEnabled blocksHref="/writing-system/blocks" />
+                </MemoryRouter>,
+            ),
+        );
+        const empty = container.querySelector('[data-block-guide-empty]');
+        expect(empty).toBeTruthy();
+        expect(empty!.textContent).toMatch(/no block templates yet/i);
+        const link = container.querySelector('a');
+        expect(link?.getAttribute('href')).toBe('/writing-system/blocks');
+    });
+
+    it('stays quiet (renders nothing) when blocks are not enabled', () => {
+        act(() =>
+            root.render(
+                <MemoryRouter>
+                    <BlockGuidePicker options={[]} chosen={null} onChange={() => {}} blocksEnabled={false} />
+                </MemoryRouter>,
+            ),
+        );
+        expect(container.querySelector('[data-block-guide-empty]')).toBeNull();
+        expect(container.textContent).toBe('');
     });
 });

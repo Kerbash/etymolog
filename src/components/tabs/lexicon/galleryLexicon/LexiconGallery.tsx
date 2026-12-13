@@ -18,9 +18,9 @@
 import { useCallback } from 'react';
 import { Link } from 'react-router-dom';
 
-import IconButton from 'cyber-components/interactable/buttons/iconButton/iconButton.tsx';
-import { buttonStyles } from 'cyber-components/interactable/buttons/button';
-import type { GalleryViewMode, SortOption } from 'cyber-components/display/dataGallery';
+import IconButton from '@vendor/cyber-components/interactable/buttons/iconButton/iconButton.tsx';
+import { buttonStyles } from '@vendor/cyber-components/interactable/buttons/button';
+import type { GalleryViewMode, SortOption } from '@vendor/cyber-components/display/dataGallery';
 
 import { useEtymolog } from '../../../../db';
 import type { LexiconComplete, GraphemeComplete } from '../../../../db/types';

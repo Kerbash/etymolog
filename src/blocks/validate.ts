@@ -26,7 +26,7 @@
  *  - `split` / `leftovers`, when present, are complete and valid (an invalid
  *    one is dropped whole — absent always has a defined meaning).
  *
- * NORMALISED output (SYLLABLE_BLOCKS_PLAN.md pitfall N1): an optional field is
+ * NORMALISED output: an optional field is
  * emitted only when it differs from its default — `min` only when 0, `max`
  * only when > 1, `arrange` only when 'column', `pin` only when not 'center',
  * `fill` only when 'fill', `split.sibilantClusters` only when true,
@@ -56,7 +56,7 @@ import type {
     SlotPin,
 } from './types';
 
-/** The nine slot pins, in reading order (BLOCK_PLACEMENT_PLAN.md §2). */
+/** The nine slot pins, in reading order. */
 export const SLOT_PINS: readonly SlotPin[] = [
     'top-left', 'top', 'top-right',
     'left', 'center', 'right',
@@ -82,8 +82,7 @@ export const MAX_SLOT_COUNT = 4;
 
 /**
  * Most entries a sound list keeps — `split.diphthongs` and
- * `split.syllabicConsonants` alike (DIPHTHONG_BLOCKS_PLAN.md §2,
- * CONLANG_EDGES_PLAN.md §2).
+ * `split.syllabicConsonants` alike.
  */
 export const MAX_SOUND_LIST = 32;
 
@@ -315,7 +314,7 @@ function validateSlotBody(
             issues.push({ path: `${path}.arrange`, message: "expected 'row' or 'column' (defaulted to 'row')" });
         }
     }
-    // Placement (BLOCK_PLACEMENT_PLAN.md §2), each written only when non-default.
+    // Placement, each written only when non-default.
     if (raw.pin !== undefined && raw.pin !== 'center') {
         if ((SLOT_PINS as readonly string[]).includes(raw.pin as string)) {
             slot.pin = raw.pin as SlotPin;

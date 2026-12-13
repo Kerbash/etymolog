@@ -98,7 +98,7 @@ describe('glyph + grapheme folders', () => {
             const data = collectExportData();
             expect(data.version).toBe(EXPORT_SCHEMA_VERSION);
             // v3 introduced these folders; v4 (variants) kept them.
-            expect(EXPORT_SCHEMA_VERSION).toBe(4);
+            expect(EXPORT_SCHEMA_VERSION).toBe(5);
             expect(data.tables.glyph_folders).toHaveLength(2);
             expect(data.tables.grapheme_folders).toHaveLength(1);
             expect(data.tables.glyphs.find(g => g.id === 1)!.folder_id).toBe(2);

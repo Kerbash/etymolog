@@ -1,8 +1,8 @@
 import type { ReactNode } from 'react';
 import classNames from 'classnames';
-import { flex } from 'utils-styles';
+import { flex } from '@vendor/utils-styles';
 
-import BackgroundComponent from 'cyber-components/layout/backgroundComponent/backgroundComponent';
+import BackgroundComponent from '@vendor/cyber-components/layout/backgroundComponent/backgroundComponent';
 
 import styles from './AppBackground.module.scss';
 

@@ -221,8 +221,10 @@ export default function BlocksBody({ slug }: { slug: string }) {
                     <h3 className={styles.subhead}>The block guide on the canvas</h3>
                     <p>
                         To draw a sign that fits a specific box, open the glyph editor and pick that box
-                        from the <em>Block guide</em>. The canvas highlights the box so you draw to its
-                        shape.
+                        from the <em>Block guide</em>. The canvas highlights the box in its role colour so
+                        you draw to its shape, and — with <em>Guides</em> snapping on — the pen snaps to the
+                        box&apos;s edges, so filling it exactly is easy. (If you haven&apos;t made any block
+                        templates yet, the editor shows a link to set them up in Writing System → Blocks.)
                     </p>
                     <GuideFigure
                         src={glyphGuide}

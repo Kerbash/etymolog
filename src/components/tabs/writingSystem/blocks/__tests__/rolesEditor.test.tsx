@@ -1,6 +1,6 @@
 // @vitest-environment happy-dom
 /**
- * RolesEditor — the matcher `<select>` (CONLANG_EDGES_PLAN.md §5.3).
+ * RolesEditor — the matcher `<select>`.
  *
  * Rendered in a tiny harness that owns the roles (as BlocksPage's draft
  * does). Asserted:

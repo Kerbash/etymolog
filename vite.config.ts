@@ -1,16 +1,15 @@
 import {defineConfig, searchForWorkspaceRoot} from 'vite'
 import path from 'path'
 import {execFileSync} from 'node:child_process'
-import {readFileSync} from 'node:fs'
+import {readFileSync, realpathSync} from 'node:fs'
 import react from '@vitejs/plugin-react'
 import {VitePWA} from 'vite-plugin-pwa'
 
-// ── Build stamp (see VERSIONING.md at the repo root) ─────────────────
+// ── Build stamp ──────────────────────────────────────────────────────
 //
 // The version is a build OUTPUT derived from package.json, never a hardcoded
 // literal. `src/config/version.ts` used to declare `APP_VERSION = '0.1.0'` by
-// hand while package.json said `0.0.0` — the same drift that let idp-nochi report
-// a version that had not existed for months, except here it also got stamped into
+// hand while package.json said `0.0.0`, and the stale number was stamped into
 // every export envelope. package.json is the single source now.
 const UNKNOWN = 'unknown'
 
@@ -35,8 +34,8 @@ function resolveBuildStamp() {
         // Unstamped reads as 0.0.0 — a visible placeholder, not a plausible lie.
     }
     const gitSha = process.env.GIT_SHA || gitOrEmpty(['rev-parse', 'HEAD']) || UNKNOWN
-    // `--abbrev-ref HEAD` answers the literal "HEAD" when detached (routine in
-    // this repo's worktree flow) — report that rather than a branch that isn't.
+    // `--abbrev-ref HEAD` answers the literal "HEAD" when detached (e.g. a CI
+    // checkout of a tag) — report that rather than a branch that isn't.
     const rawBranch = process.env.GIT_BRANCH || gitOrEmpty(['rev-parse', '--abbrev-ref', 'HEAD'])
     const gitBranch = !rawBranch ? UNKNOWN : rawBranch === 'HEAD' ? 'detached' : rawBranch
     const dirty = process.env.GIT_DIRTY ?? String(gitOrEmpty(['status', '--porcelain']) !== '')
@@ -47,11 +46,34 @@ function resolveBuildStamp() {
     return {version, gitSha, gitBranch, dirty, buildTime}
 }
 
+// ── Keep `acorn` out of the bundle ───────────────────────────────────
+//
+// `paper/dist/paper-full.js` contains `require('acorn')` for PaperScript, which
+// this app never uses (it only draws through the JavaScript API). Whether that
+// require resolves depends on the package manager's node_modules layout: under
+// pnpm's strict layout `acorn` is not reachable from `paper`, so it was silently
+// left out; under npm's flat layout `acorn` is hoisted, resolves, and ~258 kB of
+// JavaScript parser ends up in the bundle. Resolving it explicitly to a stub makes
+// the output identical whichever way dependencies are installed.
+const ACORN_STUB_ID = '\0etymolog-acorn-stub'
+const stubAcorn = () => ({
+    name: 'etymolog:stub-acorn',
+    enforce: 'pre' as const,
+    resolveId(id: string) {
+        return id === 'acorn' ? ACORN_STUB_ID : null
+    },
+    load(id: string) {
+        return id === ACORN_STUB_ID
+            ? 'export function parse() { throw new Error("PaperScript is not supported in this build"); }\nexport default { parse };\n'
+            : null
+    },
+})
+
 export default defineConfig(() => {
     const stamp = resolveBuildStamp()
 
-    // Allow builds to set a custom base path (useful for GitHub Pages).
-    // In CI we will set GH_PAGES_BASE="/REPO_NAME/". Defaults to '/'.
+    // Allow builds to set a custom base path (useful for GitHub Pages or a root
+    // deployment: GH_PAGES_BASE=/). Defaults to the project's own subpath.
     const base = process.env.GH_PAGES_BASE || '/etymolog/'
 
     return {
@@ -59,7 +81,7 @@ export default defineConfig(() => {
         // Build stamp, inlined as a literal at build time — read it through
         // `src/config/version.ts` (APP_VERSION / BUILD_INFO), never directly.
         // Being inlined is the point: nothing at runtime can override the version
-        // of a built bundle. See VERSIONING.md §1.
+        // of a built bundle.
         //
         // A plain global identifier, NOT `import.meta.env.VITE_*`: a `define` on
         // `import.meta.env.X` only applies where Vite does text replacement, and
@@ -68,18 +90,6 @@ export default defineConfig(() => {
         // 0.0.0 in tests. A bare identifier is replaced in every mode.
         define: {
             __BUILD_STAMP__: JSON.stringify(stamp),
-        },
-        server: {
-            fs: {
-                // Worktree node_modules are junctions resolving to the pnpm
-                // content-addressable store, which sits outside the workspace
-                // root. Allow it explicitly so font/woff assets referenced by
-                // CSS url() can be served in dev.
-                allow: [
-                    searchForWorkspaceRoot(process.cwd()),
-                    'D:/.pnpm-store',
-                ],
-            },
         },
         build: {
             outDir: 'docs',
@@ -91,32 +101,29 @@ export default defineConfig(() => {
                 }
             }
         },
+        // The icon font (`bootstrap-icons`) is a pnpm symlink whose real files
+        // live in the pnpm store, outside the workspace root. Vite's dev server
+        // refuses to serve files outside its allow list, so every glyph 403s and
+        // the icons render as empty squares. Allow the resolved package path.
+        server: {
+            fs: {
+                allow: [
+                    searchForWorkspaceRoot(__dirname),
+                    realpathSync(path.resolve(__dirname, 'node_modules/bootstrap-icons')),
+                ],
+            },
+        },
         resolve: {
             alias: {
                 '@src': path.resolve(__dirname, 'src'),
                 '@styles': path.resolve(__dirname, 'src/styles'),
-                // Resolve the workspace packages by RELATIVE PATH rather than
-                // through node_modules.
-                //
-                // In a git worktree, `node_modules/cyber-components` is an NTFS
-                // junction created by .githooks/post-checkout that points at the
-                // MAIN repo's `packages/cyber-components` — not the worktree's.
-                // So a package edit made in a worktree is invisible to that
-                // worktree's own dev server and build: you edit a component,
-                // reload, and see the old one, with nothing in the output to
-                // suggest why. (Same class of trap as the webpack alias the
-                // Next.js apps carry.)
-                //
-                // `<app>/../../packages/<name>` resolves inside whichever tree
-                // the app is checked out in, so this is identical to today's
-                // behaviour in the main tree and CORRECT in a worktree.
-                'cyber-components': path.resolve(__dirname, '../../packages/cyber-components'),
-                'smart-form': path.resolve(__dirname, '../../packages/smart-form'),
-                'utils-styles': path.resolve(__dirname, '../../packages/utils-styles'),
-                'utils-func': path.resolve(__dirname, '../../packages/utils-func')
+                // The UI / form / utility modules this app builds on, kept
+                // in-repo (see src/vendor/README.md).
+                '@vendor': path.resolve(__dirname, 'src/vendor'),
             }
         },
         plugins: [
+            stubAcorn(),
             react(),
             VitePWA({
                 // `prompt`, not `autoUpdate` — the app owns the moment of

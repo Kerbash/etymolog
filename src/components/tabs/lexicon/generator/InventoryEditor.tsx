@@ -33,8 +33,8 @@ import { useCallback, useId, useMemo, useState } from 'react';
 import classNames from 'classnames';
 import { Link } from 'react-router-dom';
 
-import CyberSwitch from 'cyber-components/interactable/switch/switch/switch.tsx';
-import EmptyState from 'cyber-components/display/emptyState';
+import CyberSwitch from '@vendor/cyber-components/interactable/switch/switch/switch.tsx';
+import EmptyState from '@vendor/cyber-components/display/emptyState';
 
 import {
     LIMITS,

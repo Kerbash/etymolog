@@ -1,5 +1,5 @@
 ﻿﻿/**
- * @vitest-environment happy-dom
+ * @vitest-environment jsdom
  */
 /**
  * GlyphSpellingDisplay Tests
@@ -195,7 +195,7 @@ describe('GlyphSpellingDisplay', () => {
         });
     });
 
-    describe('letterSpacing (SCRIPT_SPACING_PLAN Phase B)', () => {
+    describe('letterSpacing', () => {
         // Two boxes 20px wide, cell = half the box (10px), so a letter step is
         // 10px + spacing. The `letterSpacing` prop replaces the config `spacing`
         // with cellWidth × fraction (cellWidth = 20 × 0.5 = 10).
@@ -239,7 +239,7 @@ describe('GlyphSpellingDisplay', () => {
         });
     });
 
-    describe('word-break glyphs (SCRIPT_SPACING_PLAN Phase B)', () => {
+    describe('word-break glyphs', () => {
         const CONFIG = { glyphWidth: 20, glyphHeight: 20, cellFraction: 1, spacing: 4, padding: 0 };
         const wordBreak: RenderableGlyph = { id: -9, name: '', svg_data: '', isVirtual: false, sourceIndex: 1, role: 'word-break' };
         const a: RenderableGlyph = { id: 1, name: 'A', svg_data: '<svg viewBox="0 0 100 100"><text>A</text></svg>', isVirtual: false, sourceIndex: 0 };

@@ -11,8 +11,9 @@
  *  ┌ SOUNDS ASSIGNED ─┬ ────────────────┐            ← QuickFactsRow
  *  │ 12               │ …               │
  *  └──────────────────┴─────────────────┘
+ *  [ aboveChart ]                                    ← tabs / flavour bar, optional
  *  ┌──────────────────────────────────────┐
- *  │  the chart (scrolls inside itself)   │
+ *  │  the chart (scrolls inside itself)   │         ← boxed (default) or plain
  *  └──────────────────────────────────────┘
  *  › About this chart                                ← collapsed by default
  * ```
@@ -34,10 +35,10 @@
 
 import type { ReactNode } from 'react';
 
-import type { QuickFact } from 'cyber-components/display/quickFactsRow';
-import EmptyState from 'cyber-components/display/emptyState';
-import ExpandableContainer from 'cyber-components/container/expandableContainer/expandableContainer';
-import Button, { buttonStyles } from 'cyber-components/interactable/buttons/button';
+import type { QuickFact } from '@vendor/cyber-components/display/quickFactsRow';
+import EmptyState from '@vendor/cyber-components/display/emptyState';
+import ExpandableContainer from '@vendor/cyber-components/container/expandableContainer/expandableContainer';
+import Button, { buttonStyles } from '@vendor/cyber-components/interactable/buttons/button';
 
 import { LoadingState, PageHeader } from '../../../shared';
 
@@ -65,6 +66,21 @@ export interface ChartPageLayoutProps {
      * something that is not on screen explains nothing.
      */
     belowChart?: ReactNode;
+    /**
+     * Rendered BETWEEN the facts and the chart — tabs, a flavour bar, anything
+     * that selects or annotates what the chart below shows. Hidden along with the
+     * chart while loading or on error (same rule as `belowChart`), because a
+     * control for a chart that is not on screen controls nothing.
+     */
+    aboveChart?: ReactNode;
+    /**
+     * `'box'` (default) draws the chart area as a bordered, rounded surface — the
+     * four chart pages' look. `'plain'` drops the border, background and radius
+     * and lets content overflow visibly, for a page (the IPA chart) whose inner
+     * panels own their own scrollers and whose sticky bottom sheet / side aside
+     * must not be clipped by the box.
+     */
+    frame?: 'box' | 'plain';
     /** The "About this chart" body. Collapsed until the user asks for it. */
     about?: ReactNode;
     /** Label on the collapsed explainer. */
@@ -98,6 +114,8 @@ export default function ChartPageLayout({
     error,
     onRetry,
     belowChart,
+    aboveChart,
+    frame = 'box',
     about,
     aboutLabel = 'About this chart',
     aboutId,
@@ -140,7 +158,14 @@ export default function ChartPageLayout({
                    what makes the whole page scroll sideways — on a phone that
                    moves the header and the nav off-screen with it. */
                 <>
-                    <div className={styles.chartArea}>{children}</div>
+                    {aboveChart}
+                    <div
+                        className={
+                            frame === 'plain' ? styles.chartAreaPlain : styles.chartArea
+                        }
+                    >
+                        {children}
+                    </div>
                     {belowChart}
                 </>
             )}

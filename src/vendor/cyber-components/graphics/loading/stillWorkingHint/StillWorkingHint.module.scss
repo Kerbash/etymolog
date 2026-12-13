@@ -1,0 +1,18 @@
+.line {
+    color: var(--status-warning);
+    font-size: 0.85em;
+}
+
+.block {
+    display: block;
+    margin: 0.35em 0 0;
+}
+
+.inline {
+    display: inline;
+    margin: 0 0 0 0.5em;
+}
+
+.center {
+    text-align: center;
+}

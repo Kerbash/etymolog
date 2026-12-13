@@ -1,0 +1,143 @@
+.toggleButton {
+    position: relative;
+    cursor: pointer;
+    padding: 0.2em 1em;
+    border: 1px solid transparent;
+    border-bottom: none !important;
+
+    border-radius: 0.5em 0.5em 0 0;
+
+    &.active {
+        border: 1px solid var(--tab-border-color);
+        border-bottom: none !important;
+
+        transition: border-color 0.2s ease;
+
+        &:before {
+            content: "";
+            position: absolute;
+            bottom: 0;
+            right: 100%;
+            width: 100vw;
+            height: 1px;
+            background-color: var(--tab-border-color);
+            transform-origin: right;
+        }
+
+        &:after {
+            content: "";
+            position: absolute;
+            bottom: 0;
+            left: 100%;
+            width: 100vw;
+            height: 1px;
+            background-color: var(--tab-border-color);
+            transform-origin: left;
+        }
+    }
+}
+
+.tabContainerBorder {
+    border-top: none !important;
+    border: 1px solid var(--tab-border-color);
+}
+
+// ============================================================================
+// Three-mode strip.
+//
+// The clip/track split exists because the active tab draws its full-width
+// baseline with ±100vw pseudo-elements (see .toggleButton.active): the strip
+// must CLIP those, and native overflow scrolling would inflate the scroll
+// extent by two viewports. So the track slides with transform: translateX
+// inside .tabClip (overflow: hidden), stepped one tab at a time.
+// ============================================================================
+
+.tabStrip {
+    display: flex;
+    align-items: flex-end;
+    min-width: 0;
+}
+
+// Clipping viewport. Padding lives HERE (not on the track) so the active
+// tab's baseline pseudo-elements — clipped at the padding-box edge — still
+// run through the 1em inset all the way to the card edges.
+.tabClip {
+    position: relative;
+    overflow: hidden;
+    padding: 0 1em;
+    flex: 1 1 auto;
+    min-width: 0;
+}
+
+// The sliding tablist row.
+.tabTrack {
+    position: relative;
+    width: max-content;
+    transition: transform 0.25s ease;
+
+    @media (prefers-reduced-motion: reduce) {
+        transition: none;
+    }
+}
+
+// Overflow scroll arrows (arrow mode only). Deliberately quiet chrome —
+// the tabs stay the visual protagonists.
+.scrollButton {
+    flex: 0 0 auto;
+    display: inline-flex;
+    align-items: center;
+    background: none;
+    border: none;
+    cursor: pointer;
+    color: var(--text-primary);
+    padding: 0.25em 0.3em;
+    margin-bottom: 1px; // optically sit on the tab baseline
+
+    &:hover:not(:disabled) {
+        color: var(--interactive-hover);
+    }
+
+    &:disabled {
+        opacity: 0.35;
+        cursor: default;
+    }
+}
+
+// Dropdown mode: the trigger is a real <button> from DropDownSmall — reset
+// the native chrome so .toggleButton + .active supply the folder-tab look.
+.dropdownToggle {
+    background: none;
+    font: inherit;
+    color: inherit;
+    text-align: inherit;
+}
+
+.dropdownToggleLabel {
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+// Entries in the dropdown list — plain rows; the active one reads selected.
+.dropdownItem {
+    display: block;
+    width: 100%;
+    background: none;
+    border: none;
+    font: inherit;
+    color: var(--text-primary);
+    text-align: left;
+    cursor: pointer;
+    padding: 0.45em 0.9em;
+    white-space: nowrap;
+
+    &:hover {
+        background: var(--surface-raised);
+    }
+}
+
+.dropdownItemActive {
+    background: var(--surface-base);
+    color: var(--text-secondary);
+    font-weight: 600;
+}

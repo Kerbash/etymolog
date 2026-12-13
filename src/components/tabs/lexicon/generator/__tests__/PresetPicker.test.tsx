@@ -192,7 +192,11 @@ describe('PresetPicker — coverage line', () => {
         await settle();
 
         expect(view.text()).toMatch(/Your script has \d+ of \d+ core sounds/);
-        expect(view.container.querySelector('a[href="/script-maker/chart"]')).not.toBeNull();
+        // The link opens the chart on the Everything tab (`?tab=all`), where the
+        // whole flavour is visible — not the default "Your letters" view.
+        expect(
+            view.container.querySelector('a[href="/script-maker/chart?tab=all"]'),
+        ).not.toBeNull();
     });
 
     it('names the missing core sounds', async () => {

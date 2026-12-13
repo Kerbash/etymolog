@@ -34,6 +34,21 @@
     background: var(--surface-base);
 }
 
+/**
+ * The plain (frame="plain") variant: the chart area carries no box of its own.
+ *
+ * It keeps the same shrink-to-fit sizing as `.chartArea` (so a wide child still
+ * engages its OWN horizontal scroller rather than pushing the page sideways) but
+ * drops the border, background and radius, and lets content overflow VISIBLY —
+ * the IPA chart's sticky side aside and bottom sheet must not be clipped.
+ */
+.chartAreaPlain {
+    width: 100%;
+    max-width: 100%;
+    min-width: 0;
+    overflow-x: visible;
+}
+
 .aboutToggle {
     font-weight: 600;
     color: var(--text-primary);

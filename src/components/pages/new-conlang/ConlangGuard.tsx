@@ -1,9 +1,9 @@
 import { type ReactNode } from 'react';
 import { Navigate } from 'react-router-dom';
-import { downloadBlob } from 'utils-func/graphic/export';
+import { downloadBlob } from '@vendor/utils-func/graphic/export';
 
-import Button, { buttonStyles } from 'cyber-components/interactable/buttons/button';
-import EmptyState from 'cyber-components/display/emptyState';
+import Button, { buttonStyles } from '@vendor/cyber-components/interactable/buttons/button';
+import EmptyState from '@vendor/cyber-components/display/emptyState';
 
 import { useEtymolog } from '../../../db';
 import { LoadingState, useNotify } from '../../shared';

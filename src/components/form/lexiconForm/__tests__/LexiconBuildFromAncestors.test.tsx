@@ -25,6 +25,7 @@ import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
 import { useEffect } from 'react';
 import { act } from 'react-dom/test-utils';
 import { createRoot, type Root } from 'react-dom/client';
+import { MemoryRouter } from 'react-router-dom';
 
 import type { SpellingEntry } from '../../../../db/utils/spellingUtils';
 
@@ -78,7 +79,7 @@ vi.mock('../../customInput/meaningTableInput', () => ({ MeaningTableInput: () =>
 vi.mock('../../customInput/ancestryInput', () => ({ AncestryInput: () => <div data-testid="ancestry" /> }));
 
 const { LexiconFormFields } = await import('../LexiconFormFields');
-const { SmartForm, useSmartForm } = await import('smart-form/smartForm');
+const { SmartForm, useSmartForm } = await import('@vendor/smart-form/smartForm');
 const { default: ConfirmDialogProvider } = await import('../../../shared/confirmDialog/ConfirmDialogProvider');
 
 /** The most recent glyph_order the fields reported. */
@@ -116,16 +117,20 @@ function Host({ initialData }: { initialData: any }) {
     });
     useEffect(() => { /* keep formProps referenced */ void formProps.formState; });
     return (
-        <ConfirmDialogProvider>
-            <SmartForm {...formProps} registerField={registerField}>
-                <LexiconFormFields
-                    registerField={registerField}
-                    mode="edit"
-                    initialData={initialData}
-                    onGlyphOrderChange={(g) => { latestGlyphOrder = g; }}
-                />
-            </SmartForm>
-        </ConfirmDialogProvider>
+        // IpaTextInput (the pronunciation field) calls useNavigate, so the form
+        // must mount inside a Router.
+        <MemoryRouter>
+            <ConfirmDialogProvider>
+                <SmartForm {...formProps} registerField={registerField}>
+                    <LexiconFormFields
+                        registerField={registerField}
+                        mode="edit"
+                        initialData={initialData}
+                        onGlyphOrderChange={(g) => { latestGlyphOrder = g; }}
+                    />
+                </SmartForm>
+            </ConfirmDialogProvider>
+        </MemoryRouter>
     );
 }
 

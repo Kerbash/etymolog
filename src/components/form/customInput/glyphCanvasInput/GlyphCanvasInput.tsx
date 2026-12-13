@@ -58,7 +58,7 @@ import {
 } from 'react';
 import classNames from 'classnames';
 
-import IconButton from 'cyber-components/interactable/buttons/iconButton/iconButton';
+import IconButton from '@vendor/cyber-components/interactable/buttons/iconButton/iconButton';
 
 import type {
     GlyphCanvasInputProps as _OrigProps,
@@ -104,7 +104,7 @@ import {EtymologContext} from '../../../../db/context/etymologContext';
 import {variantSvg} from '../../../../blocks/compose';
 
 import styles from './GlyphCanvasInput.module.scss';
-import HoverToolTip from "cyber-components/interactable/information/hoverToolTip/hoverToolTip.tsx";
+import HoverToolTip from "@vendor/cyber-components/interactable/information/hoverToolTip/hoverToolTip.tsx";
 
 /** The `.` boundary entry's virtual glyph — its id is a pure function of the character. */
 const BOUNDARY_GLYPH = createBoundaryGlyph();

@@ -16,7 +16,7 @@
 
 import type { ReactNode } from 'react';
 import type { LexiconAncestryNode, AncestryType, Lexicon } from '../../../../db/types';
-import type { FlowChartNode, DAGInput, DAGEdge, DAGNodeData } from 'cyber-components/interactable/canvas/canvasFlowChart';
+import type { FlowChartNode, DAGInput, DAGEdge, DAGNodeData } from '@vendor/cyber-components/interactable/canvas/canvasFlowChart';
 
 /**
  * Color mapping for ancestry types (matching EtymologyTreeNode)

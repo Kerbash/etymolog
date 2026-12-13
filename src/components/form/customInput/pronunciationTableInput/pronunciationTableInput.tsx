@@ -3,15 +3,14 @@
 import styles from "./pronunciationTableInput.module.scss";
 import classNames from "classnames";
 import { forwardRef, useCallback, useEffect, useId, useImperativeHandle, useMemo, useRef, useState } from "react";
-import type { registerFieldReturnType } from "smart-form/types";
-import { translationMapHelper } from "utils-func/localization";
-import IconButton from "cyber-components/interactable/buttons/iconButton/iconButton.tsx";
-import HoverToolTip from "cyber-components/interactable/information/hoverToolTip/hoverToolTip.tsx";
-import LabelShiftTextCustomKeyboardInput from "smart-form/input/fancy/redditStyle/labelShiftTextCustomKeyboardInput";
-import TextInputValidatorFactory from "smart-form/commonValidatorFactory/textValidatorFactory/textValidatorFactory.ts";
-import { SmartForm, useSmartForm } from "smart-form/smartForm";
-import type { useSmartFormRef } from "smart-form/types";
-import { IPA_CHARACTERS } from "cyber-components/interactable/customKeyboard/ipaCharacters";
+import type { registerFieldReturnType } from "@vendor/smart-form/types";
+import { translationMapHelper } from "@vendor/utils-func/localization";
+import IconButton from "@vendor/cyber-components/interactable/buttons/iconButton/iconButton.tsx";
+import HoverToolTip from "@vendor/cyber-components/interactable/information/hoverToolTip/hoverToolTip.tsx";
+import IpaTextInput from "../ipaInput";
+import TextInputValidatorFactory from "@vendor/smart-form/commonValidatorFactory/textValidatorFactory/textValidatorFactory.ts";
+import { SmartForm, useSmartForm } from "@vendor/smart-form/smartForm";
+import type { useSmartFormRef } from "@vendor/smart-form/types";
 
 /** Translation keys live in a sibling module — see `translationMap.ts`. */
 import { defaultTranslationMap } from "./translationMap";
@@ -314,12 +313,11 @@ const PronunciationTableInputInner = ({
                                         {/* Every row repeats the same three controls,
                                             so the column name alone does not identify
                                             them — each carries the ROW as well. */}
-                                        <LabelShiftTextCustomKeyboardInput
+                                        <IpaTextInput
                                             {...registerField(`pronunciation-${row.id}`, {
                                                 defaultValue: row.pronunciation,
                                                 validation: requirePronunciation ? rowValidation : undefined,
                                             })}
-                                            characters={IPA_CHARACTERS}
                                             displayName={`${t("pronunciationLabel")} ${rowIndex + 1}`}
                                             className={styles.textInput}
                                         />

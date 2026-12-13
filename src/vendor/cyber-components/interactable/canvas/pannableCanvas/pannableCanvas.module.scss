@@ -1,0 +1,114 @@
+/**
+ * PannableCanvas Component Styles
+ */
+
+.canvasContainer {
+    position: relative;
+    width: 100%;
+    height: 100%;
+    background: var(--surface-base);
+    border-radius: 8px;
+    overflow: hidden;
+
+    /* Allow touch scrolling */
+    touch-action: pan-x pan-y pinch-zoom;
+
+    /* Constrain react-zoom-pan-pinch wrapper to prevent expansion */
+    :global(.react-transform-wrapper) {
+        position: absolute !important;
+        inset: 0 !important;
+        width: auto !important;
+        height: auto !important;
+        overflow: hidden !important;
+    }
+}
+
+/* State when measuring content (hidden but rendered) */
+.canvasContainer--measuring {
+    :global(.react-transform-wrapper) {
+        visibility: hidden;
+    }
+}
+
+/* Loading overlay shown during measurement phase */
+.loadingOverlay {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: var(--surface-base);
+    z-index: 5;
+    transition: opacity 200ms ease-out;
+
+    &--hidden {
+        opacity: 0;
+        pointer-events: none;
+    }
+}
+
+/* Zoom controls */
+.controls {
+    position: absolute;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    z-index: 10;
+
+    /* Position variants */
+    &--bottom-right {
+        bottom: 12px;
+        right: 12px;
+    }
+
+    &--bottom-left {
+        bottom: 12px;
+        left: 12px;
+    }
+
+    &--top-right {
+        top: 12px;
+        right: 12px;
+    }
+
+    &--top-left {
+        top: 12px;
+        left: 12px;
+    }
+}
+
+.controlButton {
+    width: 32px;
+    height: 32px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: var(--surface-raised);
+    border: 1px solid var(--border-primary);
+    border-radius: 6px;
+    color: var(--text-primary);
+    font-size: 1.125rem;
+    font-weight: 500;
+    cursor: pointer;
+    transition: all 0.15s ease;
+
+    &:hover {
+        background: var(--interactive-hover);
+        border-color: var(--interactive-base);
+    }
+
+    &:active {
+        background: var(--interactive-active);
+        transform: scale(0.95);
+    }
+
+    &:focus-visible {
+        outline: 2px solid var(--interactive-base);
+        outline-offset: 2px;
+    }
+
+    svg {
+        width: 14px;
+        height: 14px;
+    }
+}

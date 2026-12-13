@@ -1,5 +1,5 @@
 /**
- * BlockPopover — one block's details on the word form (BLOCK_SCRIPT_PLAN Phase 6).
+ * BlockPopover — one block's details on the word form.
  *
  * Opened from the "Block…" button on a block's caption (or its outline).
  * Shows the template and, per entry of the block (a slot holding several
@@ -32,8 +32,8 @@
 'use client';
 
 import { useId } from 'react';
-import Modal from 'cyber-components/container/modal/modal.tsx';
-import Button, { buttonStyles } from 'cyber-components/interactable/buttons/button';
+import Modal from '@vendor/cyber-components/container/modal/modal.tsx';
+import Button, { buttonStyles } from '@vendor/cyber-components/interactable/buttons/button';
 
 import { DialogPanel } from '../../../shared';
 import type { BlockSlotDetails } from './utils/blockUtils';

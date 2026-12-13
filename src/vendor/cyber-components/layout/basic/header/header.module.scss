@@ -1,0 +1,15 @@
+.header {
+    background: var(--bg-primary);
+
+    width: 100%;
+    height: 57px;
+    // Flex parents (e.g., MAIN as flex-column) treat children as flex items
+    // with default `flex-shrink: 1`, which lets them collapse below their
+    // declared height when sibling content overflows. We always want the
+    // header to keep its 57px — the body should scroll instead. Without
+    // this, tall body content squeezed the header from 57 → 49px.
+    flex-shrink: 0;
+    border-bottom: 1px solid var(--border-primary, var(--text-primary));;
+    padding: 0.2em 1em;
+    z-index: 1;
+}

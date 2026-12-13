@@ -14,8 +14,9 @@
    single pattern is what pinned the whole Translator tab to light mode. A
    missing token must fail loudly, not silently freeze a colour.
 
-   Token vocabulary is CLAUDE.md's semantic set (see "Color & Theming") plus the
-   16 nochi shape tokens, plus one small, clearly delimited block of app-derived
+   Token vocabulary is a semantic set (page / chrome / surface / text / border /
+   interactive / status colours) plus 16 shape tokens (radii, shadows, borders),
+   plus one small, clearly delimited block of app-derived
    names — each defined in terms of a canonical token, never a raw value.
 
    Fonts are loaded from <link> tags in index.html, not @import: an @import in
@@ -48,7 +49,7 @@
     --text-secondary-muted: rgb(115, 93, 61);
 
     /* ── Surfaces: scroll WITH the content (cards, panels, modals) ─────────
-       Translucent by design per CLAUDE.md — the page background shows through,
+       Translucent by design — the page background shows through,
        and the alpha is baked into the token so no call site writes color-mix.
        0.55 / 0.65 / 0.95 base / raised / overlay. */
     --surface-base: rgba(255, 250, 238, 0.55);
@@ -189,7 +190,7 @@
     --page-background-decor-spacing: 5dvw;
     --page-background-decore-opacity: 0.5;
 
-    /* ── SHAPE TOKENS (the 16-name nochi family, SHAPE_TOKEN_NAMES) ────────
+    /* ── SHAPE TOKENS (the 16-name family) ──────────────────────────────────
        Mode-INVARIANT by contract: declared once, here, and never inside a
        `[data-theme]` block. Light and dark are the same app with different
        colours — a radius that changed with the colour scheme would read as a
@@ -233,7 +234,7 @@
 /* =============================================================================
    APP-DERIVED TOKENS
    -----------------------------------------------------------------------------
-   Names the app needs that CLAUDE.md's canonical table does not carry. EVERY
+   Names the app needs that the canonical set above does not carry. EVERY
    one is defined in terms of a canonical token, so they follow the theme for
    free and there is exactly one place to re-tune them. Nothing else may be
    added here without a matching entry in this comment — the ratchet test reads

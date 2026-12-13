@@ -1,7 +1,7 @@
 // @vitest-environment happy-dom
 /**
  * PronunciationTableInput — the sound hint under a row
- * (DIPHTHONG_BLOCKS_PLAN.md §4.3).
+ *.
  *
  * The table runs inside a real SmartForm with its real IPA text input. The
  * row text lives in the inner form's uncontrolled field; the table observes it
@@ -15,13 +15,36 @@
  *  - a vowel sequence or a syllable shows nothing.
  */
 
-import { afterEach, describe, expect, it } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 import { act } from 'react-dom/test-utils';
 import { createRoot, type Root } from 'react-dom/client';
+import { MemoryRouter } from 'react-router-dom';
 
 (globalThis as Record<string, unknown>).IS_REACT_ACT_ENVIRONMENT = true;
 
-import { SmartForm, useSmartForm } from 'smart-form/smartForm';
+// The row input is now the IPA-picker-backed `IpaTextInput`, which reads the
+// Etymolog store (inventory + custom charts). A STABLE, hoisted mock object (a
+// fresh one per call has caused worker-killing render loops in this repo) keeps
+// the table self-contained — this suite is only about the sound hint, not the
+// picker. `IpaTextInput` also calls `useNavigate`, so the form mounts in a Router.
+const { etymologValue } = vi.hoisted(() => ({
+    etymologValue: {
+        api: {
+            grapheme: { getPhonemeMap: () => ({ success: true, data: new Map() }) },
+            settings: {
+                get: () => ({ success: true, data: { customCharts: [] } }),
+                update: () => ({ success: true, data: { customCharts: [] } }),
+            },
+        },
+        data: { graphemesComplete: [] },
+        settings: { customCharts: [] },
+        isReady: true,
+        error: null,
+    },
+}));
+vi.mock('../../../../../db', () => ({ useEtymolog: () => etymologValue }));
+
+import { SmartForm, useSmartForm } from '@vendor/smart-form/smartForm';
 import { PronunciationTableInput, type PronunciationRowValue } from '..';
 
 const NG_HINT = 'ng reads as two sounds (n, g). If it is one sound, spell it ŋ.';
@@ -36,9 +59,11 @@ function Host({ rows }: { rows: PronunciationRowValue[] }) {
         lockFormOnSubmit: false,
     });
     return (
-        <SmartForm {...formProps} registerField={registerField} unregisterField={unregisterField}>
-            <PronunciationTableInput {...registerField('pronunciations', {})} defaultValue={rows} />
-        </SmartForm>
+        <MemoryRouter>
+            <SmartForm {...formProps} registerField={registerField} unregisterField={unregisterField}>
+                <PronunciationTableInput {...registerField('pronunciations', {})} defaultValue={rows} />
+            </SmartForm>
+        </MemoryRouter>
     );
 }
 

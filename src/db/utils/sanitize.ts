@@ -50,11 +50,31 @@ const IMAGE_HREF_ATTRS = new Set(['href', 'xlink:href']);
 export const ALLOW_UNSANITIZED_SVG_FLAG = '__ETYMOLOG_ALLOW_UNSANITIZED_SVG__';
 
 /**
+ * The single href policy, shared by the DOMPurify hook and the post-sanitise
+ * pass so the two cannot drift. Returns true when `value` may stay on the
+ * `href`/`xlink:href` attribute of element `tag`.
+ *
+ *  - `<image>`: a base64 raster data URI and NOTHING else;
+ *  - any other element: everything except a `data:` URI (fragment refs such as
+ *    `<use href="#id">` and gradient `xlink:href="#grad"` stay with DOMPurify's
+ *    base policy).
+ */
+function isHrefAllowed(tag: string, value: string): boolean {
+    if (tag.toLowerCase() === 'image') return RASTER_IMAGE_DATA_URI.test(value);
+    return !ANY_DATA_URI.test(value);
+}
+
+/**
  * DOMPurify hooks are GLOBAL to the module instance, so the raster-data-URI
  * policy is registered exactly once and guarded to be idempotent. It cannot
  * be registered at module load: outside a DOM DOMPurify's default export is a
  * factory with no `addHook`, which is the same reason `sanitizeSvg` guards on
  * `typeof DOMPurify?.sanitize`.
+ *
+ * The hook is the FIRST line of defence, not the only one: {@link enforceHrefPolicy}
+ * re-checks the result, so the policy no longer rests on DOMPurify's hook
+ * ordering (`keepAttr` / `forceKeepAttr` / URI-safe handling), which has
+ * changed between 3.3 and 3.4.
  */
 let imageDataUriHookInstalled = false;
 
@@ -65,32 +85,56 @@ function ensureImageDataUriHook(): void {
     DOMPurify.addHook('uponSanitizeAttribute', (node, data) => {
         if (!IMAGE_HREF_ATTRS.has(data.attrName)) return;
         const value = data.attrValue ?? '';
+        const isImage = (node.nodeName || '').toLowerCase() === 'image';
 
-        // On an actual <image>, a base64 raster data URI is the ONE thing a
-        // glyph may carry — and it is the ONLY thing. Everything else is
-        // stripped: not just the `data:image/svg+xml` / `data:text/html` script
-        // vectors, but ALSO external `http(s)`/protocol-relative references. An
-        // external `<image href>` is a tracking beacon (and a client-side fetch
-        // to arbitrary hosts) that fires on every render — the plan's "raster
-        // and NOTHING else" rule. Raster imports only ever produce a data URI,
-        // so nothing legitimate is lost.
-        if ((node.nodeName || '').toLowerCase() === 'image') {
-            if (RASTER_IMAGE_DATA_URI.test(value)) {
-                data.forceKeepAttr = true; // pin it, in case a future default flips to deny
-            } else {
-                data.keepAttr = false;
-            }
-            return;
+        if (!isHrefAllowed(node.nodeName || '', value)) {
+            data.keepAttr = false;
+            // 3.4 consults forceKeepAttr / URI-safe lists before keepAttr in
+            // places 3.3 did not — clear any earlier force so the drop sticks.
+            data.forceKeepAttr = false;
+        } else if (isImage) {
+            data.forceKeepAttr = true; // pin it, in case a future default flips to deny
         }
-
-        // A non-<image> element: only `data:` URIs are adjudicated (dropped).
-        // Fragment refs (`<use href="#id">`, gradient `xlink:href="#grad">`) and
-        // ordinary URL refs stay with the base policy.
-        if (!ANY_DATA_URI.test(value)) return;
-        data.keepAttr = false;
     });
 
     imageDataUriHookInstalled = true;
+}
+
+/**
+ * Post-sanitise pass: walk the already-sanitised tree and remove every href
+ * the policy rejects. Independent of DOMPurify's hook contract, so it holds on
+ * any DOMPurify version that merely returns a DOM.
+ */
+function enforceHrefPolicy(root: Element): void {
+    for (const el of Array.from(root.querySelectorAll('*'))) {
+        for (const attr of Array.from(el.attributes)) {
+            if (!IMAGE_HREF_ATTRS.has(attr.name.toLowerCase())) continue;
+            if (!isHrefAllowed(el.nodeName, attr.value)) el.removeAttribute(attr.name);
+        }
+    }
+}
+
+/** What the canary must come back as: root kept, hostile href gone, script gone. */
+const CANARY_INPUT =
+    '<svg xmlns="http://www.w3.org/2000/svg"><image href="data:text/html,x"/><script>x</script></svg>';
+let canaryPassed = false;
+
+/**
+ * DOMPurify 3.4 captures DOM prototype getters (`Node.prototype.nodeName` …)
+ * as clobbering defence. A DOM that lacks them (happy-dom, as of 20.x) makes it
+ * treat EVERY element as disallowed and hand back unsanitised, root-less
+ * markup. Rather than trust output from such a DOM, probe once and refuse to
+ * sanitise at all — a loud error beats a silent hole (only the test-only
+ * bypass flag, which production never sets, can turn it into a pass-through).
+ */
+function sanitizerWorks(): boolean {
+    if (canaryPassed) return true;
+    const probe = String(DOMPurify.sanitize(CANARY_INPUT, SVG_PROFILE));
+    if (!/^<svg[\s>]/i.test(probe) || /script/i.test(probe) || /href=/i.test(probe)) {
+        return false;
+    }
+    canaryPassed = true;
+    return true;
 }
 
 /**
@@ -98,10 +142,10 @@ function ensureImageDataUriHook(): void {
  * Rejects oversized SVGs to prevent memory abuse.
  *
  * Raster `<image>` payloads (`data:image/{png,jpeg,webp,gif};base64,…`) are
- * preserved and every other `data:` URI is stripped — see
- * {@link ensureImageDataUriHook}, which tightens DOMPurify 3.3's default that
- * would otherwise keep `data:image/svg+xml`. Scripts and event handlers are
- * stripped by the SVG profile as always.
+ * preserved and every other `data:` URI / external `<image>` reference is
+ * stripped — by {@link ensureImageDataUriHook} AND, independently, by
+ * {@link enforceHrefPolicy} on the sanitised tree. Scripts and event handlers
+ * are stripped by the SVG profile as always.
  *
  * @throws Error if SVG exceeds size limit, or if no sanitiser is available
  *         and the test-only bypass flag is not set
@@ -114,7 +158,16 @@ export function sanitizeSvg(svgData: string): string {
     // DOMPurify's default export is a factory (no `sanitize`) outside a DOM.
     if (typeof DOMPurify?.sanitize === 'function') {
         ensureImageDataUriHook();
-        return DOMPurify.sanitize(svgData, SVG_PROFILE);
+        if (!sanitizerWorks()) {
+            if ((globalThis as Record<string, unknown>)[ALLOW_UNSANITIZED_SVG_FLAG] === true) return svgData;
+            throw new Error(
+                'SVG sanitisation is unavailable: this DOM does not support the installed DOMPurify ' +
+                    '(use a spec-compliant DOM such as a browser or jsdom)',
+            );
+        }
+        const body = DOMPurify.sanitize(svgData, { ...SVG_PROFILE, RETURN_DOM: true }) as unknown as HTMLElement;
+        enforceHrefPolicy(body);
+        return body.innerHTML;
     }
 
     if ((globalThis as Record<string, unknown>)[ALLOW_UNSANITIZED_SVG_FLAG] === true) {

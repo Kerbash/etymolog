@@ -148,8 +148,9 @@ export function parseAndValidateJson(json: string): EtymologExportData {
             // Optional for backward compatibility with older exports:
             // lexicon_meanings + closure (pre-v5/v6 exports), lexicon_folders
             // (v1 exports, before nested folders existed), glyph_folders /
-            // grapheme_folders (v1–v2 exports, before schema v8), and the
-            // variant + block-scheme tables (v1–v3 exports, before schema v9).
+            // grapheme_folders (v1–v2 exports, before schema v8), the
+            // variant + block-scheme tables (v1–v3 exports, before schema v9),
+            // and glyph_pieces (v1–v4 exports, before schema v10).
             if (
                 name === 'lexicon_meanings' ||
                 name === 'lexicon_ancestry_closure' ||
@@ -158,7 +159,8 @@ export function parseAndValidateJson(json: string): EtymologExportData {
                 name === 'grapheme_folders' ||
                 name === 'variant_groups' ||
                 name === 'grapheme_variants' ||
-                name === 'block_scheme'
+                name === 'block_scheme' ||
+                name === 'glyph_pieces'
             ) {
                 tables[name] = [];
                 continue;

@@ -20,6 +20,7 @@ import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
 import { act } from 'react-dom/test-utils';
 import { createRoot, type Root } from 'react-dom/client';
 import { useEffect } from 'react';
+import { MemoryRouter } from 'react-router-dom';
 
 import type { SpellingEntry } from '../../../../db/utils/spellingUtils';
 
@@ -83,7 +84,7 @@ vi.mock('../../customInput/meaningTableInput', () => ({ MeaningTableInput: () =>
 vi.mock('../../customInput/ancestryInput', () => ({ AncestryInput: () => <div data-testid="ancestry" /> }));
 
 const { LexiconFormFields } = await import('../LexiconFormFields');
-const { SmartForm, useSmartForm } = await import('smart-form/smartForm');
+const { SmartForm, useSmartForm } = await import('@vendor/smart-form/smartForm');
 const { default: ConfirmDialogProvider } = await import('../../../shared/confirmDialog/ConfirmDialogProvider');
 
 let latestGlyphOrder: SpellingEntry[] = [];
@@ -114,18 +115,22 @@ function Host({ initialData, mode, prefill }: { initialData?: any; mode: 'create
         formChanged = isChanged;
     }, [isChanged]);
     return (
-        <ConfirmDialogProvider>
-            <SmartForm {...formProps} registerField={registerField}>
-                <LexiconFormFields
-                    registerField={registerField}
-                    mode={mode}
-                    initialData={initialData}
-                    initialPronunciation={prefill}
-                    onGlyphOrderChange={(g) => { latestGlyphOrder = g; }}
-                    onAutoSpellChange={(a) => { latestAutoSpell = a; }}
-                />
-            </SmartForm>
-        </ConfirmDialogProvider>
+        // The pronunciation field (IpaTextInput) calls useNavigate for its
+        // "Manage charts" link, so the form must mount inside a Router.
+        <MemoryRouter>
+            <ConfirmDialogProvider>
+                <SmartForm {...formProps} registerField={registerField}>
+                    <LexiconFormFields
+                        registerField={registerField}
+                        mode={mode}
+                        initialData={initialData}
+                        initialPronunciation={prefill}
+                        onGlyphOrderChange={(g) => { latestGlyphOrder = g; }}
+                        onAutoSpellChange={(a) => { latestAutoSpell = a; }}
+                    />
+                </SmartForm>
+            </ConfirmDialogProvider>
+        </MemoryRouter>
     );
 }
 

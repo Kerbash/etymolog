@@ -8,16 +8,16 @@
  *
  * ## One colour, and it is the reader's
  *
- * The canvas is restricted to a SINGLE ink (`GLYPH_INK`, in `glyphInk.ts`) and it is
- * `currentColor`, so `SvgDrawer` renders no colour picker at all. Two problems
- * go away together:
+ * `GlyphEditor` paints every mark in a single ink — `currentColor` — and offers
+ * no colour picker, by design. Two problems go away together:
  *
- *  - eleven swatches invited a two-colour glyph, which a script cannot have;
+ *  - a palette invited a two-colour glyph, which a script cannot have;
  *  - whatever was picked got BAKED into the stored `fill`/`stroke`, so a glyph
  *    drawn in black vanished the moment the reader switched to the dark theme.
  *
- * `normalizeGlyphSvg` re-applies the rule on save for markup that did not come
- * from this canvas (older glyphs, imports).
+ * The editor exports `currentColor` ink directly; `normalizeGlyphSvg` re-applies
+ * the rule on save for markup that did not come from this canvas (older glyphs,
+ * imports).
  *
  * ## The guide square is the cell
  *
@@ -30,7 +30,8 @@
  *
  * ## Block guide
  *
- * Above the canvas, "Block guide" picks one box of a block template; the
+ * Inside the editor, just above the canvas (its `headerSlot`, so it is still
+ * there in full screen), "Block guide" picks one box of a block template; the
  * canvas then paints that template inside the guide square with the box
  * highlighted, so a sign meant for that box is drawn to its shape (see
  * `blockGuide.ts`). Guide marks are never saved into the glyph.
@@ -43,22 +44,23 @@
 import classNames from "classnames";
 import { useCallback, useEffect, useId, useMemo, useRef, useState } from "react";
 
-import HoverToolTip from "cyber-components/interactable/information/hoverToolTip/hoverToolTip.tsx";
-import NumberedSectionHeader from "cyber-components/graphics/decor/numbered-section-header";
-import LabelShiftTextInput from "smart-form/input/fancy/redditStyle/labelShiftTextInput/labelShiftTextInput.tsx";
-import SvgDrawerInput from "smart-form/input/basic/svgDrawerInput/svgDrawerInput.tsx";
-import TextInputValidatorFactory from "smart-form/commonValidatorFactory/textValidatorFactory/textValidatorFactory.ts";
-import type { registerFieldReturnType } from "smart-form/types";
-import { flex, sizing } from "utils-styles";
+import HoverToolTip from "@vendor/cyber-components/interactable/information/hoverToolTip/hoverToolTip.tsx";
+import NumberedSectionHeader from "@vendor/cyber-components/graphics/decor/numbered-section-header";
+import LabelShiftTextInput from "@vendor/smart-form/input/fancy/redditStyle/labelShiftTextInput/labelShiftTextInput.tsx";
+import GlyphEditorInput from "@vendor/smart-form/input/basic/glyphEditorInput/glyphEditorInput.tsx";
+import TextInputValidatorFactory from "@vendor/smart-form/commonValidatorFactory/textValidatorFactory/textValidatorFactory.ts";
+import type { registerFieldReturnType } from "@vendor/smart-form/types";
+import { flex, sizing } from "@vendor/utils-styles";
 
 import type { Glyph } from "../../../db";
-import { GLYPH_GUIDE_INSET } from "../../../db/utils/glyphMetrics";
+import { GLYPH_GUIDE_INSET, GLYPH_GUIDE_LINES } from "../../../db/utils/glyphMetrics";
 import { useOptionalBlockScheme } from "../../../db/context/useOptionalBlockScheme";
-import { blockGuideOptions, roleColours, setBlockGuideKey, useBlockGuideKey } from "./blockGuide";
+import { blockGuideLines, blockGuideOptions, roleColours, setBlockGuideKey, useBlockGuideKey } from "./blockGuide";
+import { ROUTES, resolveUrl } from "../../../url_mapping";
+import { usePalette } from "./palette";
 import BlockGuideOverlay from "./BlockGuideOverlay";
 import BlockGuidePicker from "./BlockGuidePicker";
 import { GlyphImageImport, GlyphImagePreview, type GlyphImportMode } from "../glyphImport";
-import { GLYPH_INK } from "./glyphInk";
 
 import styles from "./glyphFormFields.module.scss";
 
@@ -113,6 +115,9 @@ export default function GlyphFormFields({
 }: GlyphFormFieldsProps) {
     const sectionId = useId();
 
+    // Reusable-parts palette (built-in strokes/components + the user's saved pieces).
+    const palette = usePalette();
+
     // Block guide: outline a template box on the canvas to draw a sign for it.
     const blockScheme = useOptionalBlockScheme();
     const guideOptions = useMemo(() => blockGuideOptions(blockScheme), [blockScheme]);
@@ -120,6 +125,15 @@ export default function GlyphFormFields({
     const guideKeyChoice = useBlockGuideKey();
     // A remembered box that no longer exists (template deleted) shows no guide.
     const guide = guideOptions.find((option) => option.key === guideKeyChoice) ?? null;
+
+    // Typographic guide lines (Top / Middle / Baseline). When a block-guide box
+    // is chosen, its four edges join the list so the editor SNAPS to them (Guides
+    // snapping) — drawing a sign to the box is much easier when its edges pull the
+    // pen. Memoised on the chosen guide so the overlay isn't rebuilt every render.
+    const glyphGuideLines = useMemo(
+        () => (guide ? [...GLYPH_GUIDE_LINES, ...blockGuideLines(guide, GLYPH_GUIDE_INSET)] : [...GLYPH_GUIDE_LINES]),
+        [guide],
+    );
 
     // Guards the one-shot "push the existing values into the DOM" effect below.
     const initializedRef = useRef(false);
@@ -269,22 +283,32 @@ export default function GlyphFormFields({
                         </>
                     ) : (
                         <div className={classNames(flex.flexColumn, flex.flexGapS, styles.drawerField)}>
-                            <BlockGuidePicker
-                                options={guideOptions}
-                                chosen={guide}
-                                onChange={setBlockGuideKey}
+                            {/* The editor is large and interactive; a hover
+                                tooltip over the whole canvas got in the way, so
+                                there is no wrapper here (the block guide and the
+                                on-canvas guide lines explain the surface). The
+                                block-guide picker rides in the editor's
+                                `headerSlot` so it is still there in full screen. */}
+                            <GlyphEditorInput
+                                displayName="Glyph drawing"
+                                guideInset={GLYPH_GUIDE_INSET}
+                                guideLines={glyphGuideLines}
+                                guideOverlay={guide ? <BlockGuideOverlay guide={guide} colours={guideColours} /> : undefined}
+                                headerSlot={
+                                    <BlockGuidePicker
+                                        options={guideOptions}
+                                        chosen={guide}
+                                        onChange={setBlockGuideKey}
+                                        blocksEnabled={!!blockScheme?.enabled}
+                                        blocksHref={resolveUrl(ROUTES.writingSystemBlocks)}
+                                    />
+                                }
+                                palette={palette.categories}
+                                onSavePiece={palette.onSavePiece}
+                                onRenamePiece={palette.onRenamePiece}
+                                onDeletePiece={palette.onDeletePiece}
+                                {...glyphSvgField}
                             />
-                            <HoverToolTip
-                                content={mode === 'edit' ? "Edit your glyph drawing" : "Draw your glyph here"}
-                            >
-                                <SvgDrawerInput
-                                    displayName="Glyph drawing"
-                                    colors={GLYPH_INK}
-                                    guideInset={GLYPH_GUIDE_INSET}
-                                    guideOverlay={guide ? <BlockGuideOverlay guide={guide} colours={guideColours} /> : undefined}
-                                    {...glyphSvgField}
-                                />
-                            </HoverToolTip>
                         </div>
                     )}
                 </div>

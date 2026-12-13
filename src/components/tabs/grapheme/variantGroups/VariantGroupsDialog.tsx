@@ -22,9 +22,9 @@
 
 import { useCallback, useState, type KeyboardEvent } from "react";
 
-import Modal from "cyber-components/container/modal/modal.tsx";
-import IconButton from "cyber-components/interactable/buttons/iconButton/iconButton.tsx";
-import Button, { buttonStyles } from "cyber-components/interactable/buttons/button";
+import Modal from "@vendor/cyber-components/container/modal/modal.tsx";
+import IconButton from "@vendor/cyber-components/interactable/buttons/iconButton/iconButton.tsx";
+import Button, { buttonStyles } from "@vendor/cyber-components/interactable/buttons/button";
 
 import { useEtymolog, type VariantGroup } from "../../../../db";
 import { DialogPanel, useApiAction, useConfirm } from "../../../shared";

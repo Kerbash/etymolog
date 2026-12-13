@@ -33,10 +33,10 @@ import { useId, useState } from 'react';
 import type { CSSProperties } from 'react';
 import classNames from 'classnames';
 
-import ReorderableList from 'cyber-components/interactable/reorderableList';
-import IconButton from 'cyber-components/interactable/buttons/iconButton/iconButton.tsx';
-import Button, { buttonStyles } from 'cyber-components/interactable/buttons/button';
-import SvgIcon from 'cyber-components/graphics/decor/svgIcon/svgIcon';
+import ReorderableList from '@vendor/cyber-components/interactable/reorderableList';
+import IconButton from '@vendor/cyber-components/interactable/buttons/iconButton/iconButton.tsx';
+import Button, { buttonStyles } from '@vendor/cyber-components/interactable/buttons/button';
+import SvgIcon from '@vendor/cyber-components/graphics/decor/svgIcon/svgIcon';
 
 import type { BlockRole, BlockTemplate } from '../../../../blocks';
 import type { SeedKind, SeedResult } from './seedFromGenerator';

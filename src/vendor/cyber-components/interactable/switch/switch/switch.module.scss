@@ -1,0 +1,41 @@
+/**
+ * Styles for the Switch component with support for dynamic colors and sizing
+ * Uses --switch-width CSS custom property for proportional scaling
+ */
+.switchBackground {
+    --switch-width: 4em;
+    --switch-height: calc(var(--switch-width) / 2);
+    --switch-knob-size: calc(var(--switch-width) * 0.4);
+    --switch-knob-margin: calc(var(--switch-width) * 0.05);
+
+    cursor: pointer;
+
+    display: flex;
+    align-content: center;
+
+    width: var(--switch-width);
+    height: var(--switch-height);
+
+    // Remove fixed background and border colors since they're now dynamic
+    border-width: 1px;
+    border-style: solid;
+    border-radius: calc(var(--switch-height) / 2);
+
+    transition: background-color 0.2s ease-in-out, border-color 0.2s ease-in-out;
+
+    .switchKnob {
+        margin: 0 var(--switch-knob-margin);
+        width: var(--switch-knob-size);
+        height: var(--switch-knob-size);
+
+        border-radius: 50%;
+        align-self: center;
+
+        transition: background-color 0.2s ease-in-out;
+    }
+
+    &.disabled, &:disabled {
+        cursor: not-allowed;
+        filter: grayscale(1);
+    }
+}

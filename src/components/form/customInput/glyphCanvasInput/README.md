@@ -133,7 +133,7 @@ GlyphCanvasInput (form field container)
 
 ```tsx
 import { GlyphCanvasInput } from '@/components/form/customInput/glyphCanvasInput';
-import { useSmartForm } from 'smart-form';
+import { useSmartForm } from '@vendor/smart-form';
 
 function MyForm() {
     const { registerField } = useSmartForm();
@@ -742,7 +742,7 @@ const insertAtCursorStrategy: InsertionStrategy = {
 
 ### Blocks
 
-Block script (see `apps/etymolog/BLOCK_SCRIPT_PLAN.md`, Phase 6). Everything in
+Block script. Everything in
 this section is **off unless the script's block scheme is enabled**: the canvas
 reads the scheme and the grapheme index from `EtymologProvider` through
 `useOptionalBlockScheme()` / `useOptionalGraphemeMap()` (both `null` outside a

@@ -1,6 +1,6 @@
 /**
  * slotPlacement — the designer's pin (where the sign sits) and fill (how it
- * fits) writers (BLOCK_PLACEMENT_PLAN.md §2, §4).
+ * fits) writers.
  *
  * Asserted: the labels; `slotPlacementOf` fills the defaults (`center` / `fit`);
  * every pin and both fills round-trip through `setSlotPin` / `setSlotFill`; the

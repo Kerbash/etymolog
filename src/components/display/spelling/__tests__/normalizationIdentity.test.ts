@@ -1,5 +1,5 @@
 /**
- * Normalization identity — no scheme ⇒ byte-identical output (BLOCK_SCRIPT_PLAN §4)
+ * Normalization identity — no scheme ⇒ byte-identical output
  * ---------------------------------------------------------------------------
  * The snapshot in `__snapshots__/` was RECORDED FROM THE PRE-BLOCK CODE (before
  * `normalizeSpellingDisplay` learned about block schemes) and must never be

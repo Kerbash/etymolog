@@ -5,8 +5,8 @@
  */
 
 import { type RefObject, useState } from 'react';
-import DropDownSmall from 'cyber-components/container/dropDownSmall/dropDownSmall';
-import SvgIcon from 'cyber-components/graphics/decor/svgIcon/svgIcon';
+import DropDownSmall from '@vendor/cyber-components/container/dropDownSmall/dropDownSmall';
+import SvgIcon from '@vendor/cyber-components/graphics/decor/svgIcon/svgIcon';
 import type { GlyphSpellingDisplayRef } from '../../../display/spelling/types';
 import { useNotify } from '../../../shared';
 import {
@@ -14,7 +14,7 @@ import {
     exportSvgToPngBlob,
     downloadBlob,
     generateFilename,
-} from 'utils-func/graphic/export';
+} from '@vendor/utils-func/graphic/export';
 import graphic_template from '@styles/graphic_template.module.scss';
 import styles from '../translator.module.scss';
 

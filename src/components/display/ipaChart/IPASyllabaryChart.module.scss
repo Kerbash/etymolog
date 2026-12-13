@@ -178,7 +178,8 @@
 
    `inset` box-shadow rather than an outward ring: these are table cells with
    collapsed borders, and an outward ring would be overpainted by the next
-   cell's background. Same three status tokens as `IPAChartCell.module.scss`. */
+   cell's background. Same three persistent status token pairs the guide uses
+   elsewhere (good / info / disabled). */
 
 .guideCore {
     background: var(--status-good-bg);

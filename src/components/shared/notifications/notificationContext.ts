@@ -3,7 +3,7 @@ import { createContext, useCallback, useContext } from 'react';
 import type {
     NotificationBannerAction,
     NotificationBannerSeverity,
-} from 'cyber-components/interactable/information/notificationBanner';
+} from '@vendor/cyber-components/interactable/information/notificationBanner';
 
 import type { ApiResponse } from '../../../db/api/types';
 

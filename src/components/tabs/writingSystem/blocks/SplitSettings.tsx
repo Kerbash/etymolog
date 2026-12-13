@@ -1,6 +1,6 @@
 /**
  * SplitSettings — the "Splitting words into blocks" section of the Blocks page
- * (SYLLABLE_BLOCKS_PLAN.md §4, DIPHTHONG_BLOCKS_PLAN.md §4.2).
+ *.
  *
  * ```
  *  Splitting words into blocks
@@ -36,7 +36,7 @@
  * "Vowels next to each other" lists the vowel pairs the language says as one
  * vowel (`split.diphthongs`); "Consonants that can carry a syllable" lists the
  * consonants that stand in for a vowel when none is beside them
- * (`split.syllabicConsonants`, CONLANG_EDGES_PLAN.md §5.1). Both are
+ * (`split.syllabicConsonants`). Both are
  * `SoundList`s. Every change — the radios and the checkbox included — passes
  * BOTH current lists through `normalSplit`, so toggling another option never
  * drops either (P-C1). Suggestions are buttons; nothing is added by itself

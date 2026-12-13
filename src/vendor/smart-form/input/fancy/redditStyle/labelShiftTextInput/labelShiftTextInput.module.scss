@@ -1,0 +1,96 @@
+/* LabelShiftTextInput.module.scss */
+.labelShiftTextInput {
+    /* Default color values - can be overridden via inline styles or parent CSS */
+    --input-border: var(--border-secondary);
+    --input-background: var(--surface-base);
+    --input-text: var(--text-primary);
+    --input-label: var(--text-primary-muted);
+    --input-success: var(--status-success);
+    --input-warning: var(--status-error);
+    --input-outline-focus: var(--border-primary);
+
+    // Float the label when the field has content OR holds focus. Focus-
+    // floating is required for native placeholders to be usable at all:
+    // the resting label occupies the same box as the placeholder, so the
+    // placeholder can only be revealed once focus lifts the label away.
+    // `.floatLabel` (the `alwaysFloatLabel` prop) pins the same floated state
+    // at rest, so a placeholder is readable without focusing the field.
+    &.notEmpty,
+    &.floatLabel,
+    &:focus-within {
+        .input {
+            padding: 1.5em 1em 0.5em 1em;
+        }
+
+        .label {
+            transform: translateY(-50%);
+            font-size: 0.9em;
+        }
+
+        .requiredAstrisk {
+            color: inherit;
+        }
+    }
+
+    // Native placeholder doubles as ghost-text suggestion (e.g. a
+    // suggested value for a code field): hidden while
+    // the label rests over the input, revealed once the label floats up.
+    // readOnly is excluded — its state deliberately shows a muted
+    // placeholder in place of an empty value.
+    .input::placeholder {
+        color: var(--input-label);
+        opacity: 0.7;
+    }
+
+    &:not(.readOnly):not(.floatLabel):not(:focus-within) .input::placeholder {
+        color: transparent;
+    }
+
+    // Disabled state styles
+    &.readOnly {
+        border-color: transparent;
+        background: transparent;
+        cursor: default !important;
+
+        .labelShiftTextInput__input {
+            background-color: transparent;
+            cursor: default !important;
+
+            &::placeholder {
+                color: var(--text-primary-muted);
+            }
+        }
+
+        .labelShiftTextInput__label {
+            color: transparent;
+        }
+
+        // Remove hover effects for disabled state
+        &:hover {
+            border-color: transparent;
+        }
+
+        // Ensure the label stays shifted up if there's a value
+        &.notEmpty .labelShiftTextInput__label {
+            color: var(--text-primary-muted);
+        }
+    }
+
+    &__asterisk {
+        color: var(--input-warning);
+    }
+
+    .label {
+        margin: 1em 0;
+        position: absolute;
+        color: var(--input-label);
+        opacity: 0.7;
+        padding: 0 1em;
+        pointer-events: none; // Prevent label from blocking input interactions
+
+        :-webkit-autofill {
+            color: black;
+            background: red !important;
+        }
+    }
+}

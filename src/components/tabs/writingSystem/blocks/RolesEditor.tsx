@@ -14,7 +14,7 @@
  * "mark (accent, tone…)" is a shortcut that writes `MARK_CATEGORY` into a
  * category matcher — the signs the grapheme form files as marks (a tone,
  * length or accent sign with no sound of its own), which ride with the sign
- * before them (CONLANG_EDGES_PLAN.md §5.3). A category matcher ALWAYS shows
+ * before them. A category matcher ALWAYS shows
  * its text box, the mark included, so the category can be edited in place
  * (typing `markup` passes through `mark` without losing the box); the select
  * shows the shortcut while the box reads exactly `mark`, and "category…"
@@ -33,8 +33,8 @@
 import { useId } from 'react';
 import type { CSSProperties } from 'react';
 
-import IconButton from 'cyber-components/interactable/buttons/iconButton/iconButton.tsx';
-import Button, { buttonStyles } from 'cyber-components/interactable/buttons/button';
+import IconButton from '@vendor/cyber-components/interactable/buttons/iconButton/iconButton.tsx';
+import Button, { buttonStyles } from '@vendor/cyber-components/interactable/buttons/button';
 
 import { CLASS_LABELS, CLASS_LETTERS, isClassLetter } from '../../../../generator/phonology/classes';
 import { MARK_CATEGORY, WORD_SYMBOL_CATEGORY } from '../../../../db/wordSymbolService';

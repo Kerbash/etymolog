@@ -17,7 +17,7 @@
  *    one in place (`updateDrawing` is never called).
  *
  * The real `LexiconFormFields` and `LogogramPanel` are mounted. Stubbed: the
- * leaf `SvgDrawerInput` (needs a real canvas) and the two picker modals (the
+ * leaf `GlyphEditorInput` (needs a real canvas) and the two picker modals (the
  * real ones mount the whole Script Maker gallery) — each stub exposes the same
  * callback the real one fires.
  */
@@ -40,9 +40,9 @@ vi.stubGlobal('ResizeObserver', class { observe() {} unobserve() {} disconnect()
 
 // Stub the SVG drawing canvas: it needs a real canvas the test DOM lacks. The
 // stub renders a button that reports a drawing through `onSvgChange`, which is
-// exactly the channel the real drawer uses.
+// exactly the channel the real editor uses.
 const DRAWN_SVG = '<svg viewBox="0 0 100 100"><path d="M5 5L95 95" stroke="currentColor"/></svg>';
-vi.mock('smart-form/input/basic/svgDrawerInput/svgDrawerInput.tsx', () => ({
+vi.mock('@vendor/smart-form/input/basic/glyphEditorInput/glyphEditorInput.tsx', () => ({
     default: ({ onSvgChange }: { onSvgChange?: (svg: string | null) => void }) => (
         <button type="button" data-testid="stub-draw" onClick={() => onSvgChange?.(DRAWN_SVG)}>
             stub draw

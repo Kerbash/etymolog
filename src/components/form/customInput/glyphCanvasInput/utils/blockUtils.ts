@@ -1,5 +1,5 @@
 /**
- * Block awareness for the canvas — pure helpers (BLOCK_SCRIPT_PLAN Phase 6).
+ * Block awareness for the canvas — pure helpers.
  *
  * The canvas stays ENTRY-based; these helpers only READ its entries to find
  * where the script's block scheme groups them. The grouping is the engine's

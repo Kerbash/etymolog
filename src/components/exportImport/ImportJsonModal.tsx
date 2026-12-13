@@ -1,5 +1,5 @@
 import { useState, useId } from 'react';
-import Modal from 'cyber-components/container/modal/modal.tsx';
+import Modal from '@vendor/cyber-components/container/modal/modal.tsx';
 import { DialogPanel, FormActionBar } from '../shared';
 import styles from './exportImport.module.scss';
 

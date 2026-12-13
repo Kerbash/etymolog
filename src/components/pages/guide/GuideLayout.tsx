@@ -13,8 +13,8 @@ import { useState } from 'react';
 import { NavLink, Outlet, useLocation, useNavigate } from 'react-router-dom';
 import classNames from 'classnames';
 
-import IconButton from 'cyber-components/interactable/buttons/iconButton/iconButton';
-import Button, { buttonStyles } from 'cyber-components/interactable/buttons/button';
+import IconButton from '@vendor/cyber-components/interactable/buttons/iconButton/iconButton';
+import Button, { buttonStyles } from '@vendor/cyber-components/interactable/buttons/button';
 
 import { ROUTES } from '../../../url_mapping';
 import { AppBackground } from '../../shell';

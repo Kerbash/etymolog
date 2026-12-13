@@ -35,11 +35,11 @@
 
 import { useCallback, useId, useMemo, useRef, useState } from 'react';
 
-import Button, { buttonStyles } from 'cyber-components/interactable/buttons/button';
-import IconButton from 'cyber-components/interactable/buttons/iconButton/iconButton.tsx';
-import EmptyState from 'cyber-components/display/emptyState';
-import NumberedSectionHeader from 'cyber-components/graphics/decor/numbered-section-header';
-import type { QuickFact } from 'cyber-components/display/quickFactsRow';
+import Button, { buttonStyles } from '@vendor/cyber-components/interactable/buttons/button';
+import IconButton from '@vendor/cyber-components/interactable/buttons/iconButton/iconButton.tsx';
+import EmptyState from '@vendor/cyber-components/display/emptyState';
+import NumberedSectionHeader from '@vendor/cyber-components/graphics/decor/numbered-section-header';
+import type { QuickFact } from '@vendor/cyber-components/display/quickFactsRow';
 
 import { useEtymolog } from '../../../../db';
 import type { GraphemeComplete } from '../../../../db/types';

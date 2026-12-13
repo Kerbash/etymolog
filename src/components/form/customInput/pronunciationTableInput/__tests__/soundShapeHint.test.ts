@@ -1,6 +1,6 @@
 /**
  * soundShapeHint — the note under a pronunciation row whose text reads as
- * several consonants (DIPHTHONG_BLOCKS_PLAN.md §4.3).
+ * several consonants.
  */
 
 import { describe, expect, it } from 'vitest';

@@ -1,7 +1,7 @@
 /**
  * diphthongSuggestions — the pure helpers behind "Vowels next to each other"
- * (DIPHTHONG_BLOCKS_PLAN.md §4.2) and "Consonants that can carry a syllable"
- * (CONLANG_EDGES_PLAN.md §5.1).
+ * and "Consonants that can carry a syllable"
+ *.
  */
 
 import { describe, expect, it } from 'vitest';

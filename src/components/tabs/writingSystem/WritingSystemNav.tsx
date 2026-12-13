@@ -16,8 +16,8 @@
 import { useMemo } from 'react';
 import { Outlet, useMatch } from 'react-router-dom';
 
-import TabContainer, { type section } from 'cyber-components/container/tabContainer';
-import { sizing } from 'utils-styles';
+import TabContainer, { type section } from '@vendor/cyber-components/container/tabContainer';
+import { sizing } from '@vendor/utils-styles';
 
 import { ROUTES } from '../../../url_mapping';
 import { useUnsavedChanges } from '../../shell';

@@ -1,0 +1,64 @@
+// BannerStack — the ONE fixed anchor every banner in the app stacks into.
+//
+// This is the single place the notification family's LAYOUT lives: the fixed
+// position, the top offset, horizontal centering, the gap between stacked
+// banners, the z-index and the mobile treatment. Individual banners
+// (FloatingBanner / NotificationBanner) contribute only their own visual
+// surface (padding / colour / blur) and portal their element in here, so every
+// banner shares identical placement and multiple concurrent banners stack
+// vertically instead of pinning themselves to the same spot and overlapping.
+
+.stack {
+    position: fixed;
+    top: var(--banner-stack-top, 16px);
+    // Centre horizontally with inset + `margin-inline: auto` rather than
+    // `left: 50%; transform: translateX(-50%)`: each banner animates with a
+    // motion/react inline `transform`, and a translateX on an ancestor is
+    // exactly the kind of thing that fights it. Keeping the anchor transform-free
+    // leaves the children's animation transforms unopposed.
+    left: 0;
+    right: 0;
+    margin-inline: auto;
+    width: fit-content;
+    max-width: min(calc(100% - 2rem), 36rem);
+
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 0.6em;
+
+    // Above panels / sticky chrome, below modal dialogs. Declared ONCE for
+    // the whole family — banners no longer each ship their own z-index.
+    z-index: var(--banner-stack-z, 9000);
+
+    // The stack spans a wide invisible strip across the top of the viewport;
+    // without this it would swallow clicks on the page behind its empty area.
+    // Each banner re-enables pointer events for itself below.
+    pointer-events: none;
+}
+
+.stack > * {
+    pointer-events: auto;
+    // Desktop: each banner sizes to its own content and is centred by the
+    // column's `align-items: center`, capped by the stack's own max-width.
+    width: fit-content;
+    max-width: 100%;
+}
+
+// ─── Mobile ──────────────────────────────────────────────────────
+// Below the phone breakpoint the stack spans the viewport width (small side
+// gutters) and every banner fills it, so a long message wraps inside a
+// full-width card instead of a cramped centred column.
+@media (max-width: 40rem) {
+    .stack {
+        left: 0.75rem;
+        right: 0.75rem;
+        margin-inline: 0;
+        width: auto;
+        max-width: none;
+    }
+
+    .stack > * {
+        width: 100%;
+    }
+}

@@ -1,0 +1,12 @@
+/* FancyTextCustomKeyboardInput.module.scss - Styles for custom keyboard variant */
+
+/**
+ * Custom keyboard input wrapper
+ *
+ * Minimal styles - inherits most from FancyTextInput.
+ * The variant (e.g., LabelShiftTextCustomKeyboardInput) provides the visual styling.
+ */
+.fancyTextCustomKeyboardInput {
+    /* Ensure cursor indicates clickable for keyboard trigger */
+    cursor: text;
+}

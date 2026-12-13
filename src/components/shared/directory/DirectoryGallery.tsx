@@ -35,11 +35,11 @@ import classNames from 'classnames';
 import { useCallback, useMemo, useState, type ReactNode } from 'react';
 import { useSearchParams } from 'react-router-dom';
 
-import { TreeExplorer } from 'cyber-components/display/treeExplorer';
-import type { TreeNodeContext, TreeNodeId } from 'cyber-components/display/treeExplorer';
-import type { GalleryViewMode } from 'cyber-components/display/dataGallery';
-import Button, { buttonStyles } from 'cyber-components/interactable/buttons/button';
-import IconButton from 'cyber-components/interactable/buttons/iconButton/iconButton.tsx';
+import { TreeExplorer } from '@vendor/cyber-components/display/treeExplorer';
+import type { TreeNodeContext, TreeNodeId } from '@vendor/cyber-components/display/treeExplorer';
+import type { GalleryViewMode } from '@vendor/cyber-components/display/dataGallery';
+import Button, { buttonStyles } from '@vendor/cyber-components/interactable/buttons/button';
+import IconButton from '@vendor/cyber-components/interactable/buttons/iconButton/iconButton.tsx';
 
 import type { FolderRecord } from '../../../db/types';
 import type { FolderApi } from '../../../db/api/folderApi';

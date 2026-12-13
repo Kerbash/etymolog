@@ -5,8 +5,7 @@
  * kept out of the component files so those export only components.
  *
  * Every helper returns a NEW scheme (the input is never mutated) in the
- * NORMALISED form `validateBlockScheme` emits (SYLLABLE_BLOCKS_PLAN.md §2,
- * pitfall N1): `split` carries `sibilantClusters` only when it is `true`, and
+ * NORMALISED form `validateBlockScheme` emits: `split` carries `sibilantClusters` only when it is `true`, and
  * `diphthongs` / `syllabicConsonants` only when non-empty (normalised by the
  * validator's own `normalizeSoundList`), and an absent option is an absent
  * KEY, never `undefined`. Anything else would

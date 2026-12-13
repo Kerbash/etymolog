@@ -13,8 +13,8 @@
 
 import { useMemo, useCallback, memo } from 'react';
 import type { Lexicon, LexiconAncestryNode, AncestryType } from '@src/db/types';
-import { CanvasDAGChart } from 'cyber-components/interactable/canvas/canvasFlowChart';
-import type { DAGInput } from 'cyber-components/interactable/canvas/canvasFlowChart';
+import { CanvasDAGChart } from '@vendor/cyber-components/interactable/canvas/canvasFlowChart';
+import type { DAGInput } from '@vendor/cyber-components/interactable/canvas/canvasFlowChart';
 import AncestryNodeDisplay from './AncestryNodeDisplay';
 import { ancestryToDAG, selectedAncestorsToDAG, ANCESTRY_TYPE_COLORS } from './ancestryTreeTransformer';
 import styles from './AncestryPreviewTree.module.scss';

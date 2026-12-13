@@ -51,10 +51,9 @@ import { validateStringLength, LIMITS } from './utils/sanitize';
 import type { FolderRecord, CreateFolderInput, UpdateFolderInput } from './types';
 
 /**
- * Maximum nesting depth (root folder = depth 1). Twelve gives the feedback
- * author's seven-deep hierarchy (Nouns/People-Entities/Entities/Mythological/
- * Divine/Gods/De'ura) comfortable headroom while still bounding pathological
- * trees. Enforced on create and move. Shared by every folder domain.
+ * Maximum nesting depth (root folder = depth 1). Twelve leaves deep real-world
+ * hierarchies (seven or more levels) comfortable headroom while still bounding
+ * pathological trees. Enforced on create and move. Shared by every folder domain.
  */
 export const MAX_FOLDER_DEPTH = 12;
 

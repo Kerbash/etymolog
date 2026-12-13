@@ -114,7 +114,7 @@ describe('translatePhrase', () => {
     });
 
     it('omits hidden punctuation, but a hidden word separator becomes an invisible word-break', () => {
-        // SCRIPT_SPACING_PLAN Phase B: a hidden word separator no longer
+        // A hidden word separator no longer
         // vanishes (which let the block segmenter merge words) — it emits a
         // zero-size `word-break`. Hidden PUNCTUATION (the sentence separator)
         // is still omitted entirely.

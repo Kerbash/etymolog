@@ -26,20 +26,20 @@ import classNames from 'classnames';
 import DOMPurify from 'dompurify';
 import { Link } from 'react-router-dom';
 
-import Button, { buttonStyles } from 'cyber-components/interactable/buttons/button';
-import HoverToolTip from 'cyber-components/interactable/information/hoverToolTip/hoverToolTip.tsx';
-import SvgDrawerInput from 'smart-form/input/basic/svgDrawerInput/svgDrawerInput.tsx';
-import type { registerFieldReturnType } from 'smart-form/types';
+import Button, { buttonStyles } from '@vendor/cyber-components/interactable/buttons/button';
+import HoverToolTip from '@vendor/cyber-components/interactable/information/hoverToolTip/hoverToolTip.tsx';
+import GlyphEditorInput from '@vendor/smart-form/input/basic/glyphEditorInput/glyphEditorInput.tsx';
+import type { registerFieldReturnType } from '@vendor/smart-form/types';
 
 import { useEtymolog, type Glyph, type LexiconComplete } from '../../../db';
 import { WORD_SYMBOL_CATEGORY } from '../../../db/wordSymbolService';
 import { existingLogogramForGlyph, isImageImportSvg } from './logogramUtils';
 import { createGraphemeEntry, deserializeGlyphOrder } from '../../../db/utils/spellingUtils';
-import { GLYPH_GUIDE_INSET } from '../../../db/utils/glyphMetrics';
+import { GLYPH_GUIDE_INSET, GLYPH_GUIDE_LINES } from '../../../db/utils/glyphMetrics';
 import { ROUTES, resolveUrl } from '../../../url_mapping';
 import { normalizeToRenderable } from '../customInput/glyphCanvasInput/utils';
 import { GlyphPickerModal, GraphemePickerModal } from '../graphemeForm';
-import { GLYPH_INK } from '../glyphForm/glyphInk';
+import { usePalette } from '../glyphForm/palette';
 import { GlyphImageImport, GlyphImagePreview, type GlyphImportMode } from '../glyphImport';
 
 import formStyles from './LexiconFormFields.module.scss';
@@ -122,6 +122,9 @@ export default function LogogramPanel({
     hasNameSource,
 }: LogogramPanelProps) {
     const { data } = useEtymolog();
+    const palette = usePalette();
+    // `GLYPH_GUIDE_LINES` is `as const` (readonly); the editor prop is `GuideLine[]`.
+    const guideLines = useMemo(() => [...GLYPH_GUIDE_LINES], []);
     const graphemes = useMemo(() => data.graphemesComplete ?? [], [data.graphemesComplete]);
     const glyphs = useMemo(() => data.glyphsWithUsage ?? [], [data.glyphsWithUsage]);
     const lexicon = useMemo(() => data.lexiconComplete ?? [], [data.lexiconComplete]);
@@ -273,10 +276,12 @@ export default function LogogramPanel({
                         {!hasNameSource && ' Give the word a meaning (or a pronunciation) above so the logogram can be named.'}
                     </p>
 
-                    {/* `fit-content` + `max-width: 100%`: the drawer has a hard
-                        ~366px minimum (a 300px canvas + padding). The old 320px
-                        cap cut its toolbar off; now it keeps its natural width
-                        and only scrolls inside its own panel on a phone. */}
+                    {/* `fit-content` + `max-width: 100%`: the editor has a hard
+                        minimum (a 300px canvas + chrome). The old 320px cap cut
+                        its toolbar off; now it keeps its natural width and only
+                        scrolls inside its own panel on a phone. The parts palette
+                        starts collapsed here — this is a space-constrained side
+                        panel, not the full glyph form. */}
                     <div className={styles.drawerField}>
                         {isImageImportSvg(drawSvg) ? (
                             <GlyphImagePreview
@@ -285,10 +290,15 @@ export default function LogogramPanel({
                                 onClear={onClearImport}
                             />
                         ) : (
-                            <SvgDrawerInput
+                            <GlyphEditorInput
                                 displayName="Logogram drawing"
-                                colors={GLYPH_INK}
                                 guideInset={GLYPH_GUIDE_INSET}
+                                guideLines={guideLines}
+                                palette={palette.categories}
+                                onSavePiece={palette.onSavePiece}
+                                onRenamePiece={palette.onRenamePiece}
+                                onDeletePiece={palette.onDeletePiece}
+                                paletteDefaultCollapsed
                                 onSvgChange={onDraw}
                                 {...drawField}
                             />

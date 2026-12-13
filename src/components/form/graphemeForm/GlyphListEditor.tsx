@@ -19,10 +19,10 @@
 import { useCallback, useMemo, useState } from "react";
 import { Link } from "react-router-dom";
 
-import ReorderableList from "cyber-components/interactable/reorderableList";
-import IconButton from "cyber-components/interactable/buttons/iconButton/iconButton.tsx";
-import Button, { buttonStyles } from "cyber-components/interactable/buttons/button";
-import SvgIcon from "cyber-components/graphics/decor/svgIcon/svgIcon";
+import ReorderableList from "@vendor/cyber-components/interactable/reorderableList";
+import IconButton from "@vendor/cyber-components/interactable/buttons/iconButton/iconButton.tsx";
+import Button, { buttonStyles } from "@vendor/cyber-components/interactable/buttons/button";
+import SvgIcon from "@vendor/cyber-components/graphics/decor/svgIcon/svgIcon";
 
 import type { Glyph, GlyphWithUsage } from "../../../db";
 import { ROUTES, resolveUrl } from "../../../url_mapping";

@@ -787,4 +787,6 @@ export interface EtymologApi {
     variant: VariantApi;
     /** The block-script scheme — roles + templates (schema v9). */
     blockScheme: BlockSchemeApi;
+    /** Saved reusable glyph parts — "My pieces" (schema v10). */
+    piece: import('./pieceApi').PieceApi;
 }

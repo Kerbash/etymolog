@@ -487,6 +487,8 @@ export const ALL_TABLES_CHILDREN_FIRST = [
     'glyph_folders',
     // Single-row JSON document with no foreign keys; position is irrelevant.
     'block_scheme',
+    // Standalone saved glyph parts (schema v10); no foreign keys.
+    'glyph_pieces',
 ] as const;
 
 /**

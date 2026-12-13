@@ -2,7 +2,7 @@
  * BlockPreviewStrip — the word as every other renderer will draw it.
  *
  * Shown above the canvas tiles while the script's block scheme is on
- * (BLOCK_SCRIPT_PLAN Phase 6). The canvas stays entry-based — one tile per
+ *. The canvas stays entry-based — one tile per
  * spelling entry — so this strip is where the user sees the COMPOSED result:
  * blocks, slot variants, pins, boundaries. It is the real
  * `GlyphSpellingDisplay`, reading the scheme and the grapheme index from the

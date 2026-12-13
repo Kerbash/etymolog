@@ -14,9 +14,9 @@
 import { useMemo } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
 
-import IconButton from 'cyber-components/interactable/buttons/iconButton/iconButton.tsx';
-import { buttonStyles } from 'cyber-components/interactable/buttons/button';
-import type { QuickFact } from 'cyber-components/display/quickFactsRow';
+import IconButton from '@vendor/cyber-components/interactable/buttons/iconButton/iconButton.tsx';
+import { buttonStyles } from '@vendor/cyber-components/interactable/buttons/button';
+import type { QuickFact } from '@vendor/cyber-components/display/quickFactsRow';
 
 import { useEtymolog } from '../../../db';
 import type { GraphemeComplete } from '../../../db/types';

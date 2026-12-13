@@ -1,6 +1,6 @@
 import { useState } from 'react';
-import DropDownSmall from 'cyber-components/container/dropDownSmall/dropDownSmall.tsx';
-import IconButton from 'cyber-components/interactable/buttons/iconButton/iconButton.tsx';
+import DropDownSmall from '@vendor/cyber-components/container/dropDownSmall/dropDownSmall.tsx';
+import IconButton from '@vendor/cyber-components/interactable/buttons/iconButton/iconButton.tsx';
 import { useEtymolog } from '../../db';
 import { useConfirm } from '../shared';
 import { useExportImport } from './useExportImport';

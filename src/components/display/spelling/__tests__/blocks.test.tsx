@@ -1,7 +1,7 @@
-// @vitest-environment happy-dom
+// @vitest-environment jsdom
 /**
  * Blocks everywhere — the spelling display composes block-script blocks
- * (BLOCK_SCRIPT_PLAN Phase 4).
+ *.
  *
  * Two layers:
  *   1. normalization, pure: segment + compose, the `.` boundary, passthrough,

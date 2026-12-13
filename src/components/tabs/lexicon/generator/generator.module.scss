@@ -351,7 +351,7 @@
 }
 
 /* `--status-good` is a BACKGROUND token: at 2.74:1 in light mode it must never
-   become text (`todo.md`). The tick reads as good against the good background. */
+   become text. The tick reads as good against the good background. */
 .chipCheck {
     font-size: 0.7rem;
     padding: 0 0.2rem;

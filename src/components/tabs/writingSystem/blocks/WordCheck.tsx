@@ -1,6 +1,6 @@
 /**
  * WordCheck — "Check all my words" on the Blocks page, right under "Try a word"
- * (CONLANG_EDGES_PLAN.md §6.2).
+ *.
  *
  * ```
  *  Check all my words
@@ -24,7 +24,7 @@
 
 import { useId, useState } from 'react';
 
-import Button, { buttonStyles } from 'cyber-components/interactable/buttons/button';
+import Button, { buttonStyles } from '@vendor/cyber-components/interactable/buttons/button';
 
 import { useEtymolog } from '../../../../db';
 import type { BlockScheme } from '../../../../blocks';

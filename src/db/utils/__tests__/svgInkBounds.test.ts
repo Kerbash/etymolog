@@ -154,7 +154,7 @@ describe('estimateInkBounds — multi-glyph rows (nested svg cells)', () => {
     });
 });
 
-describe('estimateInkBounds — nested cell align × {meet, slice} (BLOCK_PLACEMENT_PLAN.md §2)', () => {
+describe('estimateInkBounds — nested cell align × {meet, slice}', () => {
     // A square 100×100 viewBox drawn full, shown in a TALL 40×100 viewport at the
     // origin, inside a 100×100 root document. meet → scale 0.4 (40×40 content, y
     // free); slice → scale 1 (100×100 content overflowing x, clipped to the root).

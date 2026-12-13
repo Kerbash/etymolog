@@ -1,0 +1,97 @@
+// Shared box metrics. `border` is NOT set here: `.custom` and `.outline`
+// each own their border, and a blanket `border: none` would have to be
+// re-overridden by both.
+.primary, .secondary, .custom, .outline, .danger {
+  padding: 0.5em 1.5em;
+  border-radius: 0.5em;
+  cursor: pointer;
+  transition: background 0.3s ease, color 0.3s ease, border-color 0.3s ease;
+}
+
+.primary, .secondary, .danger {
+  border: none;
+}
+
+.primary {
+  background: var(--interactive-base);
+  color: var(--interactive-text);
+}
+
+.primary:hover {
+  background: var(--interactive-hover);
+}
+
+.secondary {
+  background: var(--surface-raised);
+  color: var(--text-primary);
+}
+
+.secondary:hover {
+  background: var(--surface-overlay);
+}
+
+.custom {
+  background: var(--color-button-background, gray);
+  color: var(--color-button-text, white);
+  border: var(--color-button-border, rgba(0, 0, 0, 0)) 1px solid;
+}
+
+// Outline — a bordered, background-less button.
+//
+// The variant every "tinted action" in the app is written against: call
+// sites pair `buttonStyles.outline` with a local class that sets ONLY
+// `color` + `border-color` (usually a `--status-*` token, `!important`) and a
+// `:hover` background. That override shape only works on top of a base that
+// supplies the border BOX — width/style, transparent fill, and the shared
+// padding/radius above — and leaves the two colour properties to the caller.
+//
+// The colours here are therefore deliberately neutral DEFAULTS for callers
+// that don't tint; every tinting caller overrides both.
+// `--bg-secondary` is the hover fill because a hover state is a sub-element
+// treatment, not a container surface (chrome `--bg-*` vs content
+// `--surface-*` tokens).
+//
+// `:not(:disabled)` on the hover matches how the callers write their own
+// hover rules, and keeps a disabled button from lighting up under the cursor
+// (the base `.button` class only dims it).
+//
+// `//` comments (not `/* */`) so this note is stripped at compile time
+// instead of shipping in every page's CSS.
+.outline {
+  background: transparent;
+  color: var(--text-primary);
+  border: 1px solid var(--border-secondary);
+}
+
+.outline:hover:not(:disabled) {
+  background: var(--bg-secondary);
+  border-color: var(--border-primary);
+}
+
+// Danger — a FILLED destructive action (delete / remove).
+//
+// Unlike `.outline`, this variant owns its whole look: the three call sites
+// (etymolog's grapheme + glyph delete buttons) pair it with a local class
+// that is pure layout (`margin-left: auto`), so nothing downstream supplies
+// colour. It sits beside `.primary` (Save) and `.secondary` (Cancel) in the
+// same button row, so it is filled to match their weight.
+//
+// `--status-bad` (persistent, vibrant) rather than `--status-error`
+// (transient, muted): a delete button LIVES on the surface, it is not
+// action feedback that flashes and fades — the transient-vs-
+// persistent status split. Defined in etymolog's token layer, as is
+// `--bg-primary`.
+//
+// The hover darkens via `filter` rather than a `--status-bad-hover` token
+// because no such token exists, and `--status-bad-bg` is NOT defined in
+// etymolog — referencing it would reintroduce exactly the silent-failure
+// class this whole change is fixing. `filter` also rides the base
+// `.button` transition, which already animates it.
+.danger {
+  background: var(--status-bad);
+  color: var(--bg-primary);
+}
+
+.danger:hover:not(:disabled) {
+  filter: brightness(0.9);
+}

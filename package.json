@@ -1,10 +1,21 @@
 {
     "name": "etymolog",
     "private": true,
-    "version": "0.9.1",
+    "version": "0.9.3",
+    "description": "Etymolog — a constructed-language (conlang) writing-system, lexicon and etymology tool that runs entirely in the browser.",
+    "license": "GPL-3.0-or-later",
+    "repository": {
+        "type": "git",
+        "url": "git+https://github.com/Kerbash/etymolog.git"
+    },
+    "homepage": "https://kerbash.github.io/etymolog/",
     "type": "module",
+    "engines": {
+        "node": ">=20.19"
+    },
     "scripts": {
         "dev": "vite --host",
+        "dev:lane": "node ../../scripts/lane-dev.mjs etymolog",
         "build": "vite build",
         "typecheck": "tsc -b",
         "lint": "eslint .",
@@ -14,21 +25,21 @@
         "test:ui": "vitest --ui"
     },
     "dependencies": {
+        "@dnd-kit/core": "^6.3.1",
+        "@dnd-kit/sortable": "^10.0.0",
+        "@dnd-kit/utilities": "^3.2.2",
+        "@floating-ui/react": "^0.27.16",
+        "@headlessui/react": "^2.2.7",
         "bootstrap-icons": "^1.13.1",
         "classnames": "^2.3.2",
-        "cyber-components": "workspace:*",
-        "dompurify": "^3.3.1",
-        "react-zoom-pan-pinch": "^3.7.0",
-        "nochi-oauth": "workspace:*",
-        "perfect-freehand": "^1.2.2",
+        "dompurify": "^3.3.3",
+        "motion": "^12.23.12",
+        "paper": "^0.12.18",
         "react": "^18.2.0",
         "react-dom": "^18.2.0",
         "react-router-dom": "^6.30.2",
-        "smart-form": "workspace:*",
+        "react-zoom-pan-pinch": "^3.7.0",
         "sql.js": "^1.13.0",
-        "style-switcher": "workspace:*",
-        "utils-func": "workspace:*",
-        "utils-styles": "workspace:*",
         "workbox-window": "^7.4.0"
     },
     "devDependencies": {
@@ -44,7 +55,9 @@
         "eslint-plugin-react-hooks": "^7.0.1",
         "eslint-plugin-react-refresh": "^0.4.24",
         "globals": "^16.5.0",
-        "happy-dom": "^20.3.4",
+        "happy-dom": "~20.8.9",
+        "jsdom": "^26.1.0",
+        "sass": "^1.97.3",
         "typescript": "~5.9.3",
         "typescript-eslint": "^8.46.4",
         "vite": "^7.2.4",

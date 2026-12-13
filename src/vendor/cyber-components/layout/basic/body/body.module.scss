@@ -1,0 +1,31 @@
+// In body.module.scss
+.body {
+    position: relative; // You already have this ✓
+    box-sizing: content-box;
+    width: 100%;
+    overflow: auto;
+
+    // Flex children default to `min-height: auto` (min-content size), which
+    // means BasicBody refuses to shrink below the natural height of its
+    // contents. For pages with viewport-tall content (e.g. a chat-style dialog
+    // which uses `flex: 1 1 auto` to fill remaining space), this lets
+    // content blow past the viewport even though `overflow: auto` is set.
+    // `min-height: 0` opts in to proper flex shrinking so `overflow: auto`
+    // can do its job — short pages still grow to fit their content (no
+    // visible change), while flex-fill children get properly constrained.
+    min-height: 0;
+
+    .content {
+        width: 100%;
+        max-width: var(--max-content-width, 900px);
+        padding: 0 var(--content-padding, 1rem);
+
+        padding-bottom: 1rem; // or 2rem, whatever you need
+
+        // Same reason as on `.body` — `.content` is itself a flex column
+        // (flex.flexColumn + flex.flexGrow) so a child claiming flex: 1 1
+        // auto needs `.content` to be shrinkable too. Without this, a tall
+        // child would override the column's own height calculation.
+        min-height: 0;
+    }
+}

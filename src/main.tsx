@@ -1,7 +1,7 @@
 import {StrictMode} from 'react'
 import {createRoot} from 'react-dom/client'
 import {BrowserRouter} from 'react-router-dom'
-import {resolveStoredTheme} from 'cyber-components/interactable/settings/darkmodeSwitch/themeInitSource'
+import {resolveStoredTheme} from '@vendor/cyber-components/interactable/settings/darkmodeSwitch/themeInitSource'
 import 'bootstrap-icons/font/bootstrap-icons.css'
 import './index.css'
 import {installScrollDebug} from './debug/scrollDebug.ts'
@@ -44,7 +44,7 @@ if (redirectPath) {
 // and keeps index.html free of an inline script.
 //
 // Note the cookie is HOST-only (`theme-preference`, path=/): on localhost it is
-// shared with the other apps in this monorepo regardless of port. That is
+// shared with any other app served from localhost, regardless of port. That is
 // documented behaviour of the shared switch, not a bug.
 const storedTheme = resolveStoredTheme();
 document.documentElement.dataset.theme =

@@ -17,7 +17,7 @@
 
 import { useCallback, useMemo, useState } from 'react';
 
-import Modal from 'cyber-components/container/modal/modal';
+import Modal from '@vendor/cyber-components/container/modal/modal';
 
 import { useEtymolog } from '../../../../db';
 import type { GraphemeComplete } from '../../../../db/types';

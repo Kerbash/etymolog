@@ -2,8 +2,7 @@
  * FolderNameDialog (shared/directory)
  * -----------------------------------
  * The one name-entry dialog for both "New folder" and "Rename folder". A single
- * text field in a modal is genuinely overkill for SmartForm (per the CLAUDE.md
- * form guidance — this is the notified exception), so it is a plain controlled
+ * text field in a modal is genuinely overkill for SmartForm (the one deliberate exception), so it is a plain controlled
  * input, wrapped in a real `<form>`, inside the app's shared `DialogPanel` +
  * `FormActionBar` chrome. The `<form>` means Enter in the field submits exactly
  * as the "Create folder" / "Save name" button does (the button is a genuine
@@ -31,7 +30,7 @@
 
 import { useEffect, useRef, useState, type FormEvent } from 'react';
 
-import Modal from 'cyber-components/container/modal/modal';
+import Modal from '@vendor/cyber-components/container/modal/modal';
 
 import DialogPanel from '../dialogPanel';
 import { FormActionBar } from '../forms';

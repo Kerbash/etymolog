@@ -1,6 +1,6 @@
 /**
  * computeCanvasBlocks / describeBlockSlots — the canvas' block popover model
- * (SYLLABLE_BLOCKS_PLAN.md Phase B): one row per ENTRY, labelled by the role
+ *: one row per ENTRY, labelled by the role
  * it fills, however many signs a slot holds.
  */
 

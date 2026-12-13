@@ -8,7 +8,7 @@
  * @module display/customChart/CustomChartCard
  */
 
-import IconButton from 'cyber-components/interactable/buttons/iconButton/iconButton';
+import IconButton from '@vendor/cyber-components/interactable/buttons/iconButton/iconButton';
 import CustomBasicChart from './CustomBasicChart';
 import CustomSyllabaryChart from './CustomSyllabaryChart';
 import type { CustomChartCardProps } from './types';

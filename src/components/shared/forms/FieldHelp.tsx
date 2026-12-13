@@ -1,8 +1,8 @@
 import classNames from 'classnames';
 import { useId } from 'react';
 
-import HoverToolTip from 'cyber-components/interactable/information/hoverToolTip';
-import SvgIcon from 'cyber-components/graphics/decor/svgIcon/svgIcon';
+import HoverToolTip from '@vendor/cyber-components/interactable/information/hoverToolTip';
+import SvgIcon from '@vendor/cyber-components/graphics/decor/svgIcon/svgIcon';
 
 import styles from './FieldHelp.module.scss';
 

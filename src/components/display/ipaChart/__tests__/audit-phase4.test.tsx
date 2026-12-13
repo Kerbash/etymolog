@@ -42,24 +42,26 @@ import {
     cloneDefaultProfile,
     cloneDefaultWordGeneratorSettings,
     computeCoverage,
+    describePhoneme,
     getPreset,
     guideMapFor,
-    EXTRA_SYMBOLS,
     PRESETS,
 } from '../../../../generator';
 import type { GuideMap, WordGeneratorSettings } from '../../../../generator';
 import type { GraphemeComplete } from '../../../../db/types';
 import {
-    IPA_AFFRICATES,
-    IPA_CLICKS,
     IPA_CONSONANT_CHART,
-    IPA_IMPLOSIVES,
     IPA_VOWEL_CHART,
     MANNERS_OF_ARTICULATION,
     PLACES_OF_ARTICULATION,
     type MannerOfArticulation,
     type PlaceOfArticulation,
 } from '../../../../data/ipaChartData';
+// The drawability oracle: what the "Everything" tab is able to render as a key.
+// The page composes the picker chart parts, so a symbol is drawable iff the
+// picker's symbol registry knows it by exact ipa — this is the single source
+// the `ɚ`/`ɝ`/`ɫ`/`ɹ̠` additions made load-bearing.
+import { IPA_SYMBOL_BY_IPA } from '@vendor/cyber-components/interactable/ipaPicker';
 import { ROUTES } from '../../../../url_mapping';
 import {
     GUIDE_PICKER_LABEL,
@@ -98,10 +100,7 @@ vi.mock('../../../../db', () => ({
 const { cloneDefaultSettings, validateSettings } = await import('../../../../db/api/settingsSchema');
 const { default: GuidePicker } = await import('../GuidePicker');
 const { default: GuideLegend } = await import('../GuideLegend');
-const { default: IPAConsonantChart } = await import('../IPAConsonantChart');
-const { default: IPAVowelChart } = await import('../IPAVowelChart');
 const { default: IPASyllabaryChart } = await import('../IPASyllabaryChart');
-const { default: IPAChartCell } = await import('../IPAChartCell');
 const { default: IPAChartPage } = await import('../../../tabs/grapheme/ipaChart/IPAChartPage');
 const { default: SyllabaryChartPage } = await import(
     '../../../tabs/grapheme/syllabaryChart/SyllabaryChartPage'
@@ -178,24 +177,16 @@ const MAIN_CHART_SYMBOLS: ReadonlySet<string> = (() => {
 })();
 
 /**
- * Every symbol the IPA chart page is able to DRAW — all THREE charts.
+ * Every symbol the IPA chart page is able to DRAW on the "Everything" tab.
  *
- * Phase 6 added `IPAExtraSoundsChart` between the grid and the trapezoid, which
- * is what closes the gap this describe-block was written to measure: before it,
- * a preset's core `t͡ʃ` / `w` / `ɕ` was counted by the legend and had no cell to
- * light. The set is rebuilt from the SAME sources the strip renders from, so a
- * group deleted from the component and a group deleted from the data cannot
- * both go unnoticed.
+ * The page composes the picker chart parts (consonant grid, vowel trapezoid,
+ * and the "More sounds" groups — affricates, clicks, implosives, other
+ * consonants, other vowels), all of which render from the picker's symbol
+ * registry. A symbol is drawable iff `IPA_SYMBOL_BY_IPA` knows it by exact
+ * ipa. This is the gap the rebuild closed: before it, a preset's core
+ * `t͡ʃ` / `w` / `ɕ` / `ɚ` was counted by the legend and had no key to light.
  */
-const CHART_SYMBOLS: ReadonlySet<string> = new Set([
-    ...MAIN_CHART_SYMBOLS,
-    ...IPA_AFFRICATES.map((entry) => entry.ipa),
-    ...EXTRA_SYMBOLS.filter(
-        (entry) => entry.role === 'symbol' && !MAIN_CHART_SYMBOLS.has(entry.ipa),
-    ).map((entry) => entry.ipa),
-    ...IPA_CLICKS.map((entry) => entry.ipa),
-    ...IPA_IMPLOSIVES.map((entry) => entry.ipa),
-]);
+const drawable = (symbol: string): boolean => IPA_SYMBOL_BY_IPA.has(symbol);
 
 /**
  * The component directory, resolved from the vitest root (the app folder).
@@ -375,31 +366,10 @@ describe('audit — the overlay repaints on a LABEL change alone', () => {
         ['a', 'core'],
     ]);
 
-    it('consonant chart: the new preset name reaches the cells', () => {
-        // Every other repaint test swaps the MAP. A `guideLabel` missing from
-        // the memo's dependencies survives all of them and ships tooltips that
-        // name the flavour the user just switched away from.
-        view = mount(<IPAConsonantChart phonemeMap={EMPTY} guide={guide} guideLabel="Alpha" />);
-        expect(view.container.querySelector('[data-guide="core"]')!.getAttribute('aria-label'))
-            .toContain('Alpha: core sound');
-
-        view.rerender(
-            <IPAConsonantChart phonemeMap={EMPTY} guide={guide} guideLabel="Beta" />,
-        );
-
-        expect(view.container.querySelector('[data-guide="core"]')!.getAttribute('aria-label'))
-            .toContain('Beta: core sound');
-    });
-
-    it('vowel chart: the new preset name reaches the trapezoid', () => {
-        view = mount(<IPAVowelChart phonemeMap={EMPTY} guide={guide} guideLabel="Alpha" />);
-        view.rerender(<IPAVowelChart phonemeMap={EMPTY} guide={guide} guideLabel="Beta" />);
-
-        const painted = view.container.querySelector('[data-guide="core"]')!;
-        expect(painted.getAttribute('aria-label')).toContain('Beta: core sound');
-    });
-
     it('syllabary: the new preset name reaches the headers', () => {
+        // Every other repaint test swaps the MAP. A `guideLabel` missing from
+        // the memo's dependencies survives all of them and ships headers that
+        // name the flavour the user just switched away from.
         view = mount(<IPASyllabaryChart phonemeMap={EMPTY} guide={guide} guideLabel="Alpha" />);
         view.rerender(<IPASyllabaryChart phonemeMap={EMPTY} guide={guide} guideLabel="Beta" />);
 
@@ -407,15 +377,14 @@ describe('audit — the overlay repaints on a LABEL change alone', () => {
         expect(header.getAttribute('title')).toContain('Beta: core sound');
     });
 
-    it('source ratchet: every chart names guide AND guideLabel in its memo deps', () => {
-        // A source check as well as a behavioural one: the behavioural tests
-        // above prove today's tree repaints, this one names the reason so a
+    it('source ratchet: the syllabary chart names guide AND guideLabel in its memo deps', () => {
+        // A source check as well as a behavioural one: the behavioural test
+        // above proves today's tree repaints, this one names the reason so a
         // future edit that drops a dependency fails at the line it changed.
-        for (const file of [
-            'IPAConsonantChart.tsx',
-            'IPAVowelChart.tsx',
-            'IPASyllabaryChart.tsx',
-        ]) {
+        // (The browse charts moved to the picker package, which has its own
+        // dependency-array checks; this suite keeps watch over the one chart
+        // that still lives here.)
+        for (const file of ['IPASyllabaryChart.tsx']) {
             // Every bracketed list in the file, comments stripped so the
             // explanatory prose between `},` and the array cannot hide it.
             const arrays = stripComments(readSource(file)).match(/\[[^[\]]*\]/g) ?? [];
@@ -431,30 +400,7 @@ describe('audit — the overlay repaints on a LABEL change alone', () => {
     });
 });
 
-describe('audit — what a painted cell carries', () => {
-    it('keeps the tier while the cell is loading', () => {
-        // A chart that is still resolving graphemes still knows the flavour;
-        // dropping the overlay for the loading frame would make the guide blink
-        // on every refresh.
-        view = mount(<IPAChartCell ipa="t" guide="core" guideLabel="Alpha" isLoading />);
-        const cell = view.container.querySelector('[role="button"]')!;
-
-        expect(cell.getAttribute('data-guide')).toBe('core');
-        expect(cell.getAttribute('aria-label')).toContain('Alpha: core sound');
-    });
-
-    it('paints no class for a tier the lookup does not know', () => {
-        // The lookup table is what stops an unexpected value becoming a class
-        // name. `data-guide` still reports it, which is what a debugger needs.
-        view = mount(
-            <IPAChartCell ipa="t" guide={'bogus' as unknown as 'core'} />,
-        );
-        const cell = view.container.querySelector('[role="button"]')!;
-
-        expect(cell.className).not.toContain('guide');
-        expect(cell.getAttribute('data-guide')).toBe('bogus');
-    });
-
+describe('audit — what a painted header carries', () => {
     it('syllabary headers carry the tier as data, not only as a hashed class', () => {
         view = mount(
             <IPASyllabaryChart
@@ -575,15 +521,27 @@ describe('audit — GuideLegend accessibility', () => {
 
 /* ══ 4. THE PAGES ═════════════════════════════════════════════════════════ */
 
-const renderPage = (page: 'ipa' | 'syllabary'): Mounted => {
+const renderPage = (page: 'ipa' | 'syllabary', path?: string): Mounted => {
     view = mount(
         <NotificationProvider>
             {page === 'ipa' ? <IPAChartPage /> : <SyllabaryChartPage />}
         </NotificationProvider>,
-        page === 'ipa' ? ROUTES.scriptMakerChart : ROUTES.scriptMakerSyllabary,
+        path ?? (page === 'ipa' ? ROUTES.scriptMakerChart : ROUTES.scriptMakerSyllabary),
     );
     return view;
 };
+
+/**
+ * The IPA page paints its tiers onto the "Everything" tab's keys. The tier is
+ * resolved by phoneme IDENTITY (base symbol), so a painted key's base — not its
+ * raw `data-ipa` — is what matches a `guideMapFor` key.
+ */
+const CHART_ALL = `${ROUTES.scriptMakerChart}?tab=all`;
+const paintedBases = (scope: ParentNode): string[] =>
+    Array.from(scope.querySelectorAll('[data-guide]')).map((el) => {
+        const ipa = el.getAttribute('data-ipa') ?? '';
+        return describePhoneme(ipa)?.base ?? ipa;
+    });
 
 describe('audit — the chart pages on settings that predate the generator', () => {
     it.each(['ipa', 'syllabary'] as const)(
@@ -683,35 +641,34 @@ describe('audit — the legend actually opens the page explainer', () => {
 });
 
 describe('audit — the overlay paints exactly what the chart can draw', () => {
-    it('leaves NO guide key unpaintable, for any preset', () => {
-        // The Phase 4 handoff to Phase 6, inverted into a ratchet. This used to
-        // be a per-preset LIST of sounds the legend counted and the chart could
-        // never light (flowing/island `w t͡ʃ d͡ʒ`; japanese `w ɕ t͡ɕ d͡ʑ`; sinitic
-        // `t͡s ʈ͡ʂ t͡ɕ ɕ ɚ`; romance `t͡ʃ d͡ʒ`; guttural `t͡s w`; slavic seven of
-        // forty-six). With the extras strip in the combined chart the list is
-        // empty, and it has to STAY empty: a preset gaining a sound no chart
-        // draws is a legend that lies about its own numbers.
+    it('leaves NO guide key undrawable on the Everything tab, for any preset', () => {
+        // The guard that makes the `ɚ`/`ɝ`/`ɫ`/`ɹ̠` additions load-bearing. This
+        // used to be a per-preset LIST of sounds the legend counted and the old
+        // chart could never light (flowing/island `w t͡ʃ d͡ʒ`; japanese
+        // `w ɕ t͡ɕ d͡ʑ`; sinitic `t͡s ʈ͡ʂ t͡ɕ ɕ ɚ`; romance `t͡ʃ d͡ʒ`; guttural
+        // `t͡s w`; slavic seven of forty-six). The Everything tab draws from the
+        // picker's symbol registry, so every tier key must be in it by exact
+        // ipa — and it has to STAY empty: a preset gaining a sound no panel
+        // draws is a legend that lies about its own numbers, and the failure
+        // message names the symbol.
         for (const preset of PRESETS) {
-            const unpaintable = [...guideMapFor(preset).keys()].filter(
-                (symbol) => !CHART_SYMBOLS.has(symbol),
+            const undrawable = [...guideMapFor(preset).keys()].filter(
+                (symbol) => !drawable(symbol),
             );
-            expect(unpaintable, preset.id).toEqual([]);
+            expect(undrawable, preset.id).toEqual([]);
         }
     });
 
-    it('IPA chart page: paints every drawable symbol, including the extras strip', () => {
+    it('IPA chart page: paints every drawable symbol, including the More groups', () => {
         // The counterpart to the ratchet above: the DATA says everything is
-        // drawable, and this says the page really draws it. Slavic is the
-        // preset that reaches furthest outside the pulmonic grid.
+        // drawable, and this says the page really draws it, on the Everything
+        // tab. Slavic is the preset that reaches furthest outside the pulmonic
+        // grid.
         wordGenerator = { ...cloneDefaultWordGeneratorSettings(), guidePresetId: 'slavic' };
-        renderPage('ipa');
+        renderPage('ipa', CHART_ALL);
 
         const map = guideMapFor(SLAVIC);
-        const painted = new Set(
-            Array.from(view!.container.querySelectorAll('[data-guide]')).map((el) =>
-                (el.getAttribute('aria-label') ?? '').split(/[:—]/)[0].trim(),
-            ),
-        );
+        const painted = new Set(paintedBases(view!.container));
         // Every affricate and every extra Slavic names, on screen.
         for (const symbol of map.keys()) expect(painted.has(symbol), symbol).toBe(true);
         expect([...map.keys()].some((symbol) => !MAIN_CHART_SYMBOLS.has(symbol))).toBe(true);
@@ -720,27 +677,28 @@ describe('audit — the overlay paints exactly what the chart can draw', () => {
     it('IPA chart page: painted set === guide keys the chart renders', () => {
         // Slavic is the preset with the most symbols the pulmonic grid has no
         // cell for (affricates, `w`, `ɕ`, `ʑ`), so it is the case where "paints
-        // more than zero" is furthest from "paints the right things".
+        // more than zero" is furthest from "paints the right things". Every
+        // guide key is drawable (the ratchet above), and the default flavour
+        // filter keeps exactly those visible, so painted bases === the map keys.
         wordGenerator = { ...cloneDefaultWordGeneratorSettings(), guidePresetId: 'slavic' };
-        renderPage('ipa');
+        renderPage('ipa', CHART_ALL);
 
         const map = guideMapFor(SLAVIC);
-        const drawable = [...map.keys()].filter((symbol) => CHART_SYMBOLS.has(symbol)).sort();
-        const painted = Array.from(view!.container.querySelectorAll('[data-guide]'))
-            .map((el) => (el.getAttribute('aria-label') ?? '').split(/[:—]/)[0].trim())
-            .sort();
+        const drawableKeys = [...map.keys()].filter((symbol) => drawable(symbol)).sort();
+        const painted = [...new Set(paintedBases(view!.container))].sort();
 
-        expect(painted).toEqual(drawable);
+        expect(painted).toEqual(drawableKeys);
     });
 
-    it('IPA chart page: each painted cell wears the tier the map gives it', () => {
+    it('IPA chart page: each painted key wears the tier the map gives it', () => {
         wordGenerator = { ...cloneDefaultWordGeneratorSettings(), guidePresetId: 'flowing' };
-        renderPage('ipa');
+        renderPage('ipa', CHART_ALL);
 
         const map = guideMapFor(FLOWING);
         for (const el of Array.from(view!.container.querySelectorAll('[data-guide]'))) {
-            const symbol = (el.getAttribute('aria-label') ?? '').split(/[:—]/)[0].trim();
-            expect(el.getAttribute('data-guide'), symbol).toBe(map.get(symbol));
+            const ipa = el.getAttribute('data-ipa') ?? '';
+            const base = describePhoneme(ipa)?.base ?? ipa;
+            expect(el.getAttribute('data-guide'), base).toBe(map.get(base));
         }
     });
 
@@ -750,7 +708,7 @@ describe('audit — the overlay paints exactly what the chart can draw', () => {
         for (const preset of PRESETS) {
             const map = guideMapFor(preset);
             const drawableCore = [...map.entries()].filter(
-                ([symbol, tier]) => tier === 'core' && CHART_SYMBOLS.has(symbol),
+                ([symbol, tier]) => tier === 'core' && drawable(symbol),
             );
             expect(drawableCore.length, preset.id).toBeGreaterThan(0);
         }
@@ -793,7 +751,6 @@ describe('audit — the guide stylesheets', () => {
      * `.picker`, `.label`, `.select` — is invisible to it entirely.
      */
     const SHEETS = [
-        'IPAChartCell.module.scss',
         'IPASyllabaryChart.module.scss',
         'guideLegend.module.scss',
         'guidePicker.module.scss',

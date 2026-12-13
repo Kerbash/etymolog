@@ -283,7 +283,7 @@ describe('phraseService', () => {
         });
 
         it('should return an invisible word-break entry when useNoGlyph is true', () => {
-            // Changed by SCRIPT_SPACING_PLAN Phase B: a hidden separator no
+            // A hidden separator no
             // longer disappears (which let the block segmenter merge words) — it
             // becomes a zero-size `word-break` boundary instead.
             const result = createSpaceSeparator({ graphemeId: null, useNoGlyph: true });
@@ -381,7 +381,7 @@ describe('phraseService', () => {
         it('emits invisible word-break entries between words when the separator is hidden', () => {
             // Hidden word separator: instead of a space (or nothing), the
             // translator must emit a `word-break` so words stay apart for block
-            // segmentation and touching layout (SCRIPT_SPACING_PLAN Phase B).
+            // segmentation and touching layout.
             const hidden = {
                 ...DEFAULT_PUNCTUATION_SETTINGS,
                 wordSeparator: { graphemeId: null, useNoGlyph: true },

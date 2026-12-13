@@ -1,0 +1,39 @@
+.container {
+    display: flex;
+}
+
+.box {
+    height: 1.75rem;
+    width: 1.75rem;
+
+    margin-right: -0.25rem;
+
+    background: var(--bg-secondary);
+
+    mask-image: url("data:image/svg+xml;utf8,\
+    <svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 46.91 50'>\
+    <path fill='white' d='M44.41,0h-19.41c-.95,0-1.81.54-2.24,1.38L.26,46.38c-.62,1.23-.12,2.74,1.12,3.35.35.17.73.26,1.12.26h19.41c.95,0,1.81-.54,2.24-1.38L46.65,3.62c.62-1.23.12-2.74-1.12-3.35-.35-.17-.73-.26-1.12-.26Z'/>\
+    </svg>");
+    mask-repeat: no-repeat;
+    mask-size: contain;
+    mask-position: center;
+
+    -webkit-mask-image: url("data:image/svg+xml;utf8,\
+    <svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 46.91 50'>\
+    <path fill='white' d='M44.41,0h-19.41c-.95,0-1.81.54-2.24,1.38L.26,46.38c-.62,1.23-.12,2.74,1.12,3.35.35.17.73.26,1.12.26h19.41c.95,0,1.81-.54,2.24-1.38L46.65,3.62c.62-1.23.12-2.74-1.12-3.35-.35-.17-.73-.26-1.12-.26Z'/>\
+    </svg>");
+    -webkit-mask-repeat: no-repeat;
+    -webkit-mask-size: contain;
+    -webkit-mask-position: center;
+
+    transition: background 99ms ease-in-out;
+
+    &.active {
+        background: var(--interactive-base);
+    }
+}
+
+/* Make sure the last box doesn't have the negative margin */
+.box:last-child {
+    margin-right: 0;
+}

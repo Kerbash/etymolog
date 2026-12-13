@@ -21,7 +21,10 @@ export const GUIDE_TIERS: readonly GuideTier[] = ['core', 'flavour', 'avoid'];
 /** Legend swatch captions. */
 export const GUIDE_TIER_LABELS: Record<GuideTier, string> = {
     core: 'Core',
-    flavour: 'Flavour',
+    // The internal tier KEY stays `flavour` (data compatibility); only the
+    // user-facing label changed — "Flavour" as a tier inside the "flavour
+    // guide" was the one piece of jargon the feature introduced to itself.
+    flavour: 'Extra',
     avoid: 'Avoid',
 };
 
@@ -35,7 +38,7 @@ export const GUIDE_TIER_DESCRIPTIONS: Record<GuideTier, string> = {
 /** The tail of a cell's tooltip line: "Elvish / flowing: core sound". */
 export const GUIDE_TIER_TOOLTIPS: Record<GuideTier, string> = {
     core: 'core sound',
-    flavour: 'flavour sound',
+    flavour: 'extra sound',
     avoid: 'sound to avoid',
 };
 

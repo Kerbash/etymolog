@@ -3,9 +3,9 @@ import { Link } from 'react-router-dom';
 import type { GlyphWithUsage } from '../../../../db/types';
 import { sanitizeSvg } from '../../../../db/utils/sanitize';
 import classNames from 'classnames';
-import {flex, sizing} from 'utils-styles';
-import HoverToolTip from 'cyber-components/interactable/information/hoverToolTip/hoverToolTip';
-import IconButton from 'cyber-components/interactable/buttons/iconButton/iconButton';
+import {flex, sizing} from '@vendor/utils-styles';
+import HoverToolTip from '@vendor/cyber-components/interactable/information/hoverToolTip/hoverToolTip';
+import IconButton from '@vendor/cyber-components/interactable/buttons/iconButton/iconButton';
 import styles from './glyphCard.module.scss';
 import { ROUTES, resolveUrl } from '../../../../url_mapping';
 

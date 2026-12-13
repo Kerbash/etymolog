@@ -1,0 +1,82 @@
+.container {
+  width: 420px;
+  max-width: 90vw;
+  color: var(--text-primary, #fff);
+}
+
+.title {
+  font-size: 1rem;
+  font-weight: 600;
+  margin-bottom: 12px;
+}
+
+.progressBarArea {
+  margin-bottom: 12px;
+}
+
+.overallLabel {
+  font-size: 0.8rem;
+  color: var(--text-secondary, rgba(255,255,255,0.7));
+  margin-bottom: 6px;
+}
+
+.overallBarTrack {
+  width: 100%;
+  height: 12px;
+  // Use background-color (not the `background` shorthand) so a custom-property
+  // value cannot smuggle in a url() image.
+  background-color: var(--progress-track-bg, rgba(255,255,255,0.06));
+  border-radius: var(--progress-bar-radius, 999px);
+  overflow: hidden;
+}
+
+.overallBarFill {
+  height: 100%;
+  width: 0%;
+  background: var(--interactive-base, #3498db);
+  transition: width 300ms cubic-bezier(.2,.9,.2,1);
+}
+
+.subSteps {
+  max-height: 220px;
+  overflow-y: auto;
+  padding-right: 8px;
+}
+
+.stepRow {
+  display: grid;
+  grid-template-columns: 1fr 160px 1fr;
+  gap: 8px;
+  align-items: center;
+  padding: 8px 0;
+  border-bottom: 1px solid var(--border-secondary, rgba(255,255,255,0.03));
+}
+
+.stepTitle {
+  font-size: 0.9rem;
+}
+
+.stepCompleted {
+  color: var(--status-success, #2ecc71);
+}
+
+.stepBarTrack {
+  width: 100%;
+  height: 8px;
+  // Use background-color — see .overallBarTrack comment.
+  background-color: var(--progress-track-bg, rgba(255,255,255,0.04));
+  border-radius: var(--progress-bar-radius, 999px);
+  overflow: hidden;
+}
+
+.stepBarFill {
+  height: 100%;
+  width: 0%;
+  background: var(--interactive-base, #3498db);
+  transition: width 300ms cubic-bezier(.2,.9,.2,1);
+}
+
+.stepNote {
+  font-size: 0.8rem;
+  color: var(--text-secondary-muted, rgba(255,255,255,0.6));
+}

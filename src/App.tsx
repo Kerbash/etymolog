@@ -1,7 +1,7 @@
 import { Routes, Route, Navigate } from 'react-router-dom';
 
 import { EtymologProvider } from './db';
-import { ProcessingLockModalProvider } from 'cyber-components/graphics/loading/processingLockModal/processingLockModal';
+import { ProcessingLockModalProvider } from '@vendor/cyber-components/graphics/loading/processingLockModal/processingLockModal';
 
 import NewConlangPage from './components/pages/new-conlang/NewConlangPage.tsx';
 import ConlangGuard from './components/pages/new-conlang/ConlangGuard.tsx';

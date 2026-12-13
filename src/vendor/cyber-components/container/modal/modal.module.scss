@@ -1,0 +1,55 @@
+// Modal.module.scss
+
+.dialog {
+    position: fixed;
+    inset: 0;
+    z-index: 50;
+    pointer-events: none;
+
+    &[data-headlessui-state="open"] {
+        pointer-events: auto;
+    }
+}
+
+.backdrop {
+    position: fixed;
+    inset: 0;
+    background-color: rgba(0, 0, 0, 0.5);
+    backdrop-filter: blur(12px) grayscale(80%);
+    transition: opacity 300ms ease-out;
+    cursor: default;
+
+    &[data-closed] {
+        opacity: 0;
+    }
+}
+
+.container {
+    height: 100dvh;
+    width: 100dvw;
+
+    position: fixed;
+
+    inset: 0;
+    padding: 1em;
+
+    overflow-y: auto;
+
+    // Add these lines:
+    display: grid;
+    place-items: center;
+}
+
+.panel {
+    margin: auto;
+    transition: all 300ms ease-out;
+
+    box-sizing: content-box;
+
+    pointer-events: auto;
+
+    &[data-closed] {
+        opacity: 0;
+        transform: scale(0.95);
+    }
+}

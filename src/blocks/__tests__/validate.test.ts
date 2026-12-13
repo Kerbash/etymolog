@@ -1,5 +1,5 @@
 /**
- * validateBlockScheme — every rule in BLOCK_SCRIPT_PLAN.md §2.4.
+ * validateBlockScheme — every rule.
  *
  * Lenient contract: never throws, always returns a complete self-consistent
  * scheme, and reports every correction with a `path`.
@@ -314,7 +314,7 @@ describe('slot geometry', () => {
 });
 
 // =============================================================================
-// SYLLABLE_BLOCKS_PLAN.md §2 — slot counts, split, leftovers, reserved id
+// slot counts, split, leftovers, reserved id
 // =============================================================================
 
 describe('old documents are untouched by the new fields (P1 / N1)', () => {
@@ -388,7 +388,7 @@ describe('slot counts', () => {
     });
 });
 
-describe('slot placement — pin + fill (BLOCK_PLACEMENT_PLAN.md §2)', () => {
+describe('slot placement — pin + fill', () => {
     const withSlot = (extra: Record<string, unknown>) => ({
         roles: [C],
         templates: [{ id: 't', name: 't', pattern: ['C1'], slots: [fullSlot('C1', extra)] }],
@@ -473,7 +473,7 @@ describe('split', () => {
     });
 });
 
-describe('split.diphthongs (DIPHTHONG_BLOCKS_PLAN.md §2)', () => {
+describe('split.diphthongs', () => {
     const splitOf = (diphthongs: unknown) => validateBlockScheme({ split: { mode: 'syllables', diphthongs } });
 
     it('a clean list passes unchanged with no issues', () => {
@@ -597,7 +597,7 @@ describe('reserved template id', () => {
     });
 });
 
-describe('split.syllabicConsonants (CONLANG_EDGES_PLAN.md §2)', () => {
+describe('split.syllabicConsonants', () => {
     const splitOf = (syllabicConsonants: unknown) => validateBlockScheme({ split: { mode: 'syllables', syllabicConsonants } });
 
     it('a clean list passes unchanged with no issues', () => {

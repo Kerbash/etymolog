@@ -1,0 +1,22 @@
+.container {
+    display: flex;
+    flex-direction: column;
+    gap: 0.5em;
+}
+
+.label {
+    font-size: 0.875em;
+    font-weight: 500;
+    color: var(--text-primary);
+}
+
+.requiredAsterisk {
+    color: var(--status-error);
+    margin-left: 0.25em;
+}
+
+.warning {
+    font-size: 0.75em;
+    color: var(--status-error);
+    margin-top: 0.25em;
+}

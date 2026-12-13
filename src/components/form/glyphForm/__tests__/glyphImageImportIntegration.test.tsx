@@ -57,8 +57,8 @@ vi.mock('../../glyphImport/rasterToGlyphSvg', () => ({
     ACCEPTED_RASTER_MIME: ['image/png'],
 }));
 
-/** Stub the canvas drawer to a hidden input that binds the field. */
-vi.mock('smart-form/input/basic/svgDrawerInput/svgDrawerInput.tsx', () => ({
+/** Stub the glyph editor to a hidden input that binds the field. */
+vi.mock('@vendor/smart-form/input/basic/glyphEditorInput/glyphEditorInput.tsx', () => ({
     default: (props: {
         registerSmartFieldProps: { ref?: React.Ref<HTMLInputElement>; name?: string };
     }) => (
@@ -72,7 +72,7 @@ vi.mock('smart-form/input/basic/svgDrawerInput/svgDrawerInput.tsx', () => ({
 }));
 
 /** Stub the text input so `glyphName` can be filled deterministically. */
-vi.mock('smart-form/input/fancy/redditStyle/labelShiftTextInput/labelShiftTextInput.tsx', () => ({
+vi.mock('@vendor/smart-form/input/fancy/redditStyle/labelShiftTextInput/labelShiftTextInput.tsx', () => ({
     default: (props: {
         displayName?: string;
         registerSmartFieldProps: {
@@ -93,7 +93,10 @@ vi.mock('smart-form/input/fancy/redditStyle/labelShiftTextInput/labelShiftTextIn
 }));
 
 const { default: GlyphFormFields } = await import('../GlyphFormFields');
-const { SmartForm, useSmartForm } = await import('smart-form/smartForm');
+const { SmartForm, useSmartForm } = await import('@vendor/smart-form/smartForm');
+// The glyph palette deletes "My pieces" through the app confirm dialog, so the
+// fields need the provider App.tsx mounts at the root.
+const { default: ConfirmDialogProvider } = await import('../../../shared/confirmDialog/ConfirmDialogProvider');
 import type { Glyph } from '../../../../db';
 
 let container: HTMLDivElement;
@@ -124,7 +127,7 @@ function Host({ initialData, mode = 'create' }: { initialData?: Glyph | null; mo
 
 function mount(node: React.ReactNode) {
     act(() => {
-        root.render(node);
+        root.render(<ConfirmDialogProvider>{node}</ConfirmDialogProvider>);
     });
 }
 

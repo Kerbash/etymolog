@@ -22,6 +22,7 @@ import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
 import { useEffect } from 'react';
 import { act } from 'react-dom/test-utils';
 import { createRoot, type Root } from 'react-dom/client';
+import { MemoryRouter } from 'react-router-dom';
 
 (globalThis as Record<string, unknown>).IS_REACT_ACT_ENVIRONMENT = true;
 
@@ -91,7 +92,7 @@ vi.mock('../../customInput/ancestryInput', () => ({
 }));
 
 const { LexiconFormFields } = await import('../LexiconFormFields');
-const { SmartForm, useSmartForm } = await import('smart-form/smartForm');
+const { SmartForm, useSmartForm } = await import('@vendor/smart-form/smartForm');
 // LexiconFormFields calls useConfirm() (the "Build spelling from ancestors"
 // overwrite guard), which requires a ConfirmDialogProvider above it — the same
 // dependency the real app and the LexiconEditor tests already satisfy.
@@ -118,16 +119,20 @@ function Host({ prefill, mode = 'create' as const }: { prefill?: string; mode?: 
     });
 
     return (
-        <ConfirmDialogProvider>
-            <SmartForm {...formProps} registerField={registerField}>
-                <LexiconFormFields
-                    registerField={registerField}
-                    mode={mode}
-                    initialPronunciation={prefill}
-                    onHasNameSourceChange={(v) => { hasNameSource = v; }}
-                />
-            </SmartForm>
-        </ConfirmDialogProvider>
+        // IpaTextInput (the pronunciation field) calls useNavigate, so the form
+        // must mount inside a Router.
+        <MemoryRouter>
+            <ConfirmDialogProvider>
+                <SmartForm {...formProps} registerField={registerField}>
+                    <LexiconFormFields
+                        registerField={registerField}
+                        mode={mode}
+                        initialPronunciation={prefill}
+                        onHasNameSourceChange={(v) => { hasNameSource = v; }}
+                    />
+                </SmartForm>
+            </ConfirmDialogProvider>
+        </MemoryRouter>
     );
 }
 

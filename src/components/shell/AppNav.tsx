@@ -5,8 +5,8 @@ import classNames from 'classnames';
 import TabContainer, {
     tabContainerBorderStyle,
     type section,
-} from 'cyber-components/container/tabContainer';
-import BasicBody from 'cyber-components/layout/basic/body/body';
+} from '@vendor/cyber-components/container/tabContainer';
+import BasicBody from '@vendor/cyber-components/layout/basic/body/body';
 
 import { TAB_ROUTES, activeTabId } from '../../url_mapping';
 import { useUnsavedChanges } from './unsavedChanges';

@@ -1,5 +1,5 @@
 /**
- * matchTemplate — SYLLABLE_BLOCKS_PLAN.md §3.2.
+ * matchTemplate.
  *
  * Slot counts ([min, max] per pattern role), backtracking, longest-prefix vs
  * exact, the "earlier items take more" tie rule, and the P1/P2 guarantee that
@@ -174,7 +174,7 @@ describe('invalid input never throws', () => {
 });
 
 // =============================================================================
-// DIPHTHONG_BLOCKS_PLAN.md §3.4 — glued groups (a diphthong spelled with two signs)
+// glued groups (a diphthong spelled with two signs)
 // =============================================================================
 
 describe('groups', () => {

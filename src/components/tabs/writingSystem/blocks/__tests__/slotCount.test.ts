@@ -1,5 +1,5 @@
 /**
- * slotCount — the designer's slot-count presets (SYLLABLE_BLOCKS_PLAN §2, §4).
+ * slotCount — the designer's slot-count presets.
  *
  * Asserted: every preset round-trips through `setSlotCount` / `presetOf`; the
  * written slot is in the validator's normalised form (N1) — including the

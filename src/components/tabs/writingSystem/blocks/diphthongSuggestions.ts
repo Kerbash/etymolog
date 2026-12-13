@@ -1,6 +1,6 @@
 /**
  * diphthongSuggestions — the pure helpers behind "Vowels next to each other"
- * in `SplitSettings` (DIPHTHONG_BLOCKS_PLAN.md §4.2).
+ * in `SplitSettings`.
  *
  *  - `suggestDiphthongs` reads the word generator's syllable shapes and offers
  *    every vowel pair (or triple) the owner already wrote into a literal group
@@ -11,7 +11,7 @@
  *  - `diphthongExample` builds the live "With ai: tai → tai. Without: …" line.
  *
  * And the ones behind "Consonants that can carry a syllable"
- * (CONLANG_EDGES_PLAN.md §5.1, `split.syllabicConsonants`):
+ * (`split.syllabicConsonants`):
  *
  *  - `isSingleConsonant` decides whether a listed entry is exactly one
  *    consonant (the only thing the engine can promote) — the designer warns

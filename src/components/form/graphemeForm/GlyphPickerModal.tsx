@@ -19,8 +19,8 @@
 
 import { useCallback, useMemo } from 'react';
 
-import Modal from 'cyber-components/container/modal/modal';
-import type { SortOption } from 'cyber-components/display/dataGallery';
+import Modal from '@vendor/cyber-components/container/modal/modal';
+import type { SortOption } from '@vendor/cyber-components/display/dataGallery';
 
 import { useEtymolog, type Glyph, type GlyphWithUsage } from '../../../db';
 import GlyphCard from '../../display/glyphs/glyphCard';

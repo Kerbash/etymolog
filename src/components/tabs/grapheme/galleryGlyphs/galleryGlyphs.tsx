@@ -20,10 +20,10 @@
 import { useCallback, useMemo } from 'react';
 import { Link } from 'react-router-dom';
 
-import CyberSwitch from 'cyber-components/interactable/switch/switch/switch.tsx';
-import IconButton from 'cyber-components/interactable/buttons/iconButton/iconButton.tsx';
-import { buttonStyles } from 'cyber-components/interactable/buttons/button';
-import type { SortOption } from 'cyber-components/display/dataGallery';
+import CyberSwitch from '@vendor/cyber-components/interactable/switch/switch/switch.tsx';
+import IconButton from '@vendor/cyber-components/interactable/buttons/iconButton/iconButton.tsx';
+import { buttonStyles } from '@vendor/cyber-components/interactable/buttons/button';
+import type { SortOption } from '@vendor/cyber-components/display/dataGallery';
 
 import { useEtymolog, type GlyphWithUsage, type GraphemeComplete } from '../../../../db';
 import { ROUTES, resolveUrl } from '../../../../url_mapping';

@@ -3,8 +3,8 @@
  *
  * The canvas is ENTRY-based: `ids` is the spelling in order, one number per
  * `glyph_order` entry (a grapheme id, or a negative virtual-glyph id for an
- * IPA character / space / boundary). A pinned variant (`grapheme-12@34`,
- * BLOCK_SCRIPT_PLAN §2.3) is a property of ONE entry, so it is kept in a
+ * IPA character / space / boundary). A pinned variant (`grapheme-12@34`)
+ * is a property of ONE entry, so it is kept in a
  * PARALLEL array aligned by position:
  *
  *     ids:  [ 12,   5,  -9 ]      → glyph_order ["grapheme-12@34", "grapheme-5", "a"]

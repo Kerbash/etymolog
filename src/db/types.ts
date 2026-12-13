@@ -61,6 +61,29 @@ export interface UpdateGlyphInput {
     notes?: string | null;
 }
 
+/**
+ * A reusable glyph PART the user saved from the editor palette ("My pieces",
+ * schema v10). A piece is just a named 300-space `currentColor` SVG — the same
+ * wire format a glyph uses — with no composition or usage relationships.
+ */
+export interface GlyphPiece {
+    id: number;
+    name: string;
+    svg_data: string;
+    created_at: string;
+    updated_at: string;
+}
+
+export interface CreateGlyphPieceInput {
+    name: string;
+    svg_data: string;
+}
+
+export interface UpdateGlyphPieceInput {
+    name?: string;
+    svg_data?: string;
+}
+
 // =============================================================================
 // GRAPHEME TYPES (Composition of Glyphs)
 // =============================================================================

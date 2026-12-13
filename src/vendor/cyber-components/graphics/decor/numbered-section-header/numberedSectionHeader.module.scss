@@ -1,0 +1,82 @@
+// NumberedSectionHeader — terminal section title with number chip, slash, and optional sub.
+
+.head {
+    display: flex;
+    align-items: baseline;
+    gap: 1rem;
+    padding: 1rem 1.5rem 0.8rem;
+    position: relative;
+
+    &::after {
+        content: '';
+        position: absolute;
+        left: 1.5rem;
+        right: 1.5rem;
+        bottom: 0;
+        height: 1px;
+        background: var(--border-secondary);
+        opacity: 0.6;
+    }
+}
+
+.number {
+    font-size: 0.7rem;
+    font-weight: 600;
+    letter-spacing: 0.2em;
+    color: var(--border-primary);
+    padding: 0.2rem 0.5rem;
+    border: 1px solid var(--border-secondary);
+    background: var(--surface-raised);
+    line-height: 1;
+}
+
+.slash {
+    color: var(--border-secondary);
+    font-weight: 600;
+    font-size: 0.8rem;
+}
+
+.title {
+    font-size: 0.95rem;
+    font-weight: 600;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--text-primary);
+    margin: 0;
+}
+
+.sub {
+    margin-left: auto;
+    font-size: 0.7rem;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--text-primary-muted);
+}
+
+// Tighter on mobile.
+@media (max-width: 760px) {
+    .head {
+        padding: 0.85rem 1rem 0.7rem;
+        gap: 0.6rem;
+        flex-wrap: wrap;
+
+        &::after {
+            left: 1rem;
+            right: 1rem;
+        }
+    }
+
+    .title {
+        font-size: 0.82rem;
+        letter-spacing: 0.1em;
+    }
+
+    .number {
+        font-size: 0.62rem;
+        padding: 0.18rem 0.4rem;
+    }
+
+    .sub {
+        font-size: 0.6rem;
+    }
+}

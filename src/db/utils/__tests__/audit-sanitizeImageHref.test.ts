@@ -1,4 +1,4 @@
-// @vitest-environment happy-dom
+// @vitest-environment jsdom
 /**
  * Adversarial audit — Phase 2 sanitizer, the <image href> hole.
  * -------------------------------------------------------------

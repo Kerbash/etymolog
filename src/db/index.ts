@@ -194,6 +194,18 @@ export {
 } from './glyphService';
 
 // =============================================================================
+// GLYPH PIECE CRUD OPERATIONS (saved reusable parts, schema v10)
+// =============================================================================
+export {
+    createGlyphPiece,
+    getGlyphPieceById,
+    getAllGlyphPieces,
+    updateGlyphPiece,
+    deleteGlyphPiece,
+    getGlyphPieceCount,
+} from './pieceService';
+
+// =============================================================================
 // GRAPHEME CRUD OPERATIONS
 // =============================================================================
 export {

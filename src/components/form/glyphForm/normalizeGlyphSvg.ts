@@ -9,9 +9,10 @@
  * imported file) into `fill`/`stroke`, and a black glyph is invisible on a dark
  * background. `currentColor` is the only value that follows the READER.
  *
- * The drawer itself now paints with `currentColor` (its palette is restricted
- * to a single entry — see `GLYPH_INK` in `glyphInk.ts`), so this runs as a
- * SAVE-TIME normalisation for the two cases the palette cannot cover:
+ * The editor itself paints and exports with `currentColor` only (the glyph
+ * editor has no colour picker — a script glyph is one colour by definition, the
+ * colour of the text it sits in), so this runs as a SAVE-TIME normalisation for
+ * the two cases the editor cannot cover:
  *
  *  1. glyphs drawn before that change, re-saved from the edit page;
  *  2. SVG that arrived from an import or a paste rather than the canvas.

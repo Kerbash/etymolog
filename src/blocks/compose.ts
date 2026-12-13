@@ -44,7 +44,7 @@ import type {
 
 /**
  * A slot's `pin` mapped to the align half of `preserveAspectRatio`
- * (BLOCK_PLACEMENT_PLAN.md §2). `'center'` → `xMidYMid`, exactly the drawing
+ *. `'center'` → `xMidYMid`, exactly the drawing
  * before pins existed.
  */
 const PIN_ALIGN: Record<SlotPin, SvgAlign> = {
@@ -336,7 +336,7 @@ export function composeBlock(
 }
 
 // =============================================================================
-// LONE CONSONANT + VOWEL-KILLER MARK (SYLLABLE_BLOCKS_PLAN.md §3.4)
+// LONE CONSONANT + VOWEL-KILLER MARK
 // =============================================================================
 
 /**

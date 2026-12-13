@@ -1,0 +1,100 @@
+.hidden {
+    display: none !important;
+}
+
+.positionRelative {
+    position: relative;
+}
+
+.positionAbsolute {
+    position: absolute;
+}
+
+.positionFixed {
+    position: fixed;
+}
+
+.positionStatic {
+    position: static;
+}
+
+.displayInlineBlock {
+    display: inline-block;
+}
+
+/* Cursor */
+.cursorPointer {
+    cursor: pointer;
+}
+
+.cursorDefault {
+    cursor: default;
+}
+
+.cursorText {
+    cursor: text;
+}
+
+.cursorMove {
+    cursor: move;
+}
+
+.cursorNotAllowed {
+    cursor: not-allowed;
+}
+
+.cursorGrab {
+    cursor: grab;
+}
+
+/* tranform */
+
+.transformStylePreserve3d {
+    transform-style: preserve-3d;
+}
+
+.transformRotateY180 {
+    transform: rotateY(180deg);
+}
+
+.transformRotateX180 {
+    transform: rotateX(180deg);
+}
+
+.transformRotateZ180 {
+    transform: rotateZ(180deg);
+}
+
+.transformRotateY90 {
+    transform: rotateY(90deg);
+}
+
+/* Screen-reader only — visually hidden, still announced by assistive tech.
+   The standard clip pattern: kept 1×1 and clipped rather than display:none
+   (which would drop it from the accessibility tree). Use for a live-region
+   status, an icon-only button's label, or a state clause that colour/shape
+   already conveys visually. */
+.srOnly {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    padding: 0;
+    margin: -1px;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+    white-space: nowrap;
+    border: 0;
+}
+
+/* Overflow */
+.overflowHidden {
+    overflow: hidden;
+}
+
+.overflowAuto {
+    overflow: auto;
+}
+
+.overflowScroll {
+    overflow: scroll;
+}

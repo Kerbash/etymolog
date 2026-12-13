@@ -1,5 +1,5 @@
 /**
- * The translator composes blocks per WORD (BLOCK_SCRIPT_PLAN Phase 4)
+ * The translator composes blocks per WORD
  * ------------------------------------------------------------------
  * No translator code knows about blocks: `translatePhrase` emits the same
  * `SpellingDisplayEntry[]` as ever and the spelling display's normalization

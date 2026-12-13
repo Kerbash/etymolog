@@ -1,8 +1,8 @@
 import { useCallback, useState, type ReactNode } from 'react';
 
-import Modal from 'cyber-components/container/modal/modal';
-import ConfirmationOverlay from 'cyber-components/container/modal/confirmationOverlay';
-import useConfirmationDialog from 'cyber-components/container/modal/useConfirmationDialog';
+import Modal from '@vendor/cyber-components/container/modal/modal';
+import ConfirmationOverlay from '@vendor/cyber-components/container/modal/confirmationOverlay';
+import useConfirmationDialog from '@vendor/cyber-components/container/modal/useConfirmationDialog';
 
 import { ConfirmContext, type ConfirmFn, type ConfirmRequest } from './confirmContext';
 

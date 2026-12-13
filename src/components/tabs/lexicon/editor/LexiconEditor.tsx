@@ -23,7 +23,7 @@
  * Both read `isChanged && !isSubmitting`. The `!isSubmitting` term is
  * load-bearing: `isChanged` stays true through submission until the redirect
  * fires, so without it the user is asked to confirm leaving during their own
- * successful save (SMART_FORM_GUIDELINE §7).
+ * successful save.
  */
 
 import { useCallback, useMemo, useRef, useState } from 'react';
@@ -33,11 +33,11 @@ import { useNavigate, useSearchParams } from 'react-router-dom';
 // under its name only — there is no default there, and a default import
 // resolves to `undefined` at RUNTIME while typechecking cleanly under
 // `allowSyntheticDefaultImports`.
-import { NavigationGuard } from 'cyber-components/container/navigationGuard';
-import EmptyState from 'cyber-components/display/emptyState';
-import Button, { buttonStyles } from 'cyber-components/interactable/buttons/button';
-import { SmartForm, useSmartForm } from 'smart-form/smartForm';
-import type { useSmartFormRef } from 'smart-form/types';
+import { NavigationGuard } from '@vendor/cyber-components/container/navigationGuard';
+import EmptyState from '@vendor/cyber-components/display/emptyState';
+import Button, { buttonStyles } from '@vendor/cyber-components/interactable/buttons/button';
+import { SmartForm, useSmartForm } from '@vendor/smart-form/smartForm';
+import type { useSmartFormRef } from '@vendor/smart-form/types';
 
 import { useEtymolog } from '../../../../db';
 import type {

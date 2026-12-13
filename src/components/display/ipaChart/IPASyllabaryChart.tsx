@@ -82,7 +82,7 @@ function guideHeader(
     return {
         className: GUIDE_HEADER_CLASS[tier],
         title: `${symbol} — ${guideTooltipLine(guideLabel, tier)}`,
-        /* The tier as DATA, for the same reason `IPAChartCell` carries it: a
+        /* The tier as DATA, the same way the picker chart keys carry it: a
            CSS-module class name is hashed per build, so a test, a debugger and
            any future "show me only the core sounds" filter have nothing stable
            to read. The syllabary was the one painted surface without it. */

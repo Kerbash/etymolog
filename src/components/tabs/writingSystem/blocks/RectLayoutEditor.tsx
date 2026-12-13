@@ -1,8 +1,8 @@
 /**
  * RectLayoutEditor — a square canvas of draggable, resizable rectangles.
  *
- * The layout canvas of the Block Designer's `TemplateEditor` (BLOCK_SCRIPT_PLAN
- * Phase 5): one rectangle per pattern role, on the same unit square a
+ * The layout canvas of the Block Designer's `TemplateEditor`:
+ * one rectangle per pattern role, on the same unit square a
  * `BlockSlot` is stored in. It knows nothing about roles, groups or schemes —
  * the caller maps slots to `LayoutRect`s and back, and injects per-rectangle
  * controls (a variant-group `<select>`) through `renderRectContent`.

@@ -1,5 +1,5 @@
 /**
- * Block scheme storage (BLOCK_SCRIPT_PLAN Phase 3, storage half)
+ * Block scheme storage
  *
  *   - a fresh database has no row and reads as the empty (disabled) scheme;
  *   - save → get round-trips, stores the CANONICAL validated JSON in the one

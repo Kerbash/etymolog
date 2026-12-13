@@ -1,5 +1,5 @@
 /**
- * composeBlock / pickVariant / variantSvg / blockKey — BLOCK_SCRIPT_PLAN.md §3.3.
+ * composeBlock / pickVariant / variantSvg / blockKey.
  */
 
 import { describe, expect, it } from 'vitest';
@@ -234,7 +234,7 @@ describe('segment → compose end to end', () => {
 });
 
 // =============================================================================
-// SYLLABLE_BLOCKS_PLAN.md §3.4 — slots holding several entries
+// slots holding several entries
 // =============================================================================
 
 describe('composeBlock with slot counts', () => {
@@ -341,7 +341,7 @@ describe('composeBlock with slot counts', () => {
         expect(blockKey(b)).toBe(blockKey(a));
     });
 
-    it('a diphthong in a count-less V slot: two entries via roleIds share the V rect (DIPHTHONG_BLOCKS_PLAN.md §3.6)', () => {
+    it('a diphthong in a count-less V slot: two entries via roleIds share the V rect', () => {
         const I = 26;
         const withI = indexOf(...idx.values(), fakeGrapheme(I, 'i', { glyphs: [svg('i')] }));
         // Stacked strips: C1 on top, V (no count fields) below.
@@ -482,7 +482,7 @@ describe('composeBlock: shared slots split by ink shape', () => {
 });
 
 // =============================================================================
-// BLOCK_PLACEMENT_PLAN.md §2 — slot pin + fill
+// slot pin + fill
 // =============================================================================
 
 describe('composeBlock: slot pin + fill', () => {
@@ -547,7 +547,7 @@ describe('composeBlock: slot pin + fill', () => {
 });
 
 // =============================================================================
-// SYLLABLE_BLOCKS_PLAN.md §3.4 — lone consonant + vowel-killer mark
+// lone consonant + vowel-killer mark
 // =============================================================================
 
 describe('composeLoneConsonant', () => {
@@ -619,10 +619,10 @@ describe('composeLoneConsonant', () => {
 });
 
 // =============================================================================
-// CONLANG_EDGES_PLAN.md §3.4 — a mark in its own slot
+// a mark in its own slot
 // =============================================================================
 
-describe('composeBlock: marks (CONLANG_EDGES_PLAN.md §3.4)', () => {
+describe('composeBlock: marks', () => {
     const tone = markGrapheme(50, { glyphs: [svg('tone')] });
     const n = fakeGrapheme(4, 'n', { glyphs: [svg('n')] });
     const idx = indexOf(withVariants, plainVowel, tone, n);

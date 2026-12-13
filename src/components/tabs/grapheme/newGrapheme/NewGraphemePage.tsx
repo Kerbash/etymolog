@@ -14,8 +14,8 @@ import { useCallback, useMemo, useState } from "react";
 import { useNavigate, useSearchParams } from "react-router-dom";
 
 // NAMED import — the index has no default export; see LexiconEditor.
-import { NavigationGuard } from "cyber-components/container/navigationGuard";
-import { SmartForm, useSmartForm } from "smart-form/smartForm";
+import { NavigationGuard } from "@vendor/cyber-components/container/navigationGuard";
+import { SmartForm, useSmartForm } from "@vendor/smart-form/smartForm";
 
 import { useEtymolog, type Glyph } from "../../../../db";
 import { ROUTES, resolveUrl } from "../../../../url_mapping";

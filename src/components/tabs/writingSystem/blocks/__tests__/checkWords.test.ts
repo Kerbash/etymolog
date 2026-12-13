@@ -1,5 +1,5 @@
 /**
- * checkWords — "Check all my words", pure (CONLANG_EDGES_PLAN.md §6.1 / §6.4).
+ * checkWords — "Check all my words", pure.
  *
  * Asserted: every list (unplaced, lone consonants with and without the mark,
  * unreadable), the clean count, one word in several lists, `count` exact while

@@ -41,6 +41,7 @@ import {
     createGraphemeGlyphsTable,
     createGraphemeVariantsIndexes,
     createGraphemeVariantsTable,
+    createGlyphPiecesTable,
     createLexiconAncestryIndexes,
     createLexiconAncestryTable,
     createLexiconFoldersIndex,
@@ -478,6 +479,14 @@ export const MIGRATIONS: Migration[] = [
             if (violations > 0) {
                 throw new Error(`Migration v9 left ${violations} foreign-key violation(s)`);
             }
+        },
+    },
+    {
+        version: 10,
+        description: 'Add glyph_pieces table (saved reusable glyph parts)',
+        up(database) {
+            // Standalone table, no foreign keys (shared DDL with createSchema).
+            createGlyphPiecesTable(database);
         },
     },
 ];

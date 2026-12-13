@@ -19,30 +19,48 @@ export default function ChartsBody({ slug }: { slug: string }) {
                         script covers and fill the gaps. Find them under <em>Script Maker → View
                         chart</em>.
                     </p>
-                    <h3 className={styles.subhead}>IPA chart</h3>
+                    <h3 className={styles.subhead}>Sounds &amp; letters</h3>
                     <p>
-                        The <em>IPA chart</em> is the standard consonant and vowel grid. Each cell is a
-                        sound; a cell that a grapheme already spells is tinted.
+                        The <em>Sounds &amp; letters</em> page lays the sounds out so you can see what
+                        each one is and give it a letter. It opens on three tabs:
+                    </p>
+                    <ul className={styles.bullets}>
+                        <li>
+                            <strong>Your letters</strong> — the sounds you have already drawn a letter
+                            for. When you have none yet, it shows the <strong>ten common starter
+                            sounds</strong> (p t k m n s l a i u) to begin with, and ticks each one off
+                            as you give it a letter.
+                        </li>
+                        <li>
+                            <strong>English sounds</strong> — the sounds an English speaker already
+                            knows, each with an everyday example word under it.
+                        </li>
+                        <li>
+                            <strong>Everything</strong> — the full consonant and vowel chart, plus the
+                            rarer sounds, with plain-word labels first and the technical terms small.
+                        </li>
+                    </ul>
+                    <p>
+                        <strong>Tap a sound</strong> to see what it is — a plain title like
+                        <em> &ldquo;sh&rdquo; as in ship</em>, a short explanation, and the letter you
+                        have for it (if any). Nothing navigates away until you press
+                        <strong> Draw a letter for this sound</strong> (for a sound with no letter yet)
+                        or <strong> Edit letter</strong> (for one you have already drawn).
+                    </p>
+                    <p>
+                        Pick a <strong>flavour</strong> from the header to shade the chart to a chosen
+                        style of language (shared with the word generator). A key appears above the
+                        chart: <strong>★ Core</strong> (the sounds it is built from),
+                        <strong> ◇ Extra</strong> (optional colour) and <strong>✕ Avoid</strong>
+                        (sounds that break the illusion — nothing stops you). Turn on
+                        <strong> Only this flavour&apos;s sounds</strong> to hide everything the flavour
+                        does not mention.
                     </p>
                     <GuideFigure
                         src={ipaChart}
-                        alt="The IPA pulmonic consonant chart, a grid of places and manners of articulation, with some cells tinted where a grapheme is assigned."
-                        caption="The IPA consonant chart. Tinted cells already have a letter; a legend marks voiceless, voiced and impossible sounds."
+                        alt="A grid of IPA consonants, with some cells tinted."
+                        caption="Screenshot shows the previous IPA chart layout, pending a re-shoot of the new Sounds & letters page."
                     />
-                    <ul className={styles.bullets}>
-                        <li>
-                            <strong>Click an assigned cell</strong> to jump straight to editing that
-                            grapheme.
-                        </li>
-                        <li>
-                            <strong>Click an empty cell</strong> to start a new grapheme with that sound
-                            already filled in — the fastest way to build a script sound by sound.
-                        </li>
-                        <li>
-                            The <strong>Flavour guide</strong> can shade the chart to show which sounds
-                            fit a chosen style of language (shared with the word generator).
-                        </li>
-                    </ul>
                     <h3 className={styles.subhead}>Syllabary chart</h3>
                     <p>
                         The <em>Syllabary chart</em> is the same idea for a CV syllabary: a grid of
@@ -62,6 +80,13 @@ export default function ChartsBody({ slug }: { slug: string }) {
                         rows and columns — and assign graphemes to its cells, so you can lay a script
                         out however it makes sense to you. Create a chart, name its axes, and fill the
                         cells the same click-to-edit way as the built-in charts.
+                    </p>
+                    <p>
+                        Basic custom charts — a simple list of sounds, with no axes — also show up in
+                        the <strong>IPA picker</strong>&apos;s <em>Mine</em> tab when you type a
+                        pronunciation, and you can edit which sounds they hold right there (press
+                        {' '}<em>Edit</em> on the chart, then tap sounds to add or remove them). It is
+                        the quickest way to keep a handful of sounds you reach for often.
                     </p>
                     <h3 className={styles.subhead}>Punctuation</h3>
                     <p>

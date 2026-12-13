@@ -1,0 +1,17 @@
+.footer {
+    width: 100%;
+    height: 30px;
+    // Same rationale as BasicHeader: prevent flex-column parents (MAIN) from
+    // squeezing the footer below its declared 30px when body content overflows.
+    flex-shrink: 0;
+
+    background-color: var(--bg-primary);
+    border-top: 1px solid var(--border-primary, var(--text-primary));
+    color: var(--text-primary);
+
+    padding: 0.2em 1em;
+    font-size: 0.8em;
+
+    -webkit-backdrop-filter: blur(5px);
+    backdrop-filter: blur(5px);
+}

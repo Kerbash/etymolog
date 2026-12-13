@@ -35,12 +35,12 @@
 import classNames from "classnames";
 import { useCallback, useEffect, useId, useMemo, useRef, useState } from "react";
 
-import HoverToolTip from "cyber-components/interactable/information/hoverToolTip/hoverToolTip.tsx";
-import NumberedSectionHeader from "cyber-components/graphics/decor/numbered-section-header";
-import LabelShiftTextInput from "smart-form/input/fancy/redditStyle/labelShiftTextInput/labelShiftTextInput.tsx";
-import TextInputValidatorFactory from "smart-form/commonValidatorFactory/textValidatorFactory/textValidatorFactory.ts";
-import type { registerFieldReturnType } from "smart-form/types";
-import { flex, sizing } from "utils-styles";
+import HoverToolTip from "@vendor/cyber-components/interactable/information/hoverToolTip/hoverToolTip.tsx";
+import NumberedSectionHeader from "@vendor/cyber-components/graphics/decor/numbered-section-header";
+import LabelShiftTextInput from "@vendor/smart-form/input/fancy/redditStyle/labelShiftTextInput/labelShiftTextInput.tsx";
+import TextInputValidatorFactory from "@vendor/smart-form/commonValidatorFactory/textValidatorFactory/textValidatorFactory.ts";
+import type { registerFieldReturnType } from "@vendor/smart-form/types";
+import { flex, sizing } from "@vendor/utils-styles";
 
 import { useEtymolog, type Glyph, type GraphemeComplete } from "../../../db";
 import { PronunciationTableInput, type PronunciationRowValue } from "../customInput/pronunciationTableInput";

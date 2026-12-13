@@ -28,6 +28,15 @@ export interface GlyphRow {
     updated_at: string;
 }
 
+/** A saved reusable glyph part (schema v10); absent in a v1–v4 envelope. */
+export interface GlyphPieceRow {
+    id: number;
+    name: string;
+    svg_data: string;
+    created_at: string;
+    updated_at: string;
+}
+
 /**
  * Raw row from the `graphemes` table.
  * Graphemes are compositions of one or more glyphs that represent a written character.
@@ -243,6 +252,7 @@ export interface ExportTables {
     lexicon_ancestry: LexiconAncestryRow[];
     lexicon_ancestry_closure: LexiconAncestryClosureRow[];
     block_scheme: BlockSchemeRow[];
+    glyph_pieces: GlyphPieceRow[];
 }
 
 /**
@@ -301,6 +311,8 @@ export const TABLE_INSERTION_ORDER: (keyof ExportTables)[] = [
     'lexicon_ancestry_closure',
     // Single-row JSON document, no foreign keys.
     'block_scheme',
+    // Standalone saved glyph parts (schema v10); no foreign keys.
+    'glyph_pieces',
 ];
 
 /**
@@ -323,6 +335,7 @@ export const AUTOINCREMENT_TABLES: (keyof ExportTables)[] = [
     'lexicon_spelling',
     'lexicon_meanings',
     'lexicon_ancestry',
+    'glyph_pieces',
 ];
 
 /**

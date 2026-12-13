@@ -6,7 +6,7 @@
  *  ┌────────────────────────────────────────────────────────────┐
  *  │ Elvish / flowing — Liquid consonants, open vowels, …        │
  *  │ ▣ Core · 17 (4 in your script)   The sounds the flavour …   │
- *  │ ▣ Flavour · 8                    Optional colour …          │
+ *  │ ▣ Extra · 8                      Optional colour …          │
  *  │ ▣ Avoid · 9 (1 in your script)   These break the illusion … │
  *  │ Generate words with this flavour · Why it sounds like this  │
  *  └────────────────────────────────────────────────────────────┘

@@ -6,7 +6,9 @@ import tseslint from 'typescript-eslint'
 import { defineConfig, globalIgnores } from 'eslint/config'
 
 export default defineConfig([
-  globalIgnores(['dist']),
+  // `src/vendor` is the third-party-style UI/form library this app builds on (see
+  // src/vendor/README.md); it is not held to the app's lint rules.
+  globalIgnores(['dist', 'docs', 'src/vendor']),
   {
     files: ['**/*.{ts,tsx}'],
     extends: [

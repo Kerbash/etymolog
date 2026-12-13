@@ -1,0 +1,48 @@
+.chevron {
+    &.isAbsolutePosition {
+        position: absolute;
+    }
+    &.blockPosition {
+        position: relative;
+        margin-left: 1em;
+        right: auto !important;
+        left: auto !important;
+    }
+
+    &.isRight {
+        right: 1em;
+    }
+    &.isLeft {
+        left: 1em;
+    }
+
+    transition: transform 0.3s ease-in-out;
+
+    &.chevronOpen {
+        transform: rotate(180deg);
+    }
+}
+
+.toggleBtn {
+    width: fit-content;
+    cursor: pointer;
+    position: relative;
+    transition: background-color 0.2s ease-in-out;
+}
+
+// "Selected" highlight on the toggle row while the container is open
+// (`brightenSelected`, default true). Colour-only on purpose — .toggleBtn
+// already declares the background-color transition this rides on, and adding
+// padding here would shift layout every time the container opens.
+.brightenBackground {
+    background-color: var(--surface-raised);
+    border-radius: 4px;
+}
+
+// Recessed background on the expanded content region (`darkenBackground`,
+// default true) so it reads as a section distinct from the toggle row above.
+// Safe while collapsed: the content wrapper animates to max-height 0 with
+// overflow hidden, so nothing bleeds through.
+.darkenBackground {
+    background-color: var(--bg-secondary);
+}

@@ -1,0 +1,72 @@
+// EmptyState — semantic tokens only (no literal colours, radii or shadows).
+
+.root {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5em;
+
+    padding: 2em 1.5em;
+    text-align: center;
+
+    background: var(--surface-base);
+    border: 1px dashed var(--border-secondary);
+    border-radius: var(--radius-surface);
+    color: var(--text-primary);
+}
+
+.icon {
+    font-size: 2.5rem;
+    line-height: 1;
+    // Muted on purpose: the icon is decoration, the title is the message.
+    color: var(--text-secondary-muted);
+}
+
+.title {
+    margin: 0;
+    font-size: 1.1rem;
+    font-weight: 600;
+    color: var(--text-primary);
+}
+
+.description {
+    margin: 0;
+    max-width: 46ch;
+    font-size: 0.95rem;
+    line-height: 1.5;
+    color: var(--text-secondary-muted);
+}
+
+.action {
+    margin-top: 0.5em;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5em;
+    justify-content: center;
+}
+
+// Compact modifier — a single-line row for inline use (e.g. a per-item error
+// placeholder in a list), where the full centred panel would be too heavy.
+// Layout/size only: colour declarations are inherited from `.root` and its
+// children unchanged.
+.compact {
+    flex-direction: row;
+    justify-content: flex-start;
+    gap: 0.5em;
+    padding: 0.5em 0.75em;
+    text-align: start;
+
+    .icon {
+        font-size: 1.1rem;
+    }
+
+    .title {
+        font-size: 0.9rem;
+        font-weight: 500;
+    }
+
+    .description {
+        font-size: 0.85rem;
+    }
+}

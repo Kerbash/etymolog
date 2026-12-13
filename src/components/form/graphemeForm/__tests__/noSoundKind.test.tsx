@@ -22,7 +22,7 @@
 import { describe, it, expect, beforeAll, beforeEach, afterEach, vi } from 'vitest';
 import { act } from 'react-dom/test-utils';
 
-vi.mock('smart-form/input/fancy/redditStyle/labelShiftTextInput/labelShiftTextInput.tsx', () => ({
+vi.mock('@vendor/smart-form/input/fancy/redditStyle/labelShiftTextInput/labelShiftTextInput.tsx', () => ({
     default: (props: {
         displayName?: string;
         registerSmartFieldProps: {
@@ -56,7 +56,7 @@ import {
 } from '../logogramOption';
 
 const { default: GraphemeFormFields } = await import('../GraphemeFormFields');
-const { SmartForm, useSmartForm } = await import('smart-form/smartForm');
+const { SmartForm, useSmartForm } = await import('@vendor/smart-form/smartForm');
 
 const PHONEME = { id: 1, grapheme_id: 1, phoneme: 'a', use_in_auto_spelling: true, context: null };
 

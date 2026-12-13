@@ -1,5 +1,5 @@
 /**
- * syllabify / entrySound — SYLLABLE_BLOCKS_PLAN.md §3.1 (+ DIPHTHONG_BLOCKS §3.3, CONLANG_EDGES_PLAN.md §3.2, §4.1, §4.2).
+ * syllabify / entrySound.
  */
 
 import { describe, expect, it } from 'vitest';
@@ -66,7 +66,7 @@ describe('syllabify — opaque units', () => {
 
     it('consonants between two walls, or a wall and the edge, form one range', () => {
         // A logogram wall (a SYLLABLE sign would take `pk` as its coda —
-        // CONLANG_EDGES_PLAN.md §4.1, pinned below).
+        // pinned below).
         const wall: SyllableUnit = { cls: { kind: 'silent', category: 'logogram' }, sound: null };
         const run = [...units('st'), wall, ...units('pk'), wall];
         expect(syllabify(run)).toEqual([[0, 2], [2, 3], [3, 5], [5, 6]]);
@@ -120,7 +120,7 @@ describe('syllabify — ranges always tile the run', () => {
 });
 
 // =============================================================================
-// DIPHTHONG_BLOCKS_PLAN.md §3.3 — vowels said as one
+// vowels said as one
 // =============================================================================
 
 describe('glueNuclei', () => {
@@ -236,7 +236,7 @@ describe('entrySound', () => {
 });
 
 // =============================================================================
-// CONLANG_EDGES_PLAN.md §3.2 — marks ride with the sign before them; joins
+// marks ride with the sign before them; joins
 // =============================================================================
 
 /** A mark grapheme (tone / length…): no sound. */
@@ -410,7 +410,7 @@ describe('syllabify — joins (‿)', () => {
 });
 
 // =============================================================================
-// CONLANG_EDGES_PLAN.md §4.1 — a syllable sign takes the consonants that
+// a syllable sign takes the consonants that
 // cannot start the next syllable
 // =============================================================================
 
@@ -472,7 +472,7 @@ describe('syllabify — syllable-sign codas (K = the sign ka)', () => {
 });
 
 // =============================================================================
-// CONLANG_EDGES_PLAN.md §4.2 — consonants that carry a syllable
+// consonants that carry a syllable
 // =============================================================================
 
 /** One unit per sound TOKEN (so r + U+0329 is one unit). */

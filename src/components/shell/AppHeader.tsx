@@ -1,12 +1,12 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
 import classNames from 'classnames';
-import { flex } from 'utils-styles';
+import { flex } from '@vendor/utils-styles';
 
-import BasicHeader from 'cyber-components/layout/basic/header/header';
-import IconButton from 'cyber-components/interactable/buttons/iconButton/iconButton';
-import HoverToolTip from 'cyber-components/interactable/information/hoverToolTip/hoverToolTip';
-import DarkmodeSwitch from 'cyber-components/interactable/settings/darkmodeSwitch';
+import BasicHeader from '@vendor/cyber-components/layout/basic/header/header';
+import IconButton from '@vendor/cyber-components/interactable/buttons/iconButton/iconButton';
+import HoverToolTip from '@vendor/cyber-components/interactable/information/hoverToolTip/hoverToolTip';
+import DarkmodeSwitch from '@vendor/cyber-components/interactable/settings/darkmodeSwitch';
 
 import { useEtymolog } from '../../db';
 import { useConfirm, useNotify } from '../shared';
@@ -15,6 +15,17 @@ import ConlangNameModal from '../pages/new-conlang/ConlangNameModal';
 import { useUnsavedChanges } from './unsavedChanges';
 import { ROUTES } from '../../url_mapping';
 import styles from './AppHeader.module.scss';
+
+/** How long the guide tooltip stays open on its own after the app starts. */
+export const GUIDE_HINT_MS = 10_000;
+
+/** Set once the start-up hint has been shown; reset only by a page reload. */
+let guideHintShown = false;
+
+/** Test-only: forget that the hint was shown, as a page reload would. */
+export function resetGuideHintForTests(): void {
+    guideHintShown = false;
+}
 
 /**
  * AppHeader — the app's one `<header>` landmark and the home of every action
@@ -37,6 +48,16 @@ export default function AppHeader() {
     const notify = useNotify();
     const { confirmDiscard } = useUnsavedChanges();
     const [isRenameOpen, setIsRenameOpen] = useState(false);
+
+    // The guide tooltip shows itself once per page load and hides after
+    // GUIDE_HINT_MS. Once, because /guide lives OUTSIDE the shell: coming back
+    // from it remounts this header, and the hint must not pop up every time.
+    const [guideTipOpen, setGuideTipOpen] = useState(() => !guideHintShown);
+    useEffect(() => {
+        guideHintShown = true;
+        const timer = window.setTimeout(() => setGuideTipOpen(false), GUIDE_HINT_MS);
+        return () => window.clearTimeout(timer);
+    }, []);
 
     const handleRename = (name: string) => {
         api.settings.update({ conlangName: name });
@@ -95,11 +116,25 @@ export default function AppHeader() {
                 </div>
 
                 <div className={classNames(styles.actions, flex.flexRow, flex.alignItemsCenter, flex.flexGapS)}>
-                    <HoverToolTip content="How to build an alphabet, abugida or logogram">
+                    {/* Open on its own when the app starts so a new user can see
+                        where the guide lives, then it goes back to being a normal
+                        hover tooltip after GUIDE_HINT_MS. */}
+                    <HoverToolTip
+                        content={
+                            <span>
+                                <strong>Guide</strong> — how to build an alphabet, abugida or logogram
+                            </span>
+                        }
+                        isOpen={guideTipOpen}
+                        onOpenChange={setGuideTipOpen}
+                    >
                         <IconButton
                             iconName="book"
                             aria-label="Open the guide"
-                            onClick={() => navigate(ROUTES.guide, { state: { from: `${location.pathname}${location.search}` } })}
+                            onClick={() => {
+                                setGuideTipOpen(false);
+                                navigate(ROUTES.guide, { state: { from: `${location.pathname}${location.search}` } });
+                            }}
                         />
                     </HoverToolTip>
                     <ExportButton />

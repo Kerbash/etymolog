@@ -1,5 +1,5 @@
 /**
- * The `.` block boundary survives the speller (BLOCK_SCRIPT_PLAN P6)
+ * The `.` block boundary survives the speller
  * -----------------------------------------------------------------
  * The block segmenter splits a word on the IPA syllable separator `.`, so the
  * dot has to reach `glyph_order` as the plain IPA entry `'.'`. Written FIRST,

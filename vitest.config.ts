@@ -8,14 +8,8 @@ export default defineConfig({
         alias: {
             '@src': path.resolve(__dirname, 'src'),
             '@styles': path.resolve(__dirname, 'src/styles'),
-            // Mirrors vite.config.ts — in a worktree, node_modules/<pkg> is a
-            // junction to the MAIN repo's copy, so without these the tests
-            // exercise a different checkout of the package than the one under
-            // edit. See the long comment in vite.config.ts.
-            'cyber-components': path.resolve(__dirname, '../../packages/cyber-components'),
-            'smart-form': path.resolve(__dirname, '../../packages/smart-form'),
-            'utils-styles': path.resolve(__dirname, '../../packages/utils-styles'),
-            'utils-func': path.resolve(__dirname, '../../packages/utils-func'),
+            // Mirrors vite.config.ts.
+            '@vendor': path.resolve(__dirname, 'src/vendor'),
             // `virtual:pwa-register` only exists while vite-plugin-pwa is
             // loaded, and this config deliberately does not load it (a test run
             // has no service worker). Point the specifier at an inert stand-in
@@ -30,8 +24,18 @@ export default defineConfig({
     test: {
         globals: true,
         environment: 'node', // Use Node environment for SQL.js WASM loading
-        setupFiles: ['./src/db/__tests__/setup.ts'],
+        // The canvas stub lets happy-dom tests mount the Paper.js GlyphEditor;
+        // it is a no-op in the node-environment tests. See vitest.canvasStub.ts.
+        setupFiles: ['./src/db/__tests__/setup.ts', './vitest.canvasStub.ts'],
         include: ['src/**/*.{test,spec}.{js,ts,tsx}'],
+        // Some suites are heavy by nature — the token ratchet reads ~700 source
+        // files, and the DOM-driven ones click through dozens of rows in happy-dom.
+        // They finish in well under a second on an idle machine, but when the whole
+        // suite runs in parallel on a busy or slow one (a CI runner, a laptop with
+        // other work going) vitest's 5 s default produced intermittent timeouts,
+        // and a timed-out DOM test leaves a half-built page behind that fails the
+        // rest of its file with unrelated "nothing to click" errors.
+        testTimeout: 30_000,
         coverage: {
             provider: 'v8',
             reporter: ['text', 'json', 'html'],

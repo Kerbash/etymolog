@@ -8,7 +8,7 @@
  * between a vowel sequence, a several-consonant sign (still a consonant), a
  * "syllable sign" and "unknown". Marks (a `mark`-category grapheme with no
  * sound, a typed `ː` / tone letter), the join `‿` and the stress marks are
- * recognised before any of that (CONLANG_EDGES_PLAN.md §3.1).
+ * recognised before any of that.
  *
  * @module blocks/classify
  */
@@ -131,7 +131,7 @@ function isOnlyMarks(text: string): boolean {
 /**
  * Classify one spelling entry. Never throws.
  *
- * An IPA entry is read in this order (CONLANG_EDGES_PLAN.md §3.1): `.` →
+ * An IPA entry is read in this order: `.` →
  * boundary; `‿` → join; a stress mark (`ˈ ˌ`) → boundary (it cuts like `.`);
  * only attaching marks → mark; otherwise by its sound. A grapheme with no
  * phonemes is a mark when its category is `mark`, and silent (a logogram)

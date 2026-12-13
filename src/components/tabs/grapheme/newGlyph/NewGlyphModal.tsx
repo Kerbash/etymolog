@@ -18,7 +18,7 @@
 
 import { useCallback, useEffect, useRef } from "react";
 
-import Modal from "cyber-components/container/modal/modal.tsx";
+import Modal from "@vendor/cyber-components/container/modal/modal.tsx";
 
 import { type Glyph } from "../../../../db";
 import { GlyphForm } from "../../../form/glyphForm";

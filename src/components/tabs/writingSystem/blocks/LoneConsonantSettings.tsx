@@ -1,6 +1,6 @@
 /**
  * LoneConsonantSettings — the "Consonants with no vowel" section of the Blocks
- * page (SYLLABLE_BLOCKS_PLAN.md §1.3, §4).
+ * page.
  *
  * ```
  *  Consonants with no vowel
@@ -35,7 +35,7 @@
 import { useId, useState } from 'react';
 import { Link } from 'react-router-dom';
 
-import Button, { buttonStyles } from 'cyber-components/interactable/buttons/button';
+import Button, { buttonStyles } from '@vendor/cyber-components/interactable/buttons/button';
 
 import { useEtymolog } from '../../../../db';
 import type { BlockLeftovers, LeftoverPlacement } from '../../../../blocks';

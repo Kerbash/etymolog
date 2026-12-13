@@ -11,8 +11,6 @@
  *   compose.ts    block segment → one SVG + slot report; lone consonant + mark;
  *                 pickVariant, blockKey
  *
- * See `BLOCK_SCRIPT_PLAN.md` §2.4 and §3.
- *
  * @module blocks
  */
 

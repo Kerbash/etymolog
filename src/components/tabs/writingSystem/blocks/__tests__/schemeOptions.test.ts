@@ -1,7 +1,7 @@
 /**
  * schemeOptions — the split / lone-consonant helpers of the Block Designer.
  *
- * The rule that matters most is N1 (SYLLABLE_BLOCKS_PLAN.md §2): the helpers
+ * The rule that matters most is N1: the helpers
  * emit exactly the form `validateBlockScheme` emits, so a saved scheme and the
  * draft it came from compare equal (`sameDocument`) — otherwise every save
  * would leave a phantom "Unsaved changes".

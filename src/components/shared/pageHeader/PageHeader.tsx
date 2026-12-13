@@ -2,8 +2,8 @@ import classNames from 'classnames';
 import type { ReactNode } from 'react';
 import { Link } from 'react-router-dom';
 
-import QuickFactsRow, { type QuickFact } from 'cyber-components/display/quickFactsRow';
-import SvgIcon from 'cyber-components/graphics/decor/svgIcon/svgIcon';
+import QuickFactsRow, { type QuickFact } from '@vendor/cyber-components/display/quickFactsRow';
+import SvgIcon from '@vendor/cyber-components/graphics/decor/svgIcon/svgIcon';
 
 import styles from './PageHeader.module.scss';
 

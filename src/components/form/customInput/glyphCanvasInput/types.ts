@@ -13,7 +13,7 @@
 import type { CSSProperties, ReactNode } from 'react';
 import type { Glyph, GlyphWithUsage } from '../../../../db/types';
 import type { SpellingEntry } from '../../../../db/utils/spellingUtils';
-import type { registerFieldReturnType } from 'smart-form/types';
+import type { registerFieldReturnType } from '@vendor/smart-form/types';
 
 // =============================================================================
 // VIRTUAL GLYPH SYSTEM
@@ -418,8 +418,8 @@ export interface LockedSpelling {
  * Options accepted by the imperative `setValue` handle.
  *
  * Mirrors SmartForm's own `SetValueOptions` (see
- * `smart-form/input/basic/basicSelectListInput`) so a parent form can drive the
- * canvas the same way it drives a built-in input.
+ * `src/vendor/smart-form/types/smartForm.types.ts`) so a parent form can drive
+ * the canvas the same way it drives a built-in input.
  */
 export interface SetValueOptions {
     /** Whether to run validation after setting the value. Default: true */

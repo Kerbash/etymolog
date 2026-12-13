@@ -15,7 +15,7 @@
  * script's block shape is a writing convention, not a word-initial phonotactic
  * licence.
  *
- * Marks and joins (CONLANG_EDGES_PLAN.md §3.2):
+ * Marks and joins:
  *
  *  - A MARK unit (a tone / length / accent sign, `EntryClass` kind `mark`)
  *    has no sound of its own, so it is neither a vowel nor a consonant nor a
@@ -36,7 +36,7 @@
  *    except that a join right after a SYLLABLE SIGN forbids that cut, so the
  *    consonant stays in the sign's coda (see below).
  *
- * Syllabic consonants and syllable-sign codas (CONLANG_EDGES_PLAN.md §4):
+ * Syllabic consonants and syllable-sign codas:
  *
  *  - A consonant can be a syllable's CORE (`unitRoles`): always when its
  *    sound carries an IPA syllabic mark (`r̩`, `SYLLABIC_MARKS`), and — for a
@@ -206,7 +206,7 @@ function vowelBeside(units: readonly SyllableUnit[], roles: readonly UnitRole[],
 
 /**
  * The role of every unit, with syllabic consonants promoted to `nucleus`
- * (CONLANG_EDGES_PLAN.md §4.2). Two passes:
+ *. Two passes:
  *
  *  1. `unitRoleOf` per unit, then every consonant whose sound carries an
  *     IPA syllabic mark (`SYLLABIC_MARKS`: r + U+0329, ŋ + U+030D) becomes a
@@ -274,7 +274,7 @@ export function glueNuclei(
     // The sound of each unit that may glue; `null` for everything else. The
     // BASE role (`unitRoleOf`) is used, never `unitRoles`: only a VOWEL glues
     // — a syllabic consonant is a nucleus for syllabification but never part
-    // of a diphthong (CONLANG_EDGES_PLAN.md §4.2).
+    // of a diphthong.
     const sounds = units.map((unit) => {
         if (unitRoleOf(unit.cls) !== 'nucleus' || unit.sound === null) return null;
         const normal = comparable(unit.sound);
@@ -357,7 +357,7 @@ function syllabifyStretch(
 
 /**
  * Where a syllable sign's range ends when the stretch after it starts at
- * `from` (CONLANG_EDGES_PLAN.md §4.1): the sign takes as its coda the
+ * `from`: the sign takes as its coda the
  * consonants (and marks) of that stretch's LEAD — the units before its first
  * nucleus — that cannot start the next syllable.
  *

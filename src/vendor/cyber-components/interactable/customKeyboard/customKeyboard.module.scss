@@ -1,0 +1,222 @@
+/*
+ * Key size, shared by every consumer so all keyboards look alike. Big enough
+ * to read an IPA diacritic at a glance and to hit on a phone (44px target).
+ */
+$key-size: 2.75rem;
+$key-font-size: 1.25rem;
+
+.root {
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+    width: 100%;
+}
+
+/*
+ * Fill mode: take the parent's height. Every level down to the grid gets
+ * `min-height: 0` so the flex chain can shrink, which leaves the grid as the
+ * one element that scrolls (search, tabs and the key row keep their size).
+ */
+.rootFill {
+    flex: 1 1 auto;
+    min-height: 0;
+
+    .gridWrapper {
+        flex: 1 1 auto;
+    }
+
+    .grid {
+        flex: 1 1 auto;
+        min-height: 0;
+    }
+}
+
+.header {
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+}
+
+.searchRow {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+}
+
+.searchInput {
+    width: 100%;
+    padding: 0.5rem 0.65rem;
+    border: 1px solid var(--border-primary, rgba(255, 255, 255, 0.25));
+    border-radius: 0.5rem;
+    background: var(--surface-raised, rgba(0, 0, 0, 0.25));
+    color: var(--text-primary, white);
+
+    &:focus {
+        outline: 2px solid var(--status-info, dodgerblue);
+        outline-offset: 2px;
+    }
+}
+
+.tabs {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.35rem;
+}
+
+.tab {
+    border: 1px solid var(--border-primary, rgba(255, 255, 255, 0.25));
+    border-radius: 0.5rem;
+    padding: 0.35rem 0.6rem;
+    background: var(--surface-raised, rgba(0, 0, 0, 0.25));
+    color: var(--text-primary, white);
+    cursor: pointer;
+
+    &:hover {
+        border-color: var(--status-info, dodgerblue);
+    }
+
+    &:focus {
+        outline: 2px solid var(--status-info, dodgerblue);
+        outline-offset: 2px;
+    }
+}
+
+.tabActive {
+    border-color: var(--status-info, dodgerblue);
+    background: color-mix(in srgb, var(--status-info, dodgerblue) 20%, var(--surface-raised, rgba(0, 0, 0, 0.25)));
+}
+
+.gridWrapper {
+    display: flex;
+    flex-direction: column;
+    min-height: 0;
+}
+
+.grid {
+    display: flex;
+    flex-wrap: wrap;
+    align-content: flex-start;
+    gap: 0.35rem;
+}
+
+.gridScrollable {
+    overflow: auto;
+    padding-right: 0.25rem;
+}
+
+.keyButton {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex: 0 0 auto; // don't grow or shrink
+    min-width: $key-size;
+    min-height: $key-size;
+    padding: 0.25rem 0.5rem;
+    border: 1px solid var(--border-primary, rgba(255, 255, 255, 0.25));
+    border-radius: 0.5rem;
+    background: var(--surface-raised, rgba(0, 0, 0, 0.25));
+    color: var(--text-primary, white);
+    font-size: $key-font-size;
+    line-height: 1;
+    cursor: pointer;
+    user-select: none;
+
+    &:hover {
+        border-color: var(--status-info, dodgerblue);
+        background: color-mix(in srgb, var(--status-info, dodgerblue) 12%, var(--surface-raised, rgba(0, 0, 0, 0.25)));
+    }
+
+    &:focus {
+        outline: 2px solid var(--status-info, dodgerblue);
+        outline-offset: 2px;
+    }
+}
+
+.emptyState {
+    padding: 0.75rem;
+    border: 1px dashed var(--border-primary, rgba(255, 255, 255, 0.25));
+    border-radius: 0.75rem;
+    color: var(--text-secondary, rgba(255, 255, 255, 0.75));
+}
+
+// SVG content inside key buttons
+.svgContent {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 1.5em;
+    height: 1.5em;
+
+    svg {
+        width: 100%;
+        height: 100%;
+        fill: currentColor;
+    }
+}
+
+// Image content inside key buttons
+.imageContent {
+    display: block;
+    width: 1.5em;
+    height: 1.5em;
+    object-fit: contain;
+}
+
+/*
+ * Bottom key row: space bar + backspace. Sits outside the grid's scroller and
+ * never shrinks, so it is always on screen.
+ */
+.keyRow {
+    display: flex;
+    align-items: stretch;
+    gap: 0.35rem;
+    flex-shrink: 0;
+}
+
+.actionKey {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+    min-height: $key-size;
+    padding: 0.25rem 1rem;
+    border: 1px solid var(--border-primary, rgba(255, 255, 255, 0.25));
+    border-radius: 0.5rem;
+    background: var(--surface-raised, rgba(0, 0, 0, 0.25));
+    color: var(--text-primary, white);
+    font-size: 1rem;
+    cursor: pointer;
+    user-select: none;
+
+    &:hover {
+        border-color: var(--status-info, dodgerblue);
+        background: color-mix(in srgb, var(--status-info, dodgerblue) 12%, var(--surface-raised, rgba(0, 0, 0, 0.25)));
+    }
+
+    &:active {
+        transform: scale(0.98);
+    }
+
+    &:focus {
+        outline: 2px solid var(--status-info, dodgerblue);
+        outline-offset: 2px;
+    }
+}
+
+/* The space bar takes all the width the backspace key leaves. */
+.spaceKey {
+    flex: 1 1 auto;
+    color: var(--text-secondary, rgba(255, 255, 255, 0.75));
+    letter-spacing: 0.05em;
+}
+
+.backspaceKey {
+    flex: 0 0 auto;
+}
+
+/* Icon-only backspace on narrow screens, so the space bar stays wide. */
+.actionKeyLabel {
+    @media (max-width: 400px) {
+        display: none;
+    }
+}

@@ -13,7 +13,7 @@
 | `WritingSystemMain.tsx` | The area's `<Routes>`, mounted by `App.tsx` at `writing-system/*`. Unknown sub-paths redirect to `/writing-system`. |
 | `WritingSystemNav.tsx` | Layout route: cyber `TabContainer` with `urlSync={false}` + `controlledActiveSection` (active tab derived from the pathname) + `onSectionChange` → `guardedNavigate`, so leaving a dirty Blocks draft asks first. Same contract as the Script Maker's `ScriptMakerNav`. |
 | `WritingSystemPage.tsx` | The **Direction** page: one table per rule category, each `<select>` writes `settings.writingSystem` (the whole object, the update is strict). Shows `validateWritingSystem(settings, savedBlockScheme)` warnings inline. Ends with a **Spacing** section (`ScriptSpacingSettings`). |
-| `ScriptSpacingSettings.tsx` | The two conlang-wide spacing controls, shown on BOTH this page and the Blocks page (SCRIPT_SPACING_PLAN §5). A **letter spacing** select (`data-letter-spacing`, writes the whole `settings.writingSystem`) + `WordSeparationSetting`. Both save immediately. |
+| `ScriptSpacingSettings.tsx` | The two conlang-wide spacing controls, shown on BOTH this page and the Blocks page. A **letter spacing** select (`data-letter-spacing`, writes the whole `settings.writingSystem`) + `WordSeparationSetting`. Both save immediately. |
 | `WordSeparationSetting.tsx` | Front-end over the existing `settings.punctuation.wordSeparator` (NO new stored field): a Space / A glyph / Nothing select (`data-word-separation`), and for "A glyph" a grapheme picker (`data-word-separator-grapheme`). Derives the mode with `wordSeparationModeOf` and writes the whole `punctuation` back. "Nothing" stores `useNoGlyph` — the translator then emits an invisible `word-break` so words never merge into one block. |
 | `scriptSpacingOptions.ts` | Component-free bits for the two controls: `LETTER_SPACING_OPTIONS`, `wordSeparationModeOf`, `WORD_SEPARATION_HINTS`. |
 | `scriptSpacing.module.scss` | Stylesheet for the two controls (theme tokens only). |
@@ -37,8 +37,7 @@ Both sit under the existing `writing-system` primary tab, so `TAB_ROUTES` is unc
 
 ## The Block Designer (`blocks/`)
 
-The UI over the one-per-script `BlockScheme` document (`src/blocks/types.ts`,
-BLOCK_SCRIPT_PLAN §2.4). The engine (`src/blocks/`) and the renderers already
+The UI over the one-per-script `BlockScheme` document (`src/blocks/types.ts`). The engine (`src/blocks/`) and the renderers already
 consume it; this page only edits it.
 
 | File | Role |

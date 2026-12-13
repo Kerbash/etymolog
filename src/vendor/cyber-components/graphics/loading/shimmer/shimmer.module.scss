@@ -1,0 +1,37 @@
+// Shimmer — the shared loading-placeholder sweep (skeleton primitive).
+// Colors are theme tokens only. The base matches the
+// established image-placeholder background (--bg-secondary) so the sweep reads as motion OVER the
+// placeholder rather than a second surface; the highlight is --surface-raised
+// so both ends theme-switch together. Per-use overrides go through
+// --shimmer-base / --shimmer-highlight rather than new props.
+.shimmer {
+    display: block;
+    border-radius: var(--shimmer-radius, 4px);
+    background: linear-gradient(
+        90deg,
+        var(--shimmer-base, var(--bg-secondary)) 25%,
+        var(--shimmer-highlight, var(--surface-raised)) 50%,
+        var(--shimmer-base, var(--bg-secondary)) 75%
+    );
+    // Percent-based so the sweep scales with the element — a fixed px
+    // background-size stops sweeping edge-to-edge on wide elements.
+    background-size: 200% 100%;
+    animation: shimmerSweep var(--shimmer-duration, 1.5s) ease-in-out infinite;
+}
+
+@keyframes shimmerSweep {
+    from {
+        background-position: 200% 0;
+    }
+    to {
+        background-position: -200% 0;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .shimmer {
+        animation: none;
+        background: var(--shimmer-base, var(--bg-secondary));
+        opacity: 0.7;
+    }
+}

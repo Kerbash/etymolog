@@ -10,7 +10,7 @@
  * a sentence about being empty is a dead end.
  */
 
-import MiniIconCard from 'cyber-components/display/cards/miniIconCard/miniIconCard';
+import MiniIconCard from '@vendor/cyber-components/display/cards/miniIconCard/miniIconCard';
 
 import type { LexiconAncestryNode } from '../../../../db/types';
 import { ANCESTRY_LEGEND } from './ancestryTypeStyles';

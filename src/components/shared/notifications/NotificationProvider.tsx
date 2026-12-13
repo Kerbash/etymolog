@@ -2,7 +2,7 @@ import { useCallback, useMemo, useRef, useState, type ReactNode } from 'react';
 
 import NotificationBanner, {
     type NotificationBannerSeverity,
-} from 'cyber-components/interactable/information/notificationBanner';
+} from '@vendor/cyber-components/interactable/information/notificationBanner';
 
 import {
     DEFAULT_AUTO_HIDE,

@@ -21,7 +21,7 @@
 import { useCallback, useMemo, useState } from 'react';
 import classNames from 'classnames';
 
-import Modal from 'cyber-components/container/modal/modal';
+import Modal from '@vendor/cyber-components/container/modal/modal';
 
 import { useEtymolog, type GraphemeComplete } from '../../../db';
 import GraphemeGallery from '../../tabs/grapheme/galleryGrapheme/graphemeGallery';

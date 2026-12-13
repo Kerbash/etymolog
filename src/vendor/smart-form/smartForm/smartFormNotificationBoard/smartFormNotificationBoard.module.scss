@@ -1,0 +1,33 @@
+.smartFormNotificationBoard {
+    display: flex;
+    flex-direction: row;
+    justify-content: space-between;
+    align-items: center;
+    gap: 0.5rem;
+    text-align: center;
+
+    padding: 0.5rem;
+    border-radius: 0.5em;
+    border: 1px solid;
+
+    margin-bottom: 0.5em;
+
+    > p {
+        margin: 0;
+    }
+
+    &.warning, &.error {
+        color: var(--status-error);
+        border-color: var(--status-error);
+    }
+
+    &.success {
+        color: var(--status-success);
+        border-color: var(--status-success);
+    }
+
+    &.info {
+        color: var(--status-info);
+        border-color: var(--status-info);
+    }
+}

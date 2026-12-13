@@ -1,0 +1,37 @@
+.dots {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35em;
+    line-height: 1;
+}
+
+.dot {
+    border-radius: 50%;
+    opacity: 0.3;
+    animation-name: dotPulse;
+    animation-timing-function: ease-in-out;
+    animation-iteration-count: infinite;
+    will-change: opacity, transform;
+}
+
+// One shared pulse; the per-dot animation-delay (set inline) staggers the peaks
+// so the dots light up one at a time.
+@keyframes dotPulse {
+    0%,
+    60%,
+    100% {
+        opacity: 0.3;
+        transform: scale(0.8);
+    }
+    30% {
+        opacity: 1;
+        transform: scale(1);
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .dot {
+        animation: none;
+        opacity: 0.6;
+    }
+}

@@ -1,0 +1,54 @@
+// NavigationGuard modal content styles
+
+.modalContent {
+    padding: 1.5em;
+    text-align: center;
+}
+
+.title {
+    margin: 0;
+    font-size: 1.25rem;
+    font-weight: 600;
+    color: var(--text-primary);
+}
+
+.message {
+    margin: 0;
+    font-size: 0.95rem;
+    color: var(--text-secondary-muted);
+    line-height: 1.5;
+}
+
+.buttonContainer {
+    justify-content: center;
+    margin-top: 0.5em;
+}
+
+.stayButton {
+    padding: 0.5em 1em;
+    border: 1px solid var(--border-secondary);
+    border-radius: 0.25em;
+    background-color: var(--surface-base);
+
+    &:hover {
+        background-color: var(--status-error-bg);
+        border-color: var(--status-error);
+    }
+}
+
+.leaveButton {
+    padding: 0.5em 1em;
+    border: 1px solid var(--status-warning);
+    border-radius: 0.25em;
+    background-color: var(--status-warning-bg);
+
+    &:hover {
+        background-color: var(--status-warning);
+        // MEASURED. `--surface-base` is translucent (alpha 0.55), so the amber
+        // fill read through it — under AA in most dark contexts (worst ~3.5:1,
+        // the same failure confirmationOverlay's `.confirmButton:hover` had).
+        // `--bg-primary` is opaque and inverts with the theme; clears AA on
+        // this --status-warning fill on both light and dark palettes.
+        color: var(--bg-primary);
+    }
+}

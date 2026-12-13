@@ -4,7 +4,7 @@
  * One definition shared by the preview caption (`summarizeBlocks`) and the
  * word check (`checkWords`), so the two can never phrase the same word
  * differently. Both callers segment the spelling ONCE themselves and hand the
- * segments in — nothing here runs the segmenter (CONLANG_EDGES_PLAN P-D1).
+ * segments in — nothing here runs the segmenter.
  *
  * `drawsWithMark` is the one verdict on whether a lone consonant carries the
  * vowel-killer mark.

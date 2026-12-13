@@ -1,0 +1,659 @@
+/* === CHAMFERED BOX === */
+
+/**
+ * Creates a box with chamfered (angled) corners
+ *
+ * This mixin creates a decorative border effect where corners are cut at angles
+ * instead of being square or rounded. You can control each corner independently.
+ *
+ * @param {size} $borderSize - Thickness of the border (default: 1.25px)
+ * @param {size} $topRight - Size of the top-right chamfered corner (default: 0px)
+ * @param {size} $bottomRight - Size of the bottom-right chamfered corner (default: 0px)
+ * @param {size} $bottomLeft - Size of the bottom-left chamfered corner (default: 0px)
+ * @param {size} $topLeft - Size of the top-left chamfered corner (default: 0px)
+ * @param {color} $borderColor - Color of the straight border edges (default: CSS variable)
+ * @param {color} $angledBorderColor - Color of the angled corner cuts (default: same as $borderColor)
+ * @param {color} $backgroundColor - Background color inside the box (default: CSS variable)
+ * @param {size} $all - If set, applies the same size to all corners (overrides individual corner sizes)
+ */
+@mixin chamferedBox(
+    $borderSize: 1.25px,
+    $topRight: null,
+    $bottomRight: null,
+    $bottomLeft: null,
+    $topLeft: null,
+    $borderColor: var(--border-primary, var(--text-primary)),
+    $angledBorderColor: null, // New parameter for angled border color
+    $backgroundColor: var(--bg-primary),
+    $all: null // If defined, overrides everything
+) {
+    // If no angled border color is specified, use the same as borderColor
+    @if $angledBorderColor == null {
+        $angledBorderColor: $borderColor;
+    }
+
+    // Check if $all is set, if so, override all corner values
+    @if $all != null {
+        $topRight: $all;
+        $bottomRight: $all;
+        $bottomLeft: $all;
+        $topLeft: $all;
+    } @else {
+        @if $topRight == null {
+            $topRight: 0px;
+        }
+        @if $bottomRight == null {
+            $bottomRight: 0px;
+        }
+        @if $bottomLeft == null {
+            $bottomLeft: 0px;
+        }
+        @if $topLeft == null {
+            $topLeft: 0px;
+        }
+    }
+
+    // Set position relative so pseudo-element positions correctly
+    position: relative;
+    border: $borderSize solid $borderColor;
+    background: $backgroundColor;
+
+    /* === FIXED -WEBKIT-MASK HANDLING === */
+    mask: linear-gradient(
+                    135deg,
+                    transparent $topLeft,
+                    #fff 0
+    ) no-repeat top left,
+    linear-gradient(
+                    225deg,
+                    transparent $topRight,
+                    #fff 0
+    ) top right,
+    linear-gradient(
+                    45deg,
+                    transparent $bottomLeft,
+                    #fff 0
+    ) bottom left,
+    linear-gradient(
+                    315deg,
+                    transparent $bottomRight,
+                    #fff 0
+    ) bottom right;
+
+    mask-size: 50% 50%;
+    mask-repeat: no-repeat;
+
+    // Create the angled borders as a pseudo-element that sits on top
+    &::before {
+        content: '';
+        position: absolute;
+        // Offset by negative border size to align with the actual border
+        top: calc($borderSize * -1);
+        left: calc($borderSize * -1);
+        right: calc($borderSize * -1);
+        bottom: calc($borderSize * -1);
+        pointer-events: none; // Allow clicking through to content below
+        z-index: 1; // Make sure it sits above child elements
+
+        background: linear-gradient(
+                        135deg,
+                        $angledBorderColor calc($topLeft + $borderSize),
+                        transparent calc($topLeft + $borderSize)
+        ) top left
+                / 50% 50% no-repeat,
+        linear-gradient(
+                        225deg,
+                        $angledBorderColor calc($topRight + $borderSize),
+                        transparent calc($topRight + $borderSize)
+        ) top right
+                / 50% 50% no-repeat,
+        linear-gradient(
+                        45deg,
+                        $angledBorderColor calc($bottomLeft + $borderSize),
+                        transparent calc($bottomLeft + $borderSize)
+        ) bottom left
+                / 50% 50% no-repeat,
+        linear-gradient(
+                        315deg,
+                        $angledBorderColor calc($bottomRight + $borderSize),
+                        transparent calc($bottomRight + $borderSize)
+        ) bottom right
+                / 50% 50% no-repeat;
+
+        background-origin: border-box;
+
+        mask: linear-gradient(
+                        135deg,
+                        transparent $topLeft,
+                        #fff 0
+        ) no-repeat top left,
+        linear-gradient(
+                        225deg,
+                        transparent $topRight,
+                        #fff 0
+        ) top right,
+        linear-gradient(
+                        45deg,
+                        transparent $bottomLeft,
+                        #fff 0
+        ) bottom left,
+        linear-gradient(
+                        315deg,
+                        transparent $bottomRight,
+                        #fff 0
+        ) bottom right;
+
+        mask-size: 50% 50%;
+        mask-repeat: no-repeat;
+    }
+}
+
+/* === Highlight Accent === */
+
+@mixin highlightAccent(
+    $position: 'left',
+    $thickness: 0.5rem,
+    $coverage: 100%,
+    $color: var(--border-primary)
+) {
+    position: relative;
+
+    &::before {
+        content: '';
+        position: absolute;
+        background-color: $color;
+        z-index: 1;
+
+        // Determine if this is a vertical or horizontal accent
+        $isVertical: $position == 'left' or $position == 'right';
+
+        @if $isVertical {
+            // For vertical accents (left/right)
+            width: $thickness;
+            height: $coverage;
+            top: calc((100% - #{$coverage}) / 2); // Center vertically if coverage < 100%
+
+            @if $position == 'left' {
+                left: 0;
+            } @else { // right
+                right: 0;
+            }
+        } @else {
+            // For horizontal accents (top/bottom)
+            height: $thickness;
+            width: $coverage;
+            left: calc((100% - #{$coverage}) / 2); // Center horizontally if coverage < 100%
+
+            @if $position == 'top' {
+                top: 0;
+            } @else { // bottom
+                bottom: 0;
+            }
+        }
+    }
+}
+
+@mixin containerHighlightAccent(
+    $b: var(--border-color),
+    $width: 200px
+) {
+    &::after {
+        border-left: 10px solid transparent;
+        border-top: 10px solid $b;
+        content: "";
+        height: 4px;
+        right: -1px;
+        position: absolute;
+        top: -1px;
+        width: $width;
+    }
+}
+
+/* === BorderCorner Box === */
+
+/**
+ * Creates decorative corner brackets on a box element
+ *
+ * This mixin adds small L-shaped corner decorations to the element.
+ * Now uses the same positioning approach as chamferedBox for proper alignment.
+ *
+ * @param {color} $cornerColor - Color of the corner brackets (default: CSS variable)
+ * @param {size} $cornerWidth - Thickness of the corner bracket lines (default: 2px)
+ * @param {size} $cornerSize - Length of each corner bracket arm (default: 28px)
+ * @param {color} $lineColor - Color of the border lines (default: CSS variable)
+ * @param {boolean} $showTopLine - Whether to show top border line (default: true)
+ * @param {boolean} $showBottomLine - Whether to show bottom border line (default: true)
+ * @param {boolean} $showLeftLine - Whether to show left border line (default: true)
+ * @param {boolean} $showRightLine - Whether to show right border line (default: true)
+ * @param {string} $lineType - Style of border lines (solid, dashed, etc.) (default: solid)
+ * @param {size} $lineWidth - Thickness of border lines (default: 1px)
+ * @param {size} $borderSize - Border size to align with (should match chamferedBox $borderSize) (default: 2px)
+ */
+@mixin borderCornerTemplate(
+    $cornerColor: var(--border-primary),
+    $cornerWidth: 2px,
+    $cornerSize: 28px,
+    $lineColor: var(--border-secondary),
+    $showTopLine: true,
+    $showBottomLine: true,
+    $showLeftLine: true,
+    $showRightLine: true,
+    $lineType: solid,
+    $lineWidth: 1px,
+    $borderSize: 2px // NEW: Match this with chamferedBox's $borderSize for perfect alignment
+) {
+    // Set position relative so the pseudo-element positions correctly
+    position: relative;
+
+    // Add border lines on specified sides
+    @if $showTopLine {
+        border-top: $lineWidth $lineType $lineColor;
+    }
+    @if $showBottomLine {
+        border-bottom: $lineWidth $lineType $lineColor;
+    }
+    @if $showLeftLine {
+        border-left: $lineWidth $lineType $lineColor;
+    }
+    @if $showRightLine {
+        border-right: $lineWidth $lineType $lineColor;
+    }
+
+    // Create corner brackets using the same positioning approach as chamferedBox
+    &::after {
+        content: "";
+        position: absolute;
+
+        // Position using negative border offsets (exactly like chamferedBox::before)
+        // This makes the corners sit on the SAME outline as the chamfered edges
+        top: calc($borderSize * -1);
+        left: calc($borderSize * -1);
+        right: calc($borderSize * -1);
+        bottom: calc($borderSize * -1);
+
+        pointer-events: none; // Allow clicking through to content below
+        z-index: 1; // Sit above child elements (same as chamferedBox)
+
+        // Create the L-shaped corner brackets using gradients
+        background:
+            // Top-left corner (horizontal line)
+            linear-gradient(90deg, $cornerColor $cornerWidth, transparent 0) 0 0,
+            // Bottom-left corner (horizontal line)
+            linear-gradient(90deg, $cornerColor $cornerWidth, transparent 0) 0 100%,
+            // Top-right corner (horizontal line)
+            linear-gradient(270deg, $cornerColor $cornerWidth, transparent 0) 100% 0,
+            // Bottom-right corner (horizontal line)
+            linear-gradient(270deg, $cornerColor $cornerWidth, transparent 0) 100% 100%,
+            // Top-left corner (vertical line)
+            linear-gradient(180deg, $cornerColor $cornerWidth, transparent 0) 0 0,
+            // Top-right corner (vertical line)
+            linear-gradient(180deg, $cornerColor $cornerWidth, transparent 0) 100% 0,
+            // Bottom-left corner (vertical line)
+            linear-gradient(0deg, $cornerColor $cornerWidth, transparent 0) 0 100%,
+            // Bottom-right corner (vertical line)
+            linear-gradient(0deg, $cornerColor $cornerWidth, transparent 0) 100% 100%;
+
+        background-repeat: no-repeat;
+        background-size:
+            $cornerSize $cornerSize,  // Top-left horizontal
+            $cornerSize $cornerSize,  // Bottom-left horizontal
+            $cornerSize $cornerSize,  // Top-right horizontal
+            $cornerSize $cornerSize,  // Bottom-right horizontal
+            $cornerSize $cornerSize,  // Top-left vertical
+            $cornerSize $cornerSize,  // Top-right vertical
+            $cornerSize $cornerSize,  // Bottom-left vertical
+            $cornerSize $cornerSize;  // Bottom-right vertical
+    }
+}
+.borderCorner {
+    @include borderCornerTemplate;
+}
+
+.onlyBorderCorner {
+    @include borderCornerTemplate($cornerColor: var(--border-color, var(--border-primary)), $cornerWidth: 2px, $lineColor: transparent, $lineWidth: 0);
+}
+
+/* === INNER CONTAINER === */
+
+@mixin innerContainerTemplate {
+    & {
+        padding: 1em;
+        position: relative;
+
+        -webkit-backdrop-filter: blur(4px);
+        backdrop-filter: blur(4px);
+    }
+
+    &:before {
+        content: "";
+        position: absolute;
+        inset: 0.5rem;
+        box-sizing: border-box;
+        width: calc(100% - 1rem);
+        height: calc(100% - 1rem);
+        background-color: var(--surface-base);
+
+        z-index: 0;
+    }
+
+    > * {
+        position: relative;
+    }
+}
+
+.innerContainer {
+    @include innerContainerTemplate;
+}
+
+/* === HORIZONTAL BAR WIDTH HIGHLIGHT === */
+
+@mixin underlineHighlightTemplate(
+    $width: 12em,
+    $left-pos: 0,
+    $bar-width: 0.5rem,
+    $line-width: 1px,
+    $b: var(--border-color, var(--border-secondary))
+) {
+    margin-bottom: calc($bar-width);
+    width: 100%;
+    position: relative;
+    border-bottom: solid $line-width $b;
+
+    &::before {
+        border-right: $bar-width solid transparent;
+        border-top: $bar-width solid $b;
+        content: "";
+        height: calc($bar-width * -1);
+        left: $left-pos;
+        position: absolute;
+        bottom: calc($bar-width * -1);
+        width: $width;
+    }
+}
+
+.underlineHighlightColorPrimary {
+    @include underlineHighlightTemplate(
+            $width: 6em,
+            $left-pos: 0,
+            $bar-width: 0.25em,
+            $b: var(--border-primary)
+    );
+}
+
+.underlineHighlightColorSecondary {
+    @include underlineHighlightTemplate(
+            $width: 6em,
+            $left-pos: 0,
+            $bar-width: 0.25em,
+            $b: var(--border-secondary)
+    );
+}
+
+.underlineHighlightColorPrimaryBackground {
+    @include underlineHighlightTemplate(
+            $width: 6em,
+            $left-pos: 0,
+            $bar-width: 0.25em,
+            $b: var(--text-primary)
+    );
+}
+
+.underlineHighlightColorSecondaryBackground {
+    @include underlineHighlightTemplate(
+            $width: 6em,
+            $left-pos: 0,
+            $bar-width: 0.25em,
+            $b: var(--text-secondary)
+    );
+}
+
+.underlineHighlightColorPrimaryDark {
+    @include underlineHighlightTemplate(
+            $width: 6em,
+            $left-pos: 0,
+            $bar-width: 0.25em,
+            $b: var(--text-primary-muted)
+    );
+}
+
+.underlineHighlightColorSecondaryDark {
+    @include underlineHighlightTemplate(
+            $width: 6em,
+            $left-pos: 0,
+            $bar-width: 0.25em,
+            $b: var(--text-secondary-muted)
+    );
+}
+
+/*=== DIAGONAL STRIPES ===*/
+
+.diagonalStripes {
+    /* Define CSS custom properties, either here or inline on your element */
+    --first-color: var(--border-primary);
+    --first-color-thickness: 10px;
+    --second-color: transparent;
+    --second-color-thickness: 20px;
+
+    background: repeating-linear-gradient(
+                    45deg, /* Angle/direction */
+                    var(--first-color) 0,
+                    var(--first-color) var(--first-color-thickness),
+                    var(--second-color) var(--first-color-thickness),
+                    var(--second-color) calc(#{var(--first-color-thickness)} + #{var(--second-color-thickness)})
+    );
+}
+
+/*=== TOP SPAN DECOR ===*/
+// Convert topSpanDecorBefore class to a mixin
+@mixin topSpanDecorBefore(
+    $text: "///",
+    $size: 1rem,
+    $color: var(--border-primary),
+    $top: -1rem,
+    $right: 0
+) {
+    position: relative;
+
+    &::before {
+        position: absolute;
+        content: $text;
+        font-size: $size;
+        color: $color;
+        top: $top;
+        left: $right;
+    }
+}
+
+// Convert topSpanDecorAfter class to a mixin
+@mixin topSpanDecorAfter(
+    $text: "░██░██░█░",
+    $size: 1rem,
+    $color: var(--purple),
+    $right: 0px,
+    $top: -1rem
+) {
+    position: relative;
+
+    &::after {
+        position: absolute;
+        content: $text;
+        font-size: $size;
+        color: $color;
+        right: $right;
+        top: $top;
+    }
+}
+
+// You can keep the original classes but now implement them using the mixins
+.topSpanDecorBefore {
+    @include topSpanDecorBefore(
+    );
+}
+
+.topSpanDecorAfter {
+    @include topSpanDecorAfter(
+    );
+}
+
+/*=== HOVER EFFECTS ===*/
+.hoverOpacity {
+    transition: opacity 0.3s ease;
+
+    &:hover {
+        opacity: 0.5;
+    }
+}
+
+/*=== BLUR EFFECTS ===*/
+
+@mixin blurEffectBefore(
+    $selector: '&',
+    $blur-amount: 5px,
+    $z-index: -1
+) {
+    position: relative;
+
+    #{$selector}::before {
+        border-radius: inherit;
+        mask: inherit;
+        content: '';
+        position: absolute;
+        top: 0;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        backdrop-filter: blur($blur-amount);
+        z-index: $z-index;
+    }
+}
+
+.blurEffectBefore {
+    @include blurEffectBefore()
+}
+
+/** ====================================================================================
+ * BACKGROUND COLOR UTILITIES
+ * =================================================================================== */
+
+/* ------------------------------------------------------------
+   1. Shared Configuration
+   (Add all new class names here to share the setup)
+------------------------------------------------------------ */
+.backgroundColorBgPrimary,
+.backgroundColorBgSecondary,
+.backgroundColorBgTertiary,
+.backgroundColorTextPrimary,
+.backgroundColorTextSecondary,
+.backgroundColorTextPrimaryMuted,
+.backgroundColorTextSecondaryMuted {
+    position: relative;
+    isolation: isolate;
+}
+
+.backgroundColorBgPrimary::before,
+.backgroundColorBgSecondary::before,
+.backgroundColorBgTertiary::before,
+.backgroundColorTextPrimary::before,
+.backgroundColorTextSecondary::before,
+.backgroundColorTextPrimaryMuted::before,
+.backgroundColorTextSecondaryMuted::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    opacity: var(--bg-opacity, 1);
+    /* Transition is optional, but looks nice */
+    transition: background-color 0.2s ease, opacity 0.2s ease;
+}
+
+/* ------------------------------------------------------------
+   2. Background Variable Permutations
+------------------------------------------------------------ */
+
+.backgroundColorBgPrimary::before {
+    background-color: var(--bg-primary);
+}
+
+.backgroundColorBgSecondary::before {
+    background-color: var(--bg-secondary, var(--bg-primary));
+}
+
+.backgroundColorBgTertiary::before {
+    background-color: var(--bg-tertiary, var(--bg-secondary, var(--bg-primary)));
+}
+
+/* ------------------------------------------------------------
+   3. Text Variable Permutations (Used as Backgrounds)
+------------------------------------------------------------ */
+
+/* Text Primary */
+.backgroundColorTextPrimary::before {
+    background-color: var(--text-primary);
+}
+
+/* Text Secondary -> Falls back to Text Primary */
+.backgroundColorTextSecondary::before {
+    background-color: var(--text-secondary, var(--text-primary));
+}
+
+/* Text Primary Muted -> Falls back to Text Primary */
+.backgroundColorTextPrimaryMuted::before {
+    background-color: var(--text-primary-muted, var(--text-primary));
+}
+
+/* Text Secondary Muted -> Falls back to Text Secondary -> Text Primary */
+.backgroundColorTextSecondaryMuted::before {
+    background-color: var(--text-secondary-muted, var(--text-secondary, var(--text-primary)));
+}
+
+/** ====================================================================================
+ * Border Radius
+ * =================================================================================== */
+
+.borderRadiusNone {
+    border-radius: 0;
+}
+
+.borderRadiusS {
+    border-radius: 0.5em;
+}
+
+.borderRadiusM {
+    border-radius: 1em;
+}
+
+.borderRadiusL {
+    border-radius: 1.5em;
+}
+
+/** ====================================================================================
+ * Opacity Levels
+ * =================================================================================== */
+
+.opacity100 {
+    opacity: 1;
+}
+
+.opacity90 {
+    opacity: 0.9;
+}
+
+.opacity75 {
+    opacity: 0.75;
+}
+
+.opacity50 {
+    opacity: 0.5;
+}
+
+.opacity25 {
+    opacity: 0.25;
+}
+
+.opacity10 {
+    opacity: 0.1;
+}
+
+.opacity0 {
+    opacity: 0;
+}

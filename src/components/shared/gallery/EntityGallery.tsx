@@ -5,9 +5,9 @@ import {
     DataGallery,
     type GalleryViewMode,
     type SortOption,
-} from 'cyber-components/display/dataGallery';
-import EmptyState from 'cyber-components/display/emptyState';
-import Button, { buttonStyles } from 'cyber-components/interactable/buttons/button';
+} from '@vendor/cyber-components/display/dataGallery';
+import EmptyState from '@vendor/cyber-components/display/emptyState';
+import Button, { buttonStyles } from '@vendor/cyber-components/interactable/buttons/button';
 
 import LoadingState from '../loadingState';
 import EntityCard from './EntityCard';

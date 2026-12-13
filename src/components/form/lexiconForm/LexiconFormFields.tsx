@@ -21,7 +21,7 @@
 import classNames from "classnames";
 import {useState, useMemo, useEffect, useRef, useCallback, useId} from "react";
 import type {Lexicon, LexiconComplete, LexiconAncestorFormRow, LexiconAncestryNode} from "../../../db/types";
-import type {registerFieldReturnType} from "smart-form/types";
+import type {registerFieldReturnType} from "@vendor/smart-form/types";
 import {useEtymolog} from "../../../db";
 import {
     autoSpellToGlyphOrder,
@@ -33,20 +33,19 @@ import {LIMITS} from "../../../db/utils/sanitize";
 import {wordSymbolGraphemeId} from "../../../db/wordSymbolService";
 import type {GlyphCanvasInputRef, LockedSpelling} from "../customInput/glyphCanvasInput/types";
 
-import LabelShiftTextCustomKeyboardInput from "smart-form/input/fancy/redditStyle/labelShiftTextCustomKeyboardInput";
-import TextInputValidatorFactory from "smart-form/commonValidatorFactory/textValidatorFactory/textValidatorFactory";
-import HoverToolTip from "cyber-components/interactable/information/hoverToolTip/hoverToolTip.tsx";
-import NumberedSectionHeader from "cyber-components/graphics/decor/numbered-section-header";
-import Button, {buttonStyles} from "cyber-components/interactable/buttons/button";
+import IpaTextInput from "../customInput/ipaInput";
+import TextInputValidatorFactory from "@vendor/smart-form/commonValidatorFactory/textValidatorFactory/textValidatorFactory";
+import HoverToolTip from "@vendor/cyber-components/interactable/information/hoverToolTip/hoverToolTip.tsx";
+import NumberedSectionHeader from "@vendor/cyber-components/graphics/decor/numbered-section-header";
+import Button, {buttonStyles} from "@vendor/cyber-components/interactable/buttons/button";
 import {FieldHelp, useConfirm} from "../../shared";
-import {IPA_CHARACTERS} from "cyber-components/interactable/customKeyboard/ipaCharacters";
 import {AncestryInput} from "../customInput/ancestryInput";
 import {MeaningTableInput} from "../customInput/meaningTableInput";
 import {FolderTreeSelect} from "../../tabs/lexicon/folders";
 import type {GlyphImportMode} from "../glyphImport";
 import LogogramPanel, {type LogogramChoice, type LogogramTab} from "./LogogramPanel";
 import { isImageImportSvg } from "./logogramUtils";
-import {flex} from "utils-styles";
+import {flex} from "@vendor/utils-styles";
 import styles from "./LexiconFormFields.module.scss";
 import {GlyphCanvasInput} from "@src/components/form/customInput/glyphCanvasInput";
 
@@ -438,10 +437,10 @@ export function LexiconFormFields({
         defaultValue: ancestors,
     });
 
-    // The Draw-new canvas binds to SvgDrawerInput, which needs a SmartForm
+    // The Draw-new canvas binds to GlyphEditorInput, which needs a SmartForm
     // field. The value the EDITOR reads is `drawSvg` (reported via
     // `onLogogramStateChange`), not this field's DOM value — the field exists
-    // only to drive the drawer. `defaultValue` re-seeds the drawer with the
+    // only to drive the editor. `defaultValue` re-seeds the editor with the
     // current drawing each time it (re)mounts (only when it is a DRAWING, not
     // an imported image), so switching tabs back and forth keeps it without
     // dirtying the form.
@@ -784,9 +783,8 @@ export function LexiconFormFields({
 
                 <div className={classNames(flex.flexColumn, flex.flexGapM)} onInput={syncPronunciationText}>
                     <HoverToolTip content="IPA pronunciation — optional. A word can be named by its meaning instead.">
-                        <LabelShiftTextCustomKeyboardInput
+                        <IpaTextInput
                             displayName="Pronunciation (optional)"
-                            characters={IPA_CHARACTERS}
                             {...pronunciationField}
                         />
                     </HoverToolTip>

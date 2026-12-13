@@ -16,8 +16,8 @@
 
 import classNames from 'classnames';
 
-import Button from 'cyber-components/interactable/buttons/button';
-import { flex } from 'utils-styles';
+import Button from '@vendor/cyber-components/interactable/buttons/button';
+import { flex } from '@vendor/utils-styles';
 
 import type { GlyphImportMode } from './rasterToGlyphSvg';
 

@@ -1,6 +1,6 @@
 /**
  * soundShapeHint — the note under a pronunciation row when what was typed
- * reads as SEVERAL consonants (DIPHTHONG_BLOCKS_PLAN.md §4.3).
+ * reads as SEVERAL consonants.
  *
  * A grapheme whose sound is `ng` is read as two sounds, n and g. That is fine
  * when the sign really stands for both (`kw`), but often the owner meant one

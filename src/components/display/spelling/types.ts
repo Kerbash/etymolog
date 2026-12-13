@@ -122,7 +122,7 @@ export interface RenderableGlyph {
     block?: RenderableBlock;
 }
 
-/** What a composed block renderable was made of (`BLOCK_SCRIPT_PLAN.md` §4). */
+/** What a composed block renderable was made of. */
 export interface RenderableBlock {
     /** The scheme template the entries matched. */
     templateId: string;

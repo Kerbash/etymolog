@@ -1,6 +1,6 @@
 // @vitest-environment happy-dom
 /**
- * Syllabary charts — the composed preview in EMPTY cells (BLOCK_SCRIPT_PLAN Phase 4)
+ * Syllabary charts — the composed preview in EMPTY cells
  *
  * With the block scheme enabled, a syllabary cell with no grapheme of its own
  * (`ka`) whose consonant and vowel DO have signs shows a dimmed composed

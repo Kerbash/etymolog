@@ -24,11 +24,11 @@
 import { useMemo } from "react";
 import { Link, Outlet, Route, Routes, useMatch, useNavigate } from "react-router-dom";
 
-import TabContainer, { type section } from "cyber-components/container/tabContainer";
-import DropDownSmall from "cyber-components/container/dropDownSmall/dropDownSmall.tsx";
-import IconButton from "cyber-components/interactable/buttons/iconButton/iconButton.tsx";
-import { buttonStyles } from "cyber-components/interactable/buttons/button";
-import { sizing } from "utils-styles";
+import TabContainer, { type section } from "@vendor/cyber-components/container/tabContainer";
+import DropDownSmall from "@vendor/cyber-components/container/dropDownSmall/dropDownSmall.tsx";
+import IconButton from "@vendor/cyber-components/interactable/buttons/iconButton/iconButton.tsx";
+import { buttonStyles } from "@vendor/cyber-components/interactable/buttons/button";
+import { sizing } from "@vendor/utils-styles";
 import graphic_template from "@styles/graphic_template.module.scss";
 
 import { useEtymolog } from "../../../db";
@@ -87,7 +87,7 @@ function GraphemesHome() {
                             showCaret={false}
                         >
                             <Link to={ROUTES.scriptMakerChart} className={graphic_template.menuItem}>
-                                IPA chart
+                                Sounds & letters
                             </Link>
                             <Link
                                 to={ROUTES.scriptMakerSyllabary}

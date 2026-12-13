@@ -2,13 +2,13 @@
  * Centralized version constants for Etymolog.
  *
  * - `APP_VERSION` — semantic version of the running application. Derived at BUILD
- *   time from `apps/etymolog/package.json` (see `VERSIONING.md` at the repo root);
- *   bump it with `pnpm version:bump etymolog patch|minor|major`. Exposed in the
+ *   time from `package.json`; bump it by editing the `version` field there.
+ *   Exposed in the
  *   footer and stamped (informationally) into every export envelope so users can
  *   tell which build produced a file.
  *
  *   It used to be a hand-written literal here (`'0.1.0'`) while package.json said
- *   `0.0.0`. That is the drift the versioning system exists to kill — and here it
+ *   `0.0.0`. That is the drift this setup exists to prevent — and here it
  *   was worse than cosmetic, because the number was written into exported user
  *   data. There is now exactly one place a version is authored.
  *
@@ -24,18 +24,20 @@
  *   `glyph_folders` + `grapheme_folders` tables and `glyphs.folder_id` /
  *   `graphemes.folder_id`. v4 (schema v9, block script) added the
  *   `variant_groups`, `grapheme_variants` and `block_scheme` tables and
- *   `grapheme_glyphs.variant_id`. The import gate accepts versions 1..4: an
+ *   `grapheme_glyphs.variant_id`. v5 (schema v10) added the `glyph_pieces`
+ *   table (saved reusable parts). The import gate accepts versions 1..5: an
  *   older envelope imports with the newer tables empty and the newer columns
  *   null — a v1–v3 file's glyph rows are attached to a freshly created default
- *   variant per grapheme — so each bump stays backward-compatible.
+ *   variant per grapheme, and a v1–v4 file simply has no saved pieces — so each
+ *   bump stays backward-compatible.
  *
  *   Deliberately INDEPENDENT of `APP_VERSION`: it describes a data format that
  *   importers must understand, not the build that happens to be running. Do not
  *   couple them.
  *
  * - `BUILD_INFO` / `formatBuildStamp()` — the full build stamp (version, commit,
- *   build time), shared with every other app in the monorepo via
- *   `utils-func/version/buildStamp`.
+ *   build time), normalised by
+ *   `src/vendor/utils-func/version/buildStamp`.
  */
 
 import {
@@ -43,7 +45,7 @@ import {
     formatBuildStamp as formatStamp,
     type BuildInfo,
     type RawBuildEnv,
-} from 'utils-func/version/buildStamp';
+} from '@vendor/utils-func/version/buildStamp';
 
 // The version comes from package.json via a real import, not from a bundler
 // `define`. Vite serves JSON as an ES module and tree-shakes to this one named
@@ -72,7 +74,7 @@ export const BUILD_INFO: BuildInfo = createBuildInfo('etymolog', {
 
 export const APP_VERSION = BUILD_INFO.version;
 
-export const EXPORT_SCHEMA_VERSION = 4;
+export const EXPORT_SCHEMA_VERSION = 5;
 
 /** `v0.1.0 · a1b2c3d · 2026.07.24 20:54 UTC` for the footer. */
 export function formatBuildStamp(info: BuildInfo = BUILD_INFO): string {

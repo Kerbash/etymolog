@@ -1,7 +1,7 @@
 import classNames from 'classnames';
 
-import DotLoader from 'cyber-components/graphics/loading/dotLoader/dotLoader';
-import Shimmer from 'cyber-components/graphics/loading/shimmer';
+import DotLoader from '@vendor/cyber-components/graphics/loading/dotLoader/dotLoader';
+import Shimmer from '@vendor/cyber-components/graphics/loading/shimmer';
 
 import styles from './LoadingState.module.scss';
 

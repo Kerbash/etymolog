@@ -1,0 +1,30 @@
+.background {
+    width: 100%;
+    height: 100%;
+    overflow-y: auto;
+    overscroll-behavior: none;
+    -webkit-overflow-scrolling: touch;
+    box-sizing: border-box;
+
+    // Layered backgrounds: scanline stripes on top, dot grid in the middle,
+    // radial gradient below. Cards/surfaces with their own background paint
+    // OVER all of this — no per-component z-index lifts needed for photos.
+    background:
+        repeating-linear-gradient(
+            0deg,
+            transparent,
+            transparent calc(var(--scanline-gap, 4px) / 2),
+            rgba(0, 0, 0, var(--scanline-intensity, 0.03)) calc(var(--scanline-gap, 4px) / 2),
+            rgba(0, 0, 0, var(--scanline-intensity, 0.03)) var(--scanline-gap, 4px)
+        ),
+        radial-gradient(
+            circle at var(--dot-size, 1px) var(--dot-size, 1px),
+            var(--color-bg-cross-color, var(--color-main-bg-cross-color, rgba(0,0,0,0.1))) calc(var(--dot-size, 1px)),
+            transparent var(--dot-size, 1px)
+        ) 0 0 / var(--grid-size, 100px) var(--grid-size, 100px),
+        radial-gradient(
+            circle at center,
+            var(--color-main-bg-grd-dark, var(--color-global-background-primary, #f8f8f8)) 70%,
+            var(--color-main-bg-grd-light, var(--color-global-background-secondary, #ffffff)) 100%
+        );
+}

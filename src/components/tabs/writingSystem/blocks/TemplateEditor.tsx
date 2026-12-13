@@ -38,7 +38,7 @@ import { useId, useMemo, useState } from 'react';
 import type { CSSProperties } from 'react';
 import classNames from 'classnames';
 
-import Button, { buttonStyles } from 'cyber-components/interactable/buttons/button';
+import Button, { buttonStyles } from '@vendor/cyber-components/interactable/buttons/button';
 
 import type { VariantGroup } from '../../../../db/types';
 import type { BlockRole, BlockScheme, BlockTemplate } from '../../../../blocks';

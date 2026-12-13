@@ -27,7 +27,7 @@
 import { useCallback, useId } from 'react';
 import classNames from 'classnames';
 
-import CyberSwitch from 'cyber-components/interactable/switch/switch/switch.tsx';
+import CyberSwitch from '@vendor/cyber-components/interactable/switch/switch/switch.tsx';
 
 import { LIMITS, type ClusterRules, type WordGeneratorProfile } from '../../../../generator';
 import { parseForbidden } from './generatorText';

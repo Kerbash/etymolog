@@ -35,6 +35,9 @@
 import { useCallback, useId } from 'react';
 import classNames from 'classnames';
 
+import ValidatedNumberInput from '@vendor/cyber-components/interactable/inputs/validatedNumberInput/validatedNumberInput';
+import { parseNumberInput } from '@vendor/cyber-components/interactable/inputs/validatedNumberInput/parseNumberInput';
+
 import {
     isValidTemplatePattern,
     LIMITS,
@@ -89,6 +92,26 @@ function replaceTemplate(
     });
 }
 
+/**
+ * The weight is a number in `(MIN, MAX]` that may carry a decimal (the generator
+ * validator takes any positive finite weight up to the limit), so the shared
+ * parser is told `integer: false`. The wording keeps the field name in front, as
+ * the page always phrased it.
+ */
+const WEIGHT_RULES = {
+    min: LIMITS.MIN_TEMPLATE_WEIGHT,
+    max: LIMITS.MAX_TEMPLATE_WEIGHT,
+    integer: false,
+} as const;
+
+const WEIGHT_MESSAGES = {
+    empty: () => 'How often cannot be empty',
+    notANumber: () =>
+        `How often must be a number between ${LIMITS.MIN_TEMPLATE_WEIGHT} and ${LIMITS.MAX_TEMPLATE_WEIGHT}`,
+    range: () =>
+        `How often must be between ${LIMITS.MIN_TEMPLATE_WEIGHT} and ${LIMITS.MAX_TEMPLATE_WEIGHT}`,
+};
+
 function TemplateRow({
     profile,
     template,
@@ -112,19 +135,11 @@ function TemplateRow({
     const weight = useDraftText(String(template.weight), {
         epoch: profile,
         commit: (next) => {
-            const parsed = Number(next);
-            onUpdateDebounced(replaceTemplate(index, { weight: parsed }));
+            const parsed = parseNumberInput(next, WEIGHT_RULES);
+            if (parsed.ok) onUpdateDebounced(replaceTemplate(index, { weight: parsed.value }));
         },
         flush: onFlush,
-        canCommit: (next) => {
-            const parsed = Number(next);
-            return (
-                next.trim().length > 0
-                && Number.isFinite(parsed)
-                && parsed >= LIMITS.MIN_TEMPLATE_WEIGHT
-                && parsed <= LIMITS.MAX_TEMPLATE_WEIGHT
-            );
-        },
+        canCommit: (next) => parseNumberInput(next, WEIGHT_RULES).ok,
     });
 
     // The error describes what is IN THE BOX, which is the draft while one is
@@ -136,21 +151,6 @@ function TemplateRow({
             ? null
             : `${shown.message} (position ${shown.position + 1})`;
 
-    // The same test the weight draft's `canCommit` runs, so the message and the
-    // refusal to persist can never disagree about what is acceptable.
-    const weightNumber = Number(weight.value);
-    const weightError = weight.value.trim().length === 0
-        ? 'How often cannot be empty'
-        // `NaN` before the range test, because NaN fails every comparison and
-        // would otherwise fall through to "in range".
-        : Number.isNaN(weightNumber)
-            ? 'How often must be a number'
-            // `Infinity` lands here rather than in the NaN branch — a number
-            // input WILL hold `1e999`, and "must be between 0 and 100" is what
-            // that user needs to read, not "must be a number".
-            : weightNumber < LIMITS.MIN_TEMPLATE_WEIGHT || weightNumber > LIMITS.MAX_TEMPLATE_WEIGHT
-                ? `How often must be between ${LIMITS.MIN_TEMPLATE_WEIGHT} and ${LIMITS.MAX_TEMPLATE_WEIGHT}`
-                : null;
 
     return (
         <li className={styles.chipGroup}>
@@ -175,21 +175,24 @@ function TemplateRow({
                 <label className={styles.visuallyHidden} htmlFor={`${rowId}-weight`}>
                     {`How often shape ${index + 1} is used`}
                 </label>
-                <input
-                    id={`${rowId}-weight`}
-                    type="number"
-                    className={classNames(styles.numberInput, {
-                        [styles.invalid]: weightError !== null,
-                    })}
-                    value={weight.value}
-                    min={LIMITS.MIN_TEMPLATE_WEIGHT}
-                    max={LIMITS.MAX_TEMPLATE_WEIGHT}
-                    step={1}
-                    aria-invalid={weightError !== null}
-                    aria-describedby={weightError ? `${rowId}-weight-error` : undefined}
-                    onChange={(event) => weight.change(event.target.value)}
-                    onBlur={weight.blur}
-                />
+                {/*
+                  The same parser the draft's `canCommit` runs, so the message and the
+                  refusal to persist can never disagree. A text field, so the mouse
+                  wheel cannot nudge it and "e" is refused; the message line is always
+                  laid out (no layout shift) and floats under the box.
+                */}
+                <span onBlur={weight.blur}>
+                    <ValidatedNumberInput
+                        id={`${rowId}-weight`}
+                        className={styles.numberInput}
+                        {...WEIGHT_RULES}
+                        value={weight.value}
+                        onChange={weight.change}
+                        reserveLine={false}
+                        overlayAlign="end"
+                        translationMap={WEIGHT_MESSAGES}
+                    />
+                </span>
 
                 <button
                     type="button"
@@ -212,11 +215,6 @@ function TemplateRow({
             {error && (
                 <p className={styles.fieldError} id={`${rowId}-error`}>
                     {error}
-                </p>
-            )}
-            {weightError && (
-                <p className={styles.fieldError} id={`${rowId}-weight-error`}>
-                    {weightError}
                 </p>
             )}
         </li>

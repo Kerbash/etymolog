@@ -1,0 +1,896 @@
+/*
+ * IpaPicker styles.
+ *
+ * Colour comes ONLY from semantic CSS variables (never a hex/rgb/hsl literal);
+ * `color-mix(... transparent)` is used for subtle tints. The component fills its
+ * container as a flex column whose BODY is the single scroller — the popover /
+ * bottom-sheet wrapper caps the height. Keys are 44px on coarse pointers.
+ */
+
+$radius: var(--radius-control, 0.5rem);
+$border: 1px solid var(--border-primary, currentColor);
+
+.root {
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+    width: 100%;
+    min-height: 0;
+    flex: 1 1 auto;
+    color: var(--text-primary);
+}
+
+.header {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    flex-shrink: 0;
+}
+
+.search {
+    flex: 1 1 auto;
+    min-width: 0;
+    padding: 0.5rem 0.65rem;
+    border: $border;
+    border-radius: $radius;
+    background: var(--surface-raised);
+    color: var(--text-primary);
+
+    &:focus {
+        outline: 2px solid var(--status-info);
+        outline-offset: 2px;
+    }
+}
+
+/* ---- options menu ---- */
+.optionsWrap {
+    position: relative;
+    flex-shrink: 0;
+}
+
+.optionsButton {
+    min-width: 2.25rem;
+    min-height: 2.25rem;
+    border: $border;
+    border-radius: $radius;
+    background: var(--surface-raised);
+    color: var(--text-primary);
+    cursor: pointer;
+    font-size: 1.1rem;
+    line-height: 1;
+
+    &:focus {
+        outline: 2px solid var(--status-info);
+        outline-offset: 2px;
+    }
+}
+
+.optionsMenu {
+    position: absolute;
+    right: 0;
+    top: calc(100% + 0.25rem);
+    z-index: 2;
+    display: flex;
+    flex-direction: column;
+    gap: 0.25rem;
+    padding: 0.5rem;
+    border: $border;
+    border-radius: $radius;
+    background: var(--surface-raised);
+    box-shadow: var(--shadow-raised, none);
+    white-space: nowrap;
+}
+
+.optionsRow {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    cursor: pointer;
+    color: var(--text-primary);
+}
+
+/* ---- section tabs ---- */
+.tabs {
+    display: flex;
+    gap: 0.35rem;
+    flex-shrink: 0;
+    /* One line, swiped sideways on a phone, so the tabs never eat two rows
+       of a short bottom sheet. */
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    scrollbar-width: none;
+
+    &::-webkit-scrollbar {
+        display: none;
+    }
+
+    > * {
+        flex: 0 0 auto;
+    }
+}
+
+.tab {
+    border: $border;
+    border-radius: var(--radius-pill, 0.5rem);
+    padding: 0.35rem 0.75rem;
+    background: var(--surface-raised);
+    color: var(--text-primary);
+    cursor: pointer;
+
+    &:hover {
+        border-color: var(--interactive-hover, var(--status-info));
+    }
+
+    &:focus {
+        outline: 2px solid var(--status-info);
+        outline-offset: 2px;
+    }
+}
+
+.tabActive {
+    border-color: var(--interactive-base, var(--status-info));
+    background: color-mix(in srgb, var(--status-info) 20%, var(--surface-raised));
+    font-weight: 600;
+}
+
+/* ---- edit + error bars ---- */
+.editBar {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    flex-wrap: wrap;
+    padding: 0.5rem 0.65rem;
+    border: $border;
+    border-radius: $radius;
+    background: var(--status-info-bg);
+    flex-shrink: 0;
+}
+
+.editBanner {
+    flex: 1 1 auto;
+    color: var(--text-primary);
+}
+
+.editSaving {
+    color: var(--status-warning);
+    font-size: 0.85em;
+}
+
+.errorBanner {
+    padding: 0.5rem 0.65rem;
+    border: $border;
+    border-radius: $radius;
+    background: var(--status-error-bg);
+    color: var(--status-error);
+    flex-shrink: 0;
+}
+
+/* ---- body (the one scroller) ---- */
+.body {
+    flex: 1 1 auto;
+    min-height: 0;
+    overflow: auto;
+    display: flex;
+    flex-direction: column;
+    gap: 0.75rem;
+    padding-right: 0.25rem;
+}
+
+/* ---- key grid + keys ---- */
+.grid {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.35rem;
+    align-content: flex-start;
+}
+
+.key {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex: 0 0 auto;
+    min-width: 2.25rem;
+    min-height: 2.25rem;
+    padding: 0.2rem 0.4rem;
+    border: $border;
+    border-radius: var(--radius-media, $radius);
+    background: var(--surface-raised);
+    color: var(--text-primary);
+    font-size: 1.25rem;
+    line-height: 1;
+    cursor: pointer;
+    user-select: none;
+
+    &:hover {
+        border-color: var(--interactive-hover, var(--status-info));
+        background: color-mix(in srgb, var(--status-info) 12%, var(--surface-raised));
+    }
+
+    &:focus {
+        outline: 2px solid var(--status-info);
+        outline-offset: 2px;
+    }
+
+    @media (pointer: coarse) {
+        min-width: 2.75rem;
+        min-height: 2.75rem;
+    }
+}
+
+/* Voiced half of a consonant pair: a subtle token-based tint so pairs read. */
+.keyVoiced {
+    background: color-mix(in srgb, var(--bg-secondary) 55%, var(--surface-raised));
+}
+
+.keyPressed {
+    border-color: var(--status-good, var(--status-info));
+    background: color-mix(in srgb, var(--status-good, var(--status-info)) 22%, var(--surface-raised));
+}
+
+.keyGlyph {
+    display: inline-block;
+}
+
+/* Browse decoration: consumer-supplied content (a drawn letter) keeps the key's
+   box — it never changes the grid geometry the geometric roving relies on. */
+.keyContent {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    max-width: 100%;
+    max-height: 100%;
+
+    > * {
+        max-width: 100%;
+        max-height: 100%;
+    }
+
+    svg {
+        width: 100%;
+        height: 100%;
+    }
+}
+
+/* Small caption under the glyph/content (the IPA symbol, or an example word). */
+.keyCaption {
+    display: block;
+    width: 100%;
+    font-size: 0.6rem;
+    line-height: 1.1;
+    color: var(--text-secondary);
+    text-align: center;
+}
+
+/* Tier badge (★ ◇ ✕) in the corner; meaning is in the aria-label suffix. */
+.keyBadge {
+    position: absolute;
+    top: 0.05rem;
+    right: 0.1rem;
+    font-size: 0.7rem;
+    line-height: 1;
+    color: var(--text-secondary);
+}
+
+/* A sound that already has a letter: solid, bordered with the interactive hue. */
+.keyHasLetter {
+    border-color: var(--interactive-base, var(--status-info));
+    background: var(--surface-raised);
+}
+
+/* An "avoid" sound: dimmed; its ✕ badge reads in the bad hue. */
+.keyDim {
+    opacity: 0.45;
+
+    .keyBadge {
+        color: var(--status-bad, var(--status-error));
+    }
+}
+
+/* …but a sound the user has ALREADY given a letter is work done, so the
+   "avoid" dimming is lifted off it: a has-letter key never drops below 0.6,
+   even when the current flavour would rather you had not used it. */
+.keyHasLetter.keyDim {
+    opacity: 0.7;
+}
+
+/* The selected key (details panel open): a ring that does not shift layout.
+   `:focus` on `.key` keeps its own outline (a different property), so focus
+   still wins visually when the key is both selected and focused. */
+.keySelected {
+    box-shadow: 0 0 0 2px var(--interactive-base, var(--status-info));
+}
+
+.keyCheck {
+    position: absolute;
+    top: -0.35rem;
+    right: -0.25rem;
+    font-size: 0.75rem;
+    color: var(--status-good, var(--status-success));
+}
+
+.emptyMessage {
+    padding: 0.75rem;
+    border: 1px dashed var(--border-primary);
+    border-radius: $radius;
+    color: var(--text-secondary);
+}
+
+/* ---- common marks row ---- */
+.commonMarks {
+    display: flex;
+    flex-direction: column;
+    gap: 0.25rem;
+}
+
+.rowLabel {
+    font-size: 0.8em;
+    color: var(--text-secondary);
+}
+
+/* ---- consonant chart (wide) ---- */
+.consonantWide {
+    display: flex;
+    flex-direction: column;
+    gap: 0.4rem;
+}
+
+.legend {
+    margin: 0;
+    font-size: 0.8em;
+    color: var(--text-secondary);
+}
+
+.tableScroll {
+    overflow-x: auto;
+}
+
+.chartTable {
+    border-collapse: collapse;
+    width: 100%;
+
+    th,
+    td {
+        border: 1px solid var(--border-secondary, var(--border-primary));
+        padding: 0.1rem;
+        text-align: center;
+        vertical-align: middle;
+    }
+
+    /* Slightly smaller keys inside the full chart so all 11 places fit a
+       desktop popover without sideways scrolling. Touch keeps 44px keys. */
+    .key,
+    .slotEmpty {
+        min-width: 1.75rem;
+        min-height: 1.75rem;
+    }
+
+    .pair {
+        gap: 0.1rem;
+    }
+
+    .mannerHead {
+        font-size: 0.75rem;
+        padding-right: 0.25rem;
+    }
+
+    .key {
+        padding: 0.1rem 0.2rem;
+        font-size: 1.1rem;
+    }
+
+    @media (pointer: coarse) {
+        .key,
+        .slotEmpty {
+            min-width: 2.75rem;
+            min-height: 2.75rem;
+        }
+    }
+}
+
+.corner {
+    background: transparent;
+    border: none;
+}
+
+.placeHead {
+    position: sticky;
+    top: 0;
+    background: var(--bg-secondary);
+    font-size: 0.75rem;
+    font-weight: 600;
+    line-height: 1.1;
+}
+
+.placeLabel {
+    display: block;
+}
+
+.placeSub {
+    display: block;
+    font-weight: 400;
+    font-size: 0.9em;
+    color: var(--text-secondary-muted, var(--text-secondary));
+}
+
+.mannerHead {
+    position: sticky;
+    left: 0;
+    z-index: 1;
+    background: var(--bg-secondary);
+    font-size: 0.8rem;
+    font-weight: 600;
+    text-align: left;
+    padding-right: 0.4rem;
+    white-space: nowrap;
+}
+
+/* Friendly plain-word subtitles under a manner / vowel-height / backness label
+   in the browse `plainFirst` mode. */
+.mannerSub,
+.heightSub,
+.backnessSub {
+    display: block;
+    font-weight: 400;
+    font-size: 0.65rem;
+    line-height: 1.1;
+    color: var(--text-secondary-muted, var(--text-secondary));
+    white-space: normal;
+}
+
+.cell {
+    background: var(--surface-base);
+}
+
+.cellImpossible {
+    background: color-mix(in srgb, var(--bg-tertiary, var(--text-primary)) 22%, transparent);
+}
+
+.pair {
+    display: flex;
+    gap: 0.15rem;
+    justify-content: center;
+}
+
+.slotEmpty {
+    display: inline-block;
+    min-width: 2.25rem;
+    min-height: 2.25rem;
+}
+
+/* ---- consonant chart (compact) ---- */
+.consonantCompact {
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+}
+
+.chips {
+    display: flex;
+    gap: 0.35rem;
+    /* One swipeable line that stays put while the sounds under it scroll:
+       eight wrapped manner chips used to fill a phone sheet on their own. */
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    scrollbar-width: none;
+    position: sticky;
+    top: 0;
+    z-index: 2;
+    padding-block: 0.15rem;
+    /* Opaque (sticky content scrolls under it). `--keyboard-panel-bg` is set by
+       the keyboard panel (sheet or popover) to its own background so
+       the strip blends in; standalone it falls back to the sheet colour. */
+    background: var(--keyboard-panel-bg, var(--bg-secondary));
+
+    &::-webkit-scrollbar {
+        display: none;
+    }
+
+    > * {
+        flex: 0 0 auto;
+    }
+}
+
+.chip {
+    border: $border;
+    border-radius: var(--radius-chip, 0.4rem);
+    padding: 0.3rem 0.6rem;
+    background: var(--surface-raised);
+    color: var(--text-primary);
+    cursor: pointer;
+    font-size: 0.85rem;
+
+    &:focus {
+        outline: 2px solid var(--status-info);
+        outline-offset: 2px;
+    }
+}
+
+.chipActive {
+    border-color: var(--interactive-base, var(--status-info));
+    background: color-mix(in srgb, var(--status-info) 20%, var(--surface-raised));
+    font-weight: 600;
+}
+
+.compactGroups {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.6rem;
+}
+
+.compactGroup {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 0.2rem;
+}
+
+.compactKeys {
+    display: flex;
+    gap: 0.2rem;
+}
+
+.compactCaption {
+    font-size: 0.72rem;
+    color: var(--text-secondary);
+    text-align: center;
+}
+
+/* ---- vowel chart ---- */
+.vowelChart {
+    display: flex;
+    flex-direction: column;
+    gap: 0.4rem;
+}
+
+.vowelRows {
+    display: flex;
+    flex-direction: column;
+    gap: 0.3rem;
+}
+
+.vowelRow {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+}
+
+.vowelRowLabel {
+    flex: 0 0 5rem;
+    font-size: 0.75rem;
+    color: var(--text-secondary);
+}
+
+.vowelCells {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 0.5rem;
+    flex: 1 1 auto;
+}
+
+.vowelCell {
+    display: flex;
+    gap: 0.2rem;
+    justify-content: center;
+}
+
+/* Browse plainFirst: a backness header row above the trapezoid rows. */
+.vowelHeader {
+    display: flex;
+    align-items: flex-end;
+    gap: 0.5rem;
+}
+
+.vowelHeadCell {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+    font-size: 0.75rem;
+    color: var(--text-secondary);
+}
+
+.vowelHeadLabel {
+    font-weight: 600;
+}
+
+/* Browse compact: each row stacks its label over its keys with no slant indent,
+   so three columns of paired keys fit a ~343px phone column. */
+.vowelCompact {
+    .vowelRow {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 0.2rem;
+        padding-left: 0;
+    }
+
+    .vowelRowLabel {
+        flex: 0 0 auto;
+    }
+
+    .vowelCells {
+        width: 100%;
+    }
+}
+
+/* ---- marks / more groups ---- */
+.marksPanel,
+.morePanel,
+.minePanel,
+.latinPanel {
+    display: flex;
+    flex-direction: column;
+    gap: 0.75rem;
+}
+
+.markGroup,
+.mineSection {
+    display: flex;
+    flex-direction: column;
+    gap: 0.35rem;
+}
+
+.groupHeading {
+    margin: 0;
+    font-size: 0.85rem;
+    font-weight: 600;
+    color: var(--text-secondary);
+}
+
+.commandKey {
+    align-self: flex-start;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    min-height: 2.75rem;
+    padding: 0.3rem 0.75rem;
+    border: $border;
+    border-radius: $radius;
+    background: var(--surface-raised);
+    color: var(--text-primary);
+    cursor: pointer;
+
+    &:focus {
+        outline: 2px solid var(--status-info);
+        outline-offset: 2px;
+    }
+}
+
+/* ---- mine ---- */
+.mineSectionHead {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 0.5rem;
+}
+
+.mineActions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+    align-items: center;
+}
+
+.chartHint {
+    margin: 0;
+    font-size: 0.78rem;
+    color: var(--text-secondary-muted, var(--text-secondary));
+}
+
+.mineEmpty {
+    display: flex;
+    flex-direction: column;
+    gap: 0.4rem;
+    padding: 1rem;
+    border: 1px dashed var(--border-primary);
+    border-radius: var(--radius-surface, 0.75rem);
+    align-items: flex-start;
+}
+
+.mineEmptyTitle {
+    margin: 0;
+    font-weight: 600;
+    color: var(--text-primary);
+}
+
+.mineEmptyBody,
+.mineEmptyHint {
+    margin: 0;
+    color: var(--text-secondary);
+    font-size: 0.9rem;
+}
+
+/* ---- buttons / inputs ---- */
+.linkButton {
+    border: none;
+    background: none;
+    padding: 0;
+    color: var(--interactive-base, var(--status-info));
+    cursor: pointer;
+    text-decoration: underline;
+    font-size: 0.85rem;
+
+    &:focus {
+        outline: 2px solid var(--status-info);
+        outline-offset: 2px;
+    }
+}
+
+.newChartForm {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+    align-items: center;
+}
+
+.textInput {
+    padding: 0.4rem 0.55rem;
+    border: $border;
+    border-radius: $radius;
+    background: var(--surface-raised);
+    color: var(--text-primary);
+
+    &:focus {
+        outline: 2px solid var(--status-info);
+        outline-offset: 2px;
+    }
+}
+
+.newChartButton,
+.primaryButton {
+    min-height: 2.5rem;
+    padding: 0.4rem 0.9rem;
+    border: $border;
+    border-radius: $radius;
+    background: var(--surface-raised);
+    color: var(--text-primary);
+    cursor: pointer;
+
+    &:hover {
+        border-color: var(--interactive-hover, var(--status-info));
+    }
+
+    &:focus {
+        outline: 2px solid var(--status-info);
+        outline-offset: 2px;
+    }
+}
+
+.primaryButton {
+    border-color: var(--interactive-base, var(--status-info));
+    background: color-mix(in srgb, var(--status-info) 18%, var(--surface-raised));
+}
+
+.inlineError {
+    margin: 0;
+    flex-basis: 100%;
+    color: var(--status-error);
+    font-size: 0.85rem;
+}
+
+/* ---- description strip ---- */
+.strip {
+    display: flex;
+    align-items: center;
+    gap: 0.6rem;
+    min-height: 2.5rem;
+    padding: 0.35rem 0.5rem;
+    border-top: 1px solid var(--border-secondary, var(--border-primary));
+    flex-shrink: 0;
+}
+
+.stripGlyph {
+    font-size: 1.75rem;
+    line-height: 1;
+    color: var(--text-primary);
+}
+
+.stripText {
+    display: flex;
+    flex-direction: column;
+    gap: 0.1rem;
+    min-width: 0;
+}
+
+.stripName {
+    color: var(--text-primary);
+    font-size: 0.9rem;
+}
+
+.stripHint {
+    color: var(--text-secondary);
+    font-size: 0.8rem;
+}
+
+.stripNote {
+    color: var(--status-info);
+    font-size: 0.8rem;
+}
+
+/* ---- bottom key row ---- */
+.keyRow {
+    display: flex;
+    gap: 0.35rem;
+    flex-shrink: 0;
+}
+
+.actionKey {
+    min-height: 2.75rem;
+    padding: 0.4rem 0.9rem;
+    border: $border;
+    border-radius: $radius;
+    background: var(--surface-raised);
+    color: var(--text-primary);
+    cursor: pointer;
+
+    &:hover {
+        border-color: var(--interactive-hover, var(--status-info));
+    }
+
+    &:focus {
+        outline: 2px solid var(--status-info);
+        outline-offset: 2px;
+    }
+}
+
+.spaceKey {
+    flex: 1 1 auto;
+    color: var(--text-secondary);
+    letter-spacing: 0.05em;
+}
+
+.doneKey {
+    border-color: var(--interactive-base, var(--status-info));
+    background: color-mix(in srgb, var(--status-info) 18%, var(--surface-raised));
+}
+
+/* ---- ABC (Latin alphabet) ---- */
+/* Lowercase and Capitals sit side by side when the panel is wide enough (a
+   desktop popover), so both cases are visible without scrolling; on a narrow
+   sheet they stack. Punctuation always takes the full width underneath. */
+.latinPanel {
+    flex-direction: row;
+    flex-wrap: wrap;
+    column-gap: 1.25rem;
+}
+
+.latinBlock {
+    display: flex;
+    flex-direction: column;
+    gap: 0.3rem;
+    flex: 1 1 20rem;
+    min-width: 0;
+}
+
+.latinBlock:last-child {
+    flex-basis: 100%;
+}
+
+/* QWERTY rows: each row on its own line, centred, so the stagger of a real
+   keyboard shows and letters are where the hand expects them. */
+.latinRow {
+    display: flex;
+    /* `safe`: if a row is ever wider than the panel it overflows to the RIGHT
+       (scrollable) — plain `center` pushed q/a off the left edge, unreachable. */
+    justify-content: safe center;
+    gap: 0.3rem;
+    flex-wrap: nowrap;
+}
+
+/* Ten keys per row must fit a ~340px phone sheet without wrapping, whatever the
+   pointer (a narrow mouse window or a split-screen tablet too): full size when
+   there is room, shrinking only as far as the row needs. */
+.latinRow .key {
+    flex: 0 1 2.25rem;
+    min-width: 0;
+}
+
+/* Touch: let keys grow into the free width for bigger targets. */
+@media (pointer: coarse) {
+    .latinRow .key {
+        min-width: 0;
+        flex: 1 1 0;
+        max-width: 2.75rem;
+        padding-inline: 0;
+    }
+}

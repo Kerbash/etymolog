@@ -83,6 +83,7 @@ export const INSERTABLE_TABLES: readonly InsertableTable[] = [
     'lexicon_meanings',
     'lexicon_ancestry',
     'block_scheme',
+    'glyph_pieces',
 ];
 
 const NOW = "datetime('now')"; // marker: column omitted so SQLite applies its DEFAULT
@@ -208,6 +209,13 @@ const TABLE_SPECS: Record<InsertableTable, TableSpec> = {
     block_scheme: {
         id: { type: 'int' },
         definition: { type: 'text' },
+        updated_at: { type: 'text', default: NOW },
+    },
+    glyph_pieces: {
+        id: { type: 'id' },
+        name: { type: 'text' },
+        svg_data: { type: 'text' },
+        created_at: { type: 'text', default: NOW },
         updated_at: { type: 'text', default: NOW },
     },
 };

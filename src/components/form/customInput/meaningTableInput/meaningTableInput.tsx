@@ -1,14 +1,14 @@
 import styles from "./meaningTableInput.module.scss";
 import classNames from "classnames";
 import { forwardRef, useCallback, useEffect, useId, useImperativeHandle, useRef, useState } from "react";
-import type { registerFieldReturnType } from "smart-form/types";
-import { translationMapHelper } from "utils-func/localization";
-import IconButton from "cyber-components/interactable/buttons/iconButton/iconButton.tsx";
-import HoverToolTip from "cyber-components/interactable/information/hoverToolTip/hoverToolTip.tsx";
-import LabelShiftTextInput from "smart-form/input/fancy/redditStyle/labelShiftTextInput/labelShiftTextInput.tsx";
-import TextInputValidatorFactory from "smart-form/commonValidatorFactory/textValidatorFactory/textValidatorFactory";
-import { SmartForm, useSmartForm } from "smart-form/smartForm";
-import type { useSmartFormRef } from "smart-form/types";
+import type { registerFieldReturnType } from "@vendor/smart-form/types";
+import { translationMapHelper } from "@vendor/utils-func/localization";
+import IconButton from "@vendor/cyber-components/interactable/buttons/iconButton/iconButton.tsx";
+import HoverToolTip from "@vendor/cyber-components/interactable/information/hoverToolTip/hoverToolTip.tsx";
+import LabelShiftTextInput from "@vendor/smart-form/input/fancy/redditStyle/labelShiftTextInput/labelShiftTextInput.tsx";
+import TextInputValidatorFactory from "@vendor/smart-form/commonValidatorFactory/textValidatorFactory/textValidatorFactory";
+import { SmartForm, useSmartForm } from "@vendor/smart-form/smartForm";
+import type { useSmartFormRef } from "@vendor/smart-form/types";
 import { defaultTranslationMap } from "./translations";
 import { useEditedSinceMount } from "../useEditedSinceMount";
 

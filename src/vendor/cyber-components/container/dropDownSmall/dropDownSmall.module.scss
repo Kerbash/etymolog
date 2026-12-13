@@ -1,0 +1,20 @@
+.dropdownContent {
+    z-index: 9999;
+    border: 1px solid var(--border-primary, black);
+    background: var(--surface-raised, var(--bg-secondary, darkgray));
+    color: var(--text-primary, black);
+    box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+
+    // Grayscale + strong darken flatten colorful content bleeding through
+    // the translucent surface so dropdown text stays readable over any
+    // background. Light theme shares this filter — the surface tint still
+    // contributes most of the final color.
+    -webkit-backdrop-filter: blur(8px) grayscale(0.8) brightness(0.35); // Safari support
+    backdrop-filter: blur(8px) grayscale(0.8) brightness(0.35);
+    overflow: hidden;
+    transform-style: preserve-3d;
+
+    .contentContainer {
+        overflow: auto;
+    }
+}

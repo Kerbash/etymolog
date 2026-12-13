@@ -1,6 +1,6 @@
 /**
  * Slot placement — where a sign sits in its template box and how it fits
- * (BLOCK_PLACEMENT_PLAN.md §1, §2, §4). The designer counterpart to the engine's
+ *. The designer counterpart to the engine's
  * `SlotPin` / `SlotFill` (`src/blocks`), sitting beside `slotCount.ts`.
  *
  * A `BlockSlot` stores its placement as `pin?` (nine positions) and `fill?`

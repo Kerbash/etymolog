@@ -47,7 +47,7 @@ const SIZE_CLASS: Record<DialogPanelSize, string> = {
  * The panel owns the SURFACE (background, radius, elevation, padding) and the
  * dialog LABEL. It does not own the scrim, the centering or the open/close
  * transition — cyber `<Modal>` supplies those, and duplicating them here is
- * what produced double scrims elsewhere in the monorepo.
+ * what produced double scrims elsewhere in the app.
  *
  * @example
  * ```tsx

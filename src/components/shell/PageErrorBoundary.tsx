@@ -16,7 +16,7 @@
 
 import { Component, type ErrorInfo, type ReactNode } from 'react';
 
-import Button, { buttonStyles } from 'cyber-components/interactable/buttons/button';
+import Button, { buttonStyles } from '@vendor/cyber-components/interactable/buttons/button';
 
 import styles from './PageErrorBoundary.module.scss';
 

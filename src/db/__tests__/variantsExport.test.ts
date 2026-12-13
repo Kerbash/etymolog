@@ -114,11 +114,11 @@ describe('variants through JSON export / import', () => {
         resetSettingsForTests();
     });
 
-    it('an export is version 4 and carries the variant tables, variant_id and the scheme row', () => {
+    it('an export is version 5 and carries the variant tables, variant_id and the scheme row', () => {
         const { grapheme, headVariant } = seedVariantConlang();
         const data = collectExportData();
-        expect(EXPORT_SCHEMA_VERSION).toBe(4);
-        expect(data.version).toBe(4);
+        expect(EXPORT_SCHEMA_VERSION).toBe(5);
+        expect(data.version).toBe(5);
         expect(data.tables.variant_groups.map(g => g.name)).toEqual(['head', 'body']);
         expect(data.tables.grapheme_variants).toHaveLength(3);
         expect(data.tables.grapheme_variants.filter(v => v.is_default === 1)).toHaveLength(1);
@@ -191,14 +191,14 @@ describe('variants through JSON export / import', () => {
         expect(getDatabase().exec('PRAGMA foreign_key_check')).toEqual([]);
     });
 
-    it('accepts envelope versions 1–4 and rejects 5', () => {
-        for (const version of [1, 2, 3, 4]) {
+    it('accepts envelope versions 1–5 and rejects 6', () => {
+        for (const version of [1, 2, 3, 4, 5]) {
             const env = JSON.parse(v3Envelope());
             env.version = version;
             expect(() => parseAndValidateJson(JSON.stringify(env)), `v${version}`).not.toThrow();
         }
         const future = JSON.parse(v3Envelope());
-        future.version = 5;
+        future.version = 6;
         expect(() => parseAndValidateJson(JSON.stringify(future))).toThrow(/Unsupported export version/);
     });
 

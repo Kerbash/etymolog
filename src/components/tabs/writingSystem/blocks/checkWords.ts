@@ -1,7 +1,7 @@
 /**
  * checkWords — "Check all my words": run the (draft) block scheme over every
  * spelled word of the lexicon and list the words that do not split cleanly
- * (CONLANG_EDGES_PLAN.md §6.1).
+ *.
  *
  * Each word is segmented ONCE, by the SAME segmenter the renderer runs
  * (`segmentEntries` — never re-derived), and its readout comes from the shared

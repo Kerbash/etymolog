@@ -10,8 +10,8 @@
 
 import { Link, useLocation } from 'react-router-dom';
 
-import EmptyState from 'cyber-components/display/emptyState';
-import Button, { buttonStyles } from 'cyber-components/interactable/buttons/button';
+import EmptyState from '@vendor/cyber-components/display/emptyState';
+import Button, { buttonStyles } from '@vendor/cyber-components/interactable/buttons/button';
 
 export interface NotFoundNoticeProps {
     /** Where the "back" button goes — the tab's home. */

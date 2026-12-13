@@ -9,17 +9,14 @@
 /**
  * The drawing field's wrapper.
  *
- * `width: fit-content` keeps the drawer at its natural size instead of
- * stretching across a wide form — that is what `sizing.fitContent` was doing
- * here. `max-width: 100%` is the half it was missing: the drawer has a hard
- * ~366px minimum (a fixed 300px canvas plus padding), and without the cap that
- * minimum pushed the form, the tab panel and the page past a 360px viewport.
- * With it the drawer scrolls inside its own panel (see `svgDrawer.module.scss`)
- * and the page reflows.
+ * `GlyphEditor` is responsive (it fills its width and caps itself), so unlike
+ * the old fixed 300px `svgDrawer` this should take the full available width —
+ * the whole point of the rebuild is a larger canvas. `max-width` matches the
+ * editor root's own cap so the field never out-grows the editor inside it.
  */
 .drawerField {
-    width: fit-content;
-    max-width: 100%;
+    width: 100%;
+    max-width: 680px;
 }
 
 /* Block guide (BlockGuidePicker / BlockGuideOverlay). */
@@ -64,6 +61,8 @@
     stroke-width: 1;
     stroke-dasharray: 4 3;
     opacity: 0.6;
+    /* Keep the outline hairline-crisp at any zoom (the overlay <g> is scaled). */
+    vector-effect: non-scaling-stroke;
 }
 
 .guideBoxChosen {
@@ -71,4 +70,5 @@
     fill: color-mix(in srgb, var(--role-colour) 18%, transparent);
     stroke: var(--role-colour);
     stroke-width: 2.5;
+    vector-effect: non-scaling-stroke;
 }

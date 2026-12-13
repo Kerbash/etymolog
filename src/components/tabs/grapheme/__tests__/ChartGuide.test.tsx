@@ -225,26 +225,33 @@ describe.each([
 });
 
 describe('IPAChartPage — the overlay reaches the chart', () => {
-    it('paints the preset tiers onto the cells', () => {
+    // The tiers are painted onto the keys of the "Everything" tab, so these
+    // cases open the page there (`?tab=all`). The default tab is "Your letters",
+    // whose keys are only the user's own sounds.
+    const ALL = `${ROUTES.scriptMakerChart}?tab=all`;
+
+    it('paints the preset tiers onto the keys', () => {
         withGuide('flowing');
-        render(<IPAChartPage />, ROUTES.scriptMakerChart);
+        render(<IPAChartPage />, ALL);
 
         const core = container!.querySelectorAll('[data-guide="core"]');
+        // "Only this flavour's sounds" is on by default, and avoid keys stay
+        // visible (dimmed) under it.
         const avoid = container!.querySelectorAll('[data-guide="avoid"]');
         expect(core.length).toBeGreaterThan(0);
         expect(avoid.length).toBeGreaterThan(0);
     });
 
-    it('names the preset in a painted cell', () => {
+    it('names the preset in a painted key', () => {
         withGuide('flowing');
-        render(<IPAChartPage />, ROUTES.scriptMakerChart);
+        render(<IPAChartPage />, ALL);
 
         const painted = container!.querySelector('[data-guide="core"]');
         expect(painted?.getAttribute('aria-label')).toContain(`${FLOWING.name}: core sound`);
     });
 
     it('paints nothing with the guide off', () => {
-        render(<IPAChartPage />, ROUTES.scriptMakerChart);
+        render(<IPAChartPage />, ALL);
 
         expect(container!.querySelectorAll('[data-guide]')).toHaveLength(0);
     });

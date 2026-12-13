@@ -102,7 +102,7 @@ Export (export utilities)
 - `src/components/tabs/translator/_components/*` - UI components
 
 **Utilities:**
-- `packages/utils-func/graphic/export/*` - SVG/PNG export utilities
+- `src/vendor/utils-func/graphic/export/*` - SVG/PNG export utilities
 
 ### Type Definitions
 
@@ -155,7 +155,7 @@ interface PhraseTranslationResult {
 
 ## Future Enhancements
 
-See the plan document for a complete list of future enhancements, including:
+Possible future enhancements include:
 
 - [ ] Translation history/cache in context
 - [ ] Batch translation from uploaded file
@@ -187,7 +187,7 @@ function App() {
 ## API Usage
 
 ```typescript
-import { useEtymolog } from './components/context/EtymologContext';
+import { useEtymolog } from '@src/db';
 
 function MyComponent() {
   const { api } = useEtymolog();
@@ -215,8 +215,8 @@ npm test translator
 
 - `react` - UI framework
 - `react-zoom-pan-pinch` - Pan/zoom functionality
-- `cyber-components` - UI component library
-- `utils-func` - Utility functions
+- `@vendor/cyber-components` - UI component library (vendored in `src/vendor`)
+- `@vendor/utils-func` - Utility functions (vendored)
 - `dompurify` - SVG sanitization
 
 ## Notes

@@ -130,9 +130,9 @@ How the translator uses settings
 | **UC16: View Etymology Tree** | Display recursive ancestry from any word to its roots | `/lexicon/view/:id` |  Complete |
 | **UC17: Auto-Spell Word** | Generate spelling from pronunciation using grapheme phonemes | Within lexicon forms |  Complete |
 | **UC18: External References** | Mark words as non-native for borrowed/ancestor words | Within lexicon forms |  Complete |
-| **UC26: View IPA Chart** | Display interactive IPA consonant and vowel charts | `/script-maker/chart` |  Complete |
-| **UC27: Create Grapheme from IPA** | Click unassigned IPA to create grapheme with pre-filled phoneme | IPA Chart 192 Create page |  Complete |
-| **UC28: Edit Grapheme from IPA Chart** | Click assigned IPA cell to navigate to grapheme edit page | IPA Chart 192 Edit page |  Complete |
+| **UC26: Browse sounds & letters** | The "Sounds & letters" page: Your letters / English sounds / Everything tabs; tap a sound to open its details panel | `/script-maker/chart` (`?tab=letters\|english\|all`) |  Complete |
+| **UC27: Create Grapheme from a sound** | A sound’s details panel: "Draw a letter for this sound" opens the create page with the phoneme pre-filled (`?phoneme=`) | Details panel → Create page |  Complete |
+| **UC28: Edit Grapheme from a sound** | A sound’s details panel: "Edit letter" navigates to that grapheme’s edit page | Details panel → Edit page |  Complete |
 | **UC29: Configure Punctuation** | Assign custom graphemes to punctuation marks and separators | `/script-maker/punctuation` |  Complete |
 
 ### Secondary Use Cases
@@ -170,10 +170,10 @@ How the translator uses settings
 | **FR17** | Recursive ancestry queries (full etymology tree) | Recursive CTE queries in `lexiconService` | ✅ Implemented |
 | **FR18** | Cycle detection prevents circular ancestry | `wouldCreateCycle()` validation before ancestry updates | ✅ Implemented |
 | **FR19** | Deleting ancestor removes relationship, not descendant | `ON DELETE SET NULL` on `ancestor_id` foreign key | ✅ Implemented |
-| **FR20** | IPA Consonant Chart displays place × manner grid | `IPAConsonantChart` with voiceless/voiced pairs | ✅ Implemented |
-| **FR21** | IPA Vowel Chart displays height × backness trapezoid | `IPAVowelChart` with SVG positioning | ✅ Implemented |
+| **FR20** | IPA Consonant Chart displays place × manner grid | `ConsonantChart` (cyber-components `ipaPicker`), composed by `EverythingPanel` | ✅ Implemented |
+| **FR21** | IPA Vowel Chart displays height × backness trapezoid | `VowelChart` (cyber-components `ipaPicker`), composed by `EverythingPanel` | ✅ Implemented |
 | **FR22** | Phoneme-to-grapheme lookup for IPA chart | `getPhonemeMap()` API method for bulk lookup | ✅ Implemented |
-| **FR23** | Grapheme glyphs display in IPA chart cells | Reuses `GlyphSpellingDisplay` component | ✅ Implemented |
+| **FR23** | Grapheme glyphs display on IPA chart keys | Picker key decoration (`decorateKey`) renders `GlyphSpellingDisplay` on keys with a letter | ✅ Implemented |
 | **FR24** | Pre-fill phoneme when creating from IPA chart | URL param `?phoneme=X` read by create form | ✅ Implemented |
 | **FR25** | Customizable punctuation and word separators | `PunctuationSettings` in global settings, `phraseService` integration | ✅ Implemented |
 | **FR26** | Auto-spelled words are regenerated when the script changes (grapheme created/deleted, phoneme added/edited/removed) | `respellService` — narrow `instr()` candidate scan + DP regeneration, triggered from every phoneme write in `graphemeApi` | ✅ Implemented |
@@ -299,11 +299,14 @@ Two consequences worth knowing before adding a service method:
 
 `PRAGMA user_version` is the source of truth; the registry, the legacy
 detector, the per-version table and the repair path are documented under
-[Database migrations](#database-migrations). The current version is **9**:
+[Database migrations](#database-migrations). The current version is **10**:
 v9 added `variant_groups`, `grapheme_variants` and the single-row
 `block_scheme`, and rebuilt `grapheme_glyphs` keyed on `variant_id`, with every
 existing glyph row attached to its grapheme's new 'Default' variant — the
 storage of the [block script](#block-script-abugida--mayan-style-glyph-blocks).
+v10 added the standalone `glyph_pieces` table (`id, name, svg_data, created_at,
+updated_at`; no foreign keys) — the glyph editor's saved reusable parts ("My
+pieces"), served by `pieceService` / `etymologApi.piece` / the `usePieces` hook.
 
 ### One spelling source of truth
 
@@ -387,7 +390,7 @@ Logogram mode is `LogogramPanel` — a dedicated front end over the same system:
 |---------|--------------------|---------------|
 | **Use existing → Choose a grapheme…** | picks from `GraphemePickerModal` (the Script Maker gallery in selection mode, on its "Word symbols" filter first; `hideMarks` keeps marks out) | `glyph_order = ["grapheme-<id>"]` — referenced, nothing created |
 | **Use existing → Choose a glyph…** | picks from `GlyphPickerModal` | `symbol.glyphId` → the glyph's logogram grapheme (reused or created) |
-| **Draw new** | draws in `SvgDrawerInput` or imports an image | `symbol.svgData` → a NEW glyph + logogram grapheme named after the word |
+| **Draw new** | draws in `GlyphEditorInput` or imports an image | `symbol.svgData` → a NEW glyph + logogram grapheme named after the word |
 
 The chosen logogram shows as a card (its symbol, what it is, how many OTHER
 words share it) with **Change**, **Edit in Script Maker** and **Remove**. A new
@@ -548,9 +551,8 @@ mark onto its consonant, hangul packs a syllable into a square, a Mayan glyph
 block sets a main sign with affixes around it. The block script lets a conlang
 do the same WITHOUT a sign per syllable: the author declares which kinds of
 sign fill which part of a square, and every spelling in the app is drawn with
-those runs of signs composed into one picture. The plan (with its owner
-decisions and pitfalls P1–P15) is [`BLOCK_SCRIPT_PLAN.md`](./BLOCK_SCRIPT_PLAN.md);
-this section describes what shipped.
+those runs of signs composed into one picture. This section describes the
+design as shipped.
 
 Three owner decisions shape everything below: a **form** (variant) is the same
 sound with a different look — phonemes stay on the grapheme; template slots are
@@ -759,7 +761,7 @@ as an IPA entry on its own. Stress marks `ˈ ˌ` in a pronunciation cut like `.`
 
 ### Splitting words, flexible slots, lone consonants
 
-Plan: `SYLLABLE_BLOCKS_PLAN.md`. All three are optional fields of the scheme;
+All three are optional fields of the scheme;
 a scheme without them renders exactly as before.
 
 - **Splitting (`split`).** *By syllable* (`split.mode: 'syllables'`, the
@@ -786,7 +788,7 @@ a scheme without them renders exactly as before.
   width, clamped to 0.4–2.5, with 1 for a sign whose ink cannot be measured
   such as IPA text; a lone sign keeps the exact box). One `C1(up to 3) V
   C2(up to 3)` template fits `a`, `spɛl` and `strɛŋθs`.
-- **Pin and fill (slot `pin` / `fill`, `BLOCK_PLACEMENT_PLAN.md`).** Where a
+- **Pin and fill (slot `pin` / `fill`).** Where a
   sign sits in its box and how big it grows. `pin` is one of the nine positions
   (`top-left` … `center` … `bottom-right`) and maps to the nested `<svg>`'s
   `preserveAspectRatio` align (`xMinYMin` … `xMidYMid` … `xMaxYMax`); `fill`
@@ -803,7 +805,7 @@ a scheme without them renders exactly as before.
   with no pin/fill (absent = centre + fit) composes the byte-identical output
   it did before this feature. Every part of a multi-sign slot uses its slot's
   one pin/fill.
-- **Diphthongs (`split.diphthongs`, `DIPHTHONG_BLOCKS_PLAN.md`).** Vowel
+- **Diphthongs (`split.diphthongs`).** Vowel
   sequences the language says as ONE vowel (`ai`, `iə`). By syllable, two or
   three vowel signs side by side whose sounds spell a listed entry are one
   vowel (`glueNuclei`): the syllable is never cut between them, and every
@@ -824,7 +826,7 @@ a scheme without them renders exactly as before.
   `ang · wa`. The grapheme form shows a visible note under such a
   pronunciation (`soundShapeHint`: "ng reads as two sounds (n, g). If it is
   one sound, spell it ŋ.") and never rewrites it.
-- **Marks, stress and joins (`CONLANG_EDGES_PLAN.md` §3).** A mark (a
+- **Marks, stress and joins.** A mark (a
   no-sound grapheme filed under category `mark`, or a typed IPA mark `ː`,
   `˥`) has no sound, so it rides with the sign before it: it is never a
   nucleus, no cut falls right before it, and it is left out of every onset
@@ -1108,7 +1110,7 @@ the shell's route tree stops at the `/*` splat.
 | `/lexicon/db/:id/edit` | `EditLexiconPage` → `LexiconEditor mode="edit"` | Edit an existing word. Guarded against unsaved-change loss twice (see below) |
 | `/script-maker` | `GraphemeHome` | Grapheme gallery with search/sort/pagination |
 | `/script-maker/create` | `CreateGraphemePage` | Create new grapheme with glyph selection |
-| `/script-maker/chart` | `IPAChartPage` | Interactive IPA consonant & vowel charts |
+| `/script-maker/chart` | `IPAChartPage` | "Sounds & letters": browse sounds by tab, tap to see & give a letter (`?tab=`) |
 | `/script-maker/syllabary` | `SyllabaryChartPage` | Syllabary chart |
 | `/script-maker/custom-charts` | `CustomChartsPage` | User-defined charts |
 | `/script-maker/punctuation` | `PunctuationPage` | Configure punctuation marks and separators |
@@ -1135,9 +1137,9 @@ or shadow literal. It declares:
 
 | Block | What is in it |
 |---|---|
-| `:root` (light) | The full CLAUDE.md semantic set in warm earth tones |
+| `:root` (light) | The full semantic set in warm earth tones |
 | `[data-theme="dark"]` | The same names in cool blues — **colours only** |
-| `:root` (mode-invariant) | Utility colours, layout, fonts, and the 16 nochi shape tokens |
+| `:root` (mode-invariant) | Utility colours, layout, fonts, and the 16 shape tokens |
 | `:root` (app-derived) | `--surface-hover`, `--surface-raised-hover`, `--border-hover`, `--focus-ring`, `--status-neutral`, `--scrim`, `--scrollbar-thumb` — each defined **in terms of** a canonical token |
 
 Rules, enforced by `src/styles/__tests__/tokens.test.ts`:
@@ -1199,37 +1201,29 @@ hand-rolled delete modals (and the one `window.confirm`) it replaces are gone,
 and with them six confirm buttons painted with the undefined `--danger` token,
 which rendered as white text on no background.
 
-### cyber-components used
+### Vendored UI components used
 
-`Modal`, `ConfirmationOverlay` (with the `tone` prop added in Phase 4),
-`useConfirmationDialog`, `NotificationBanner`, `Shimmer`, `DotLoader`,
-`QuickFactsRow`, `SvgIcon`, `Button`/`buttonStyles`, `IconButton`,
-`HoverToolTip`, `EmptyState` (added in Phase 4), `DataGallery`, `DropDownSmall`.
+The UI kit this app builds on is vendored in `src/vendor/` (see
+[`src/vendor/README.md`](src/vendor/README.md)) and imported as
+`@vendor/cyber-components/...`. Used: `Modal`, `ConfirmationOverlay` (with the
+`tone` prop added in Phase 4), `useConfirmationDialog`, `NotificationBanner`,
+`Shimmer`, `DotLoader`, `QuickFactsRow`, `SvgIcon`, `Button`/`buttonStyles`,
+`IconButton`, `HoverToolTip`, `EmptyState` (added in Phase 4), `DataGallery`,
+`DropDownSmall`.
 
-Note that cyber-components which import Next.js are **unusable here** — this app
-has no `next` dependency, so `interactable/buttons/backButton`,
-`interactable/navigation/breadcrumb`, `buttons/subtleUnderlinedButton`,
-`nav/linkListCategory`, `settings/langSelector` and `socials/socialIcon` fail at
-RESOLVE time, not render time. Their react-router equivalents live in
-`src/components/shared/`.
+Only the modules this app imports are vendored. Components of the original
+library that depend on Next.js (`backButton`, `breadcrumb`, `langSelector`, …) are
+not part of it — this app has no `next` dependency — and their react-router
+equivalents live in `src/components/shared/`.
 
-### Workspace package resolution
+### Vendored libraries: resolution, lint and ratchets
 
-`vite.config.ts`, `vitest.config.ts` **and `tsconfig.app.json`** alias
-`cyber-components`, `utils-styles`, `utils-func` and `smart-form` to
-`../../packages/<name>` rather than letting them resolve through
-`node_modules`. In a git worktree those entries are NTFS junctions pointing at
-the **main** repo's copy, so without the aliases a package edit made in a
-worktree is invisible to that worktree's own dev server, build and typecheck —
-which is how a `tone` prop added to `ConfirmationOverlay` in Phase 4 failed to
-typecheck in the app that had just added it. The relative path resolves inside
-whichever tree the app is checked out in, so behaviour in the main tree is
-unchanged.
-
-Side effect of aliasing `smart-form`: `tsc` now reports that package's own
-pre-existing errors (`process` typings). Typecheck this app with
-`npx tsc -p tsconfig.app.json --noEmit 2>&1 | grep -v packages/` — the app's own
-count is **0**.
+`vite.config.ts`, `vitest.config.ts` and `tsconfig.app.json` alias `@vendor` to
+`src/vendor`. Vendored code is type-checked and tested through the app like any
+other source, but it is **not linted** (`eslint.config.js` ignores
+`src/vendor`) and the token ratchet does not scan it — a library follows
+different house rules (optional `var(--knob, fallback)` tuning properties). See
+`src/vendor/README.md` for what is there and what was removed.
 
 ---
 
@@ -1301,11 +1295,11 @@ registered and then immediately unregistered.
 `isDirty = formState.isChanged && !formState.isSubmitting`. The `!isSubmitting`
 term is load-bearing — `isChanged` stays true through submission until the
 redirect fires, so without it the user is asked to confirm leaving during their
-own successful save (SMART_FORM_GUIDELINE §7). Unmounting unregisters, so a form
+own successful save. Unmounting unregisters, so a form
 that navigates away after a save leaves no stale "dirty" behind.
 
 `NavigationGuard` is imported by NAME (`import { NavigationGuard } from
-'cyber-components/container/navigationGuard'`): that index re-exports the
+'@vendor/cyber-components/container/navigationGuard'`): that index re-exports the
 component under its name only, so a default import resolves to `undefined` at
 runtime while typechecking cleanly under `allowSyntheticDefaultImports`.
 
@@ -1399,8 +1393,8 @@ unanswerable from a user's console.
 `resolveStoredTheme()` (cookie → legacy sessionStorage → OS) before
 `createRoot`, and `DarkmodeSwitch` in the header writes the same attribute and
 the same `theme-preference` cookie. The cookie is host-only, so on `localhost`
-the theme is shared with the other apps in this monorepo regardless of port —
-documented behaviour of the shared switch, not a bug.
+the theme is shared with any other app served from `localhost`, regardless of
+port — documented behaviour of the shared switch, not a bug.
 
 ---
 
@@ -1464,18 +1458,19 @@ App.tsx
         │       │   │               │   └── VariantGroupsDialog
         │       │   │               ├── LabelShiftTextInput (×3)
         │       │   │               └── PronunciationTableInput
-        │       │   ├── IPAChartPage
-        │       │   │   ├── GuidePicker              (header action)
-        │       │   │   ├── IPACombinedChart
-        │       │   │   │   ├── IPAConsonantChart
-        │       │   │   │   │   └── IPAChartCell (×N)
-        │       │   │   │   │       └── GlyphSpellingDisplay (if assigned)
-        │       │   │   │   ├── IPAExtraSoundsChart  (affricates, clicks, …)
-        │       │   │   │   │   └── IPAChartCell (×N)
-        │       │   │   │   └── IPAVowelChart
-        │       │   │   │       └── IPAChartCell (×N)
-        │       │   │   │           └── GlyphSpellingDisplay (if assigned)
-        │       │   │   └── GuideLegend              (below the chart, never inside it)
+        │       │   ├── IPAChartPage                ("Sounds & letters")
+        │       │   │   ├── GuidePicker              (header action — the flavour selector)
+        │       │   │   ├── ChartTabs                (Your letters · English sounds · Everything)
+        │       │   │   ├── FlavourBar               (above the chart when a flavour is on)
+        │       │   │   ├── YourLettersPanel         (tab: letters the user has drawn + starters)
+        │       │   │   │   └── GlyphSpellingDisplay (per drawn letter)
+        │       │   │   ├── EnglishSoundsPanel       (tab: the ~38 sounds English speakers know)
+        │       │   │   ├── EverythingPanel          (tab: the full chart, from cyber-components)
+        │       │   │   │   ├── ConsonantChart       (cyber-components/ipaPicker)
+        │       │   │   │   ├── VowelChart           (cyber-components/ipaPicker)
+        │       │   │   │   └── MorePanel            (affricates, clicks, implosives, …)
+        │       │   │   ├── HoverStrip               (preview strip under the chart)
+        │       │   │   └── SoundDetailsPanel        (aside ≥ 1280px / bottom sheet below, max 40rem)
         │       │   └── GraphemeEditPage
         │       │       └── SmartForm
         │       │           └── GraphemeFormFields (mode="edit")
@@ -1526,7 +1521,7 @@ IPASyllabaryChart / CustomSyllabaryChart
 | **Create Pages** | `CreateGraphemePage`, `NewGlyphPage`, `CreateLexiconPage` | `src/components/tabs/*/create*/` or `new*/` |
 | **Edit/View Pages** | `GraphemeEditPage`, `GlyphEditPage`, `LexiconViewPage` (view only), `EditLexiconPage` | `src/components/tabs/*/edit*/` or `view*/` |
 | **Shared editors** | `LexiconEditor` (`mode: 'create' \| 'edit'`) | `src/components/tabs/lexicon/editor/` |
-| **IPA Chart** | `IPAChartPage`, `IPACombinedChart`, `IPAConsonantChart`, `IPAExtraSoundsChart`, `IPAVowelChart`, `IPAChartCell` | `src/components/tabs/grapheme/ipaChart/`, `src/components/display/ipaChart/` |
+| **IPA Chart** ("Sounds & letters") | `IPAChartPage` + `ChartTabs`, `FlavourBar`, `YourLettersPanel`, `EnglishSoundsPanel`, `EverythingPanel`, `HoverStrip`, `SoundDetailsPanel` (page) composing `ConsonantChart` / `VowelChart` / `MorePanel` (cyber-components `ipaPicker`); `IPASyllabaryChart` (display) | `src/components/tabs/grapheme/ipaChart/`, `src/components/display/ipaChart/` |
 | **Flavour guide** | `GuidePicker`, `GuideLegend`, `useGuidePreset`, `guideTiers` | `src/components/display/ipaChart/` |
 | **Word generator** | `WordGeneratorPage`, `PresetPicker`, `InventoryEditor`, `ShapeEditor`, `ConstraintsEditor`, `GeneratedWordList`, `useGeneratorProfile`, `useDraftText` | `src/components/tabs/lexicon/generator/` |
 | **Generator core** (no React) | `phonology/`, `profile/`, `presets/`, `engine/`, `coverage`, `inventory` | `src/generator/` |
@@ -1672,11 +1667,10 @@ The context (`useEtymolog().data`) exposes three folder slices —
 `RefreshError` union, `EMPTY_DATA`, the refreshers and `batchMutations` exactly
 like every other slice.
 
-### `TreeExplorer` — the generic renderer (in cyber-components)
+### `TreeExplorer` — the generic renderer (vendored)
 
-The tree itself is a generic, **reusable** cyber-components primitive at
-`packages/cyber-components/display/treeExplorer/` (documented in that package's
-`COMPONENT_DIRECTORY.md`) — so nochi and taxonia can adopt it too. It imports
+The tree itself is a generic, **reusable** primitive at
+`src/vendor/cyber-components/display/treeExplorer/`. It imports
 neither `next` nor `react-router-dom`: links and routing arrive via render props,
 keeping it framework-agnostic.
 
@@ -1731,16 +1725,17 @@ adds the folder chrome:
 The old `tabs/lexicon/folders/*` module paths remain as re-export shims, so
 nothing outside `shared/directory/` had to change.
 
-### Export / import (envelope v4)
+### Export / import (envelope v5)
 
-`EXPORT_SCHEMA_VERSION = 4` (`src/config/version.ts`). Version 3 added
+`EXPORT_SCHEMA_VERSION = 5` (`src/config/version.ts`). Version 3 added
 `glyph_folders`, `grapheme_folders` and the three `folder_id` columns, so folders
 and memberships for all three domains round-trip losslessly; version 4 adds the
 [block script](#block-script-abugida--mayan-style-glyph-blocks)'s
 `variant_groups`, `grapheme_variants` and `block_scheme` tables and
-`grapheme_glyphs.variant_id`. Every version from 1 to 4 still imports: absent
-tables come in empty (v1/v2 → no folder tables; v1–v3 → no variant or scheme
-tables), a glyph row without a `variant_id` is attached to its grapheme's
+`grapheme_glyphs.variant_id`; version 5 adds the `glyph_pieces` table (the glyph
+editor's saved reusable parts, schema v10). Every version from 1 to 5 still
+imports: absent tables come in empty (v1/v2 → no folder tables; v1–v3 → no variant
+or scheme tables; v1–v4 → no saved pieces), a glyph row without a `variant_id` is attached to its grapheme's
 default variant, and `backfillDefaultVariants` gives every grapheme without one
 a 'Default' variant before the glyph rows go in. The imported `block_scheme`
 definition is run through `validateBlockScheme` and stored in canonical form —
@@ -1880,7 +1875,7 @@ one click, and the same choice can be painted onto the IPA chart as a **guide
 overlay**: core sounds lit, flavour sounds tinted, avoided sounds dimmed. The
 overlay is a suggestion; nothing in the app ever enforces it.
 
-Text-to-speech is deliberately out of scope — see `todo.md`.
+Text-to-speech is deliberately out of scope.
 
 ### Architecture
 
@@ -1920,12 +1915,15 @@ src/generator/
     generate.ts    generateWords(profile, inventory, { count, seed, existing })
   inventory.ts     deriveInventory(source, profile) -> ClassifiedInventory
 
-src/components/display/ipaChart/       the guide overlay + the extras strip
-  IPAChartCell        `guide` / `guideLabel` -> tier class + data-guide + aria-label
-  IPAExtraSoundsChart affricates, clicks, implosives and the extras
+src/components/display/ipaChart/       the syllabary chart + the shared guide pieces
+  IPASyllabaryChart   the C×V syllable grid; paints its headers with the tier
   GuidePicker         the flavour select; writes settings, no local state
   GuideLegend         the three tiers, their counts, and the two links
+  guideTiers          GUIDE_TIER_LABELS (Core / Extra / Avoid), tooltips, descriptions
   useGuidePreset      settings -> preset -> guide map + coverage, one derivation
+  (the browse charts — combined / consonant / vowel / extras / cell — were
+   removed in the rebuild; the "Sounds & letters" page composes the picker
+   chart parts from cyber-components instead, under tabs/grapheme/ipaChart/)
 
 src/components/tabs/lexicon/generator/  the page
   WordGeneratorPage   the route; owns the seed and the batch memo
@@ -1953,7 +1951,7 @@ conlang phonemes (context) ──────┘                                
 
 The profile is a **settings key**, not a table — there is no migration, and it
 travels in the JSON/PNG export envelope exactly like `customCharts`. Raw
-`.sqlite` exports do not carry it (same known limitation; see `todo.md`).
+`.sqlite` exports do not carry it (same known limitation).
 
 ```ts
 interface WordGeneratorSettings {
@@ -2109,13 +2107,15 @@ listing `pʰ` lights the `p` cell. The legend counts by base **plus modifiers**,
 its numbers and the lit cells can differ by design — `p` and `pʰ` are one cell and
 two sounds.
 
-Everything the guide paints has a cell to paint: `IPAExtraSoundsChart` sits
-between the consonant table and the vowel trapezoid inside the same pannable
-canvas, with four groups — Affricates (`IPA_AFFRICATES`, tie-bar spelling), Other
-(the `EXTRA_SYMBOLS` the main charts lack), Clicks and Implosives. Its cells look
-their grapheme up by `phonemeIdentity`, so a script that spells the sound `tʃ`
-lights the `t͡ʃ` cell instead of being offered a duplicate grapheme. An audit
-ratchet asserts the unpaintable set is empty for **every** preset.
+Everything the guide paints has a key to paint: the "Everything" tab composes
+the picker's `ConsonantChart`, `VowelChart` and `MorePanel` (affricates, clicks,
+implosives, other consonants, other vowels — including the `ɚ`/`ɝ`/`ɫ`/`ɹ̠` the
+grid has no cell for), so every tier symbol a preset names has a key. A key
+resolves its grapheme by `phonemeIdentity`, so a script that spells the sound
+`tʃ` lights the `t͡ʃ` key instead of being offered a duplicate grapheme. An audit
+ratchet asserts every tier key is drawable (present in the picker's symbol
+registry by exact ipa) for **every** preset — which is what makes the extra
+symbols load-bearing.
 
 The choice lives in `settings.wordGenerator.guidePresetId`, so it survives
 navigation and reload and is the same choice the syllabary page and the generator
@@ -2216,17 +2216,15 @@ already have is never offered in the first place.
 | **Engine** (`src/generator/engine/__tests__/`) | `random`, `weights`, `template`, `constraints`, `normalize`, `generate` | determinism per seed, the attempt cap (a profile that can only make `a` returns a shortfall, it does not hang), every grammar case and its error position, zipf-vs-flat distribution, dedupe against `existing` |
 | **Adversarial audits** (`src/generator/__tests__/`) | `audit-phase2`, `audit-phase3`, `quality-phase3b` | hostile JSON (`__proto__`, `NaN`, `-0`), a control-byte scan over `src/generator/**`, 7 presets × 300 words re-checked with INDEPENDENT code, and the flavour bands (zero rising junctions, monosyllable share, island's repeated vowels, romance's cluster onsets) |
 | **Settings seam** (`src/db/__tests__/`) | `settingsWordGenerator`, `EtymologContext` | the `wordGenerator` key through the strict validator, the export envelope round-trip, and `batchMutations` (five creates -> one lexicon read; nested -> one; a throwing callback still flushes the successes) |
-| **Guide overlay** (`src/components/display/ipaChart/__tests__/`) | `IPAChartCell.guide`, `charts.guide`, `IPAExtraSoundsChart`, `GuidePicker`, `GuideLegend`, `useGuidePreset`, `guideStyles`, `audit-phase4` | the painted set equals what the chart can DRAW (and the unpaintable set is EMPTY for every preset), the picker's payload surviving the REAL validator, the "why" toggle's `aria-expanded` and focus move, and a stylesheet ratchet that `--status-good` is never a text colour |
+| **Guide overlay** (`src/components/display/ipaChart/__tests__/`) | `syllabaryChart.guide`, `GuidePicker`, `GuideLegend`, `useGuidePreset`, `guideStyles`, `audit-phase4` | the painted set equals what the "Everything" tab can DRAW (and the UNdrawable set is EMPTY for every preset — the guard that makes the extra symbols load-bearing), the picker's payload surviving the REAL validator, the "why" toggle's `aria-expanded` and focus move, a stylesheet ratchet that `--status-good` is never a text colour, and that a has-letter "avoid" key is never dimmed below 0.6 |
 | **The page** (`src/components/tabs/lexicon/generator/__tests__/`) | `WordGeneratorPage`, `PresetPicker`, `InventoryEditor`, `ShapeEditor`, `ConstraintsEditor`, `GeneratedWordList`, `generatorText`, `audit-phase5` | full-key writes from all 13 controls and 4 text paths, `?preset=` applying once and only when it differs, the batch not regenerating on unrelated ticks, one batch and one notice for the add loop, and a double-click creating nothing twice |
 
 ---
 
 ## Testing
 
-**2 616 tests across 136 files**, all green. Vitest, default environment `node`;
+**3 894 tests across 208 files**, all green. Vitest, default environment `node`;
 component tests opt in per file with `// @vitest-environment happy-dom` on line 1.
-(The generic `TreeExplorer` primitive is tested in the cyber-components package's
-own suite, not here.)
 
 ### By area
 
@@ -2243,12 +2241,12 @@ own suite, not here.)
 | **Display / forms** | `GlyphSpellingDisplay`, `composedBlockStrategy`, `GlyphCanvasInput`, `glyphCanvasInput`, `normalizeGlyphSvg`, `virtualGlyph`, `ExportImportButtons` | Role-based word/line splitting, insertion strategies, `currentColor` normalisation on save, the header dropdown toggles being real buttons |
 | **Block script** | `validate`, `classify`, `segment`, `compose` (`src/blocks/__tests__/`); `variants`, `variantsExport`, `blockScheme`, `blockBoundary`, `syllablePreview`, `EtymologContext` (`src/db/__tests__/`); `blocks`, `normalizationIdentity` (`display/spelling/__tests__/`); `syllabaryPreview` (`display/composedSyllable/__tests__/`); `translatorBlocks`; `graphemeVariants`; `blocksPage`, `templateEditor`, `blockSchemeDraft`, `seedFromGenerator`, `RectLayoutEditor`, `rectLayoutMath` (`tabs/writingSystem/**/__tests__/`); `blocks` (`glyphCanvasInput/__tests__/`); `validateWritingSystem` | Every scheme validation rule; first-template-wins segmentation and `.` splits; slot group → default fallback with `missingGroup`; pin precedence; the v8 → v9 migration and fresh/migrated parity; export round-trip and v1–v3 backfill; the no-scheme byte-identity snapshot; the designer's draft / save / reorder / seed; canvas outlines, pins through the popover, Split / Join, and the read-only lock |
 | **Word generator core** (`src/generator/**/__tests__/`) | `features`, `tokenize`, `sonority`, `classes`, `sources`, `validate`, `presets`, `examples`, `coverage`, `random`, `weights`, `template`, `constraints`, `normalize`, `generate`, `inventory`, `audit-phase2`, `audit-phase3`, `quality-phase3b` | Symbol → features for every chart symbol, the template grammar and its error positions, determinism per seed and the attempt cap, every constraint re-checked with independent code over 7 presets × 300 words, and the flavour quality bands. See "Word generator → Testing the generator" |
-| **Word generator UI** | `IPAExtraSoundsChart`, `charts.guide`, `GuidePicker`, `GuideLegend`, `useGuidePreset`, `audit-phase4`, `WordGeneratorPage`, `PresetPicker`, `InventoryEditor`, `ShapeEditor`, `ConstraintsEditor`, `GeneratedWordList`, `audit-phase5` | The overlay paints exactly what the charts can draw (and nothing is unpaintable), full-key settings writes from every control, one batch and one notice for the add loop |
+| **Word generator UI** | `syllabaryChart.guide`, `GuidePicker`, `GuideLegend`, `useGuidePreset`, `audit-phase4`, `WordGeneratorPage`, `PresetPicker`, `InventoryEditor`, `ShapeEditor`, `ConstraintsEditor`, `GeneratedWordList`, `audit-phase5` | The overlay paints exactly what the charts can draw (and nothing is undrawable), full-key settings writes from every control, one batch and one notice for the add loop |
 | **Ratchets** | `src/styles/__tests__/tokens.test.ts`, `src/__tests__/url_mapping.test.ts`, `src/config/__tests__/version.test.ts` | Token vocabulary, no `var()` fallbacks, no colour literals, WCAG AA contrast in both themes; every `TAB_ROUTES` path exists in `ROUTES` |
 
 ### The happy-dom mount harness
 
-There is no `@testing-library/react` in this workspace, so component tests mount
+There is no `@testing-library/react` in this project, so component tests mount
 with `react-dom/client` directly. The shape every one of them uses:
 
 ```tsx
@@ -2285,16 +2283,10 @@ Environment limits worth knowing:
 ### Running tests
 
 ```bash
-cd apps/etymolog
-
 npx vitest run                       # everything
 npx vitest run src/db                # one area
 npx vitest run src/styles            # the token + contrast ratchet
 npx vitest                           # watch mode
-
-# The two packages this app changes
-cd ../../packages/cyber-components && npx vitest run --config vitest.config.mts
-cd ../../packages/smart-form        && npx vitest run
 ```
 
 ### Quality gates
@@ -2302,33 +2294,62 @@ cd ../../packages/smart-form        && npx vitest run
 | Gate | Command | Expected |
 |---|---|---|
 | Tests | `npx vitest run` | all green |
-| Types | `npx tsc -p tsconfig.app.json --noEmit 2>&1 \| grep -v packages/` | 0 errors |
-| Lint | `npx eslint .` | 0 errors, 0 warnings |
+| Types | `npx tsc -b` | 0 errors |
+| Lint | `npx eslint .` | no new findings (`src/vendor` is excluded) |
 | Build | `npx vite build` | writes `docs/` (the committed static site) |
 
 ---
 
 ## Development
 
-```bash
-# From the repo root, once
-pnpm install                 # NEVER from inside a git worktree — see below
+Requires **Node ≥ 20.19** (Vite 7) and **npm ≥ 10.8** (the version Node 20.19
+ships with; npm 10.7 crashes resolving the `vitest` ↔ `@vitest/ui` peer pair).
 
-cd apps/etymolog
-pnpm dev                     # dev server (base path is /etymolog/)
-npx vitest run               # tests
-npx eslint .                 # lint  (target: 0 errors, 0 warnings)
-npx vite build               # production build -> docs/
+```bash
+git clone https://github.com/Kerbash/etymolog.git
+cd etymolog
+npm ci                       # installs exactly the tested versions (package-lock.json)
+npm run dev                  # dev server (base path is /etymolog/)
+npm run test:run             # tests
+npm run typecheck            # tsc -b
+npm run lint                 # eslint (src/vendor is excluded)
+npm run build                # production build -> docs/
 ```
 
 Open **`http://localhost:5173/etymolog/`** — the `/etymolog/` base is not
-optional, the app is built for a GitHub Pages subpath.
+optional, the app is built for a GitHub Pages subpath. Set `GH_PAGES_BASE` to
+build for a different subpath (`GH_PAGES_BASE=/ npm run build` for a root
+deployment).
 
-**Working in a git worktree** (`.claude/worktrees/<name>`): `node_modules` there
-is an NTFS junction to the main repo, so `pnpm install` from a worktree
-corrupts the shared store. Use `pnpm install --frozen-lockfile` if you must, and
-repair from the main tree with `pnpm install --force`. Each worktree runs the
-dev server on its own port (omega +1 → 5174, and so on).
+The project is self-contained: everything it builds on is either a regular npm
+dependency or lives in `src/vendor/`. `package-lock.json` is the tested set —
+regenerate it (`npm install`) whenever `package.json` dependencies change, and
+commit both. (`pnpm install` also works, but resolves the newest versions in range
+rather than the tested ones.)
+
+**Pins to know about.** One dependency is held to a minor line in
+`package.json` because newer releases break the test suite:
+
+- **`happy-dom` `~20.8.9`.** Newer releases make `motion`'s cancelled animations
+  surface as unhandled promise rejections, which fail the vitest run.
+
+**`dompurify` is a caret range (`^3.3.3`) and the sanitiser does not depend on its
+hook internals.** `src/db/utils/sanitize.ts` enforces the `<image href>` policy
+(a base64 raster data URI and nothing else) twice: in an `uponSanitizeAttribute`
+hook, and again in a post-sanitise pass over the returned DOM
+(`enforceHrefPolicy`), so a change to DOMPurify's `keepAttr`/`forceKeepAttr`
+ordering cannot reopen the hole. It also probes DOMPurify once with a hostile
+canary and **refuses to sanitise** (throws) if the DOM it runs in cannot support
+it. That matters in tests: DOMPurify 3.4 captures DOM prototype getters that
+happy-dom lacks, so under happy-dom 3.4 treats every element as disallowed and
+returns root-less markup. The suites that exercise the real sanitiser
+(`sanitizeImageDataUri`, `audit-sanitizeImageHref`, and the spelling
+`GlyphSpellingDisplay`/`blocks` tests) therefore run under **jsdom**
+(`// @vitest-environment jsdom`); other happy-dom suites hit the
+`__ETYMOLOG_ALLOW_UNSANITIZED_SVG__` pass-through set in `setup.ts`. The
+"policy holds even if DOMPurify hooks are overridden" block in
+`sanitizeImageDataUri.test.ts` fails if a future DOMPurify (or a refactor)
+weakens the policy.
 
 **`vite build` writes into `docs/`**, the committed static site. Build freely to
 verify, then `git checkout -- docs` (and delete the new untracked
@@ -2339,8 +2360,7 @@ verify, then `git checkout -- docs` (and delete the new untracked
 
 ## Known Issues
 
-Open items and things a human still has to decide live in
-[`todo.md`](./todo.md). What is listed here is behaviour that is *by design* and
+Open items live in the issue tracker. What is listed here is behaviour that is *by design* and
 looks like a bug, plus traps that have bitten more than once.
 
 ### Traps
@@ -2364,15 +2384,15 @@ looks like a bug, plus traps that have bitten more than once.
 - **Every `api.phoneme.*` write respells.** Editing a grapheme's phoneme list
   row by row (`deleteAllForGrapheme` + N × `add`) respells N+1 times; use
   `phoneme.replaceAll` for one transaction and one pass.
-- **`import NavigationGuard from 'cyber-components/container/navigationGuard'`
+- **`import NavigationGuard from '@vendor/cyber-components/container/navigationGuard'`
   is `undefined` at runtime.** That index re-exports the component by NAME only;
   the default import typechecks under `allowSyntheticDefaultImports` and then
   fails as "Element type is invalid". Import it by name.
 - **A `forwardRef` render function must declare two parameters** even when the
   ref is unused, or React warns on every mount. `AncestryInput` and
   `MeaningTableInput` keep `_ref` behind an eslint exemption.
-- **cyber-components that import Next.js cannot be used here** (see
-  [Design System](#cyber-components-used)) — they fail at RESOLVE time.
+- **UI components that import Next.js cannot be used here** (this app has no
+  `next` dependency) — they fail at RESOLVE time and are not part of `src/vendor`.
 
 ### By design
 
@@ -2392,7 +2412,7 @@ looks like a bug, plus traps that have bitten more than once.
   pinned entry. The full list is under
   [Block script → Limitations](#limitations-by-design-or-known).
 - **The theme cookie is host-only** (`theme-preference`, `path=/`): on
-  `localhost` it is shared with the other dev apps in this monorepo regardless
+  `localhost` it is shared with any other app served from `localhost`, regardless
   of port. Expected, not a bug.
 
 ### Database migrations
@@ -2433,46 +2453,24 @@ Migrations v6 and v9 are SQLite table rebuilds, so they run with `PRAGMA foreign
 
 ## Deployment (GitHub Pages)
 
-The public site is **https://kerbash.github.io/etymolog/**. It is served by
-GitHub Pages from a **separate mirror repository**, `Kerbash/etymolog`
-(branch `main`, folder `/docs`), which holds a snapshot of this
-`apps/etymolog` directory — source plus the committed build output.
+The public site is **https://kerbash.github.io/etymolog/**, served by GitHub
+Pages from the `main` branch, folder `/docs`.
 
-Two facts drive the procedure below:
-
-- `vite build` writes to the **committed** `docs/` folder (`outDir: 'docs'` in
+- `npm run build` writes to the **committed** `docs/` folder (`outDir: 'docs'` in
   `vite.config.ts`, base `/etymolog/`). The footer stamps the version and git
   SHA at build time, so the build must happen **after** the version-bump commit.
-- The mirror is a snapshot, not a buildable checkout (the app depends on
-  `workspace:*` packages that only exist in this monorepo). Nothing is built in
-  the mirror; it is `git archive` output plus two mirror-only files.
+- To host somewhere else, set `GH_PAGES_BASE` (for example
+  `GH_PAGES_BASE=/ npm run build`) and publish the contents of `docs/`. It is a
+  plain static site; the service worker needs HTTPS (or `localhost`).
 
 ### Release procedure
 
-1. In a worktree, bump and build:
-
-   ```bash
-   node scripts/version-bump.mjs etymolog patch   # or minor / major — edits apps/etymolog/package.json only
-   git commit -m "(etymolog): bump version to X.Y.Z - ..." apps/etymolog/package.json
-   cd apps/etymolog && npx vite build             # rewrites docs/
-   git add apps/etymolog/docs && git commit -m "(etymolog): rebuild static docs site (vX.Y.Z)"
-   ```
-
-   Run the gates first (`npx vitest run`, `npx tsc -p tsconfig.app.json --noEmit | grep -v packages/`,
-   `npx eslint src --max-warnings=0`). Merge to `master` and push.
-
-2. Snapshot into the mirror:
-
-   ```bash
-   git clone https://github.com/Kerbash/etymolog.git mirror && cd mirror
-   # wipe everything except .git, LICENSE and .github, then:
-   git -C <monorepo> archive master apps/etymolog | tar -x --strip-components=2
-   git checkout HEAD -- .gitignore docs/.nojekyll   # mirror-only files; .nojekyll keeps Jekyll off
-   git add -A . && git commit -m "deploy vX.Y.Z: ..." && git push origin main
-   ```
-
-3. Verify: `gh api repos/Kerbash/etymolog/pages/builds/latest` reports `built`
-   for the new SHA, and the live `assets/index-*.js` contains the new version.
+1. Bump `version` in `package.json` and commit it.
+2. Run the gates: `npm run test:run`, `npm run typecheck`, `npm run lint`.
+3. `npm run build`, then commit the rewritten `docs/`
+   (`rebuild static docs site (vX.Y.Z)`).
+4. Push to `main` and let Pages rebuild. Verify that the live
+   `assets/index-*.js` contains the new version string.
 
 ### How users receive an update
 
@@ -2484,13 +2482,6 @@ controlled by the old `autoUpdate` worker cannot be told about the new
 behaviour, and iOS Safari in particular keeps serving the cached bundle until
 every tab of the site is closed and reopened.
 
-### The monorepo workflow is dead
-
-`.github/workflows/deploy-gh-pages.yml` at the repo root has never deployed
-anything: it triggers on a `main` branch (this repo's default is `master`),
-pins Node 18 (Vite 7 needs ≥ 20.19) and would publish to a `gh-pages` branch
-nothing serves. The monorepo has no Pages site. Do not expect it to run; the
-mirror procedure above is the only deployment path.
 
 ---
 
@@ -2533,10 +2524,9 @@ mirror procedure above is the only deployment path.
 
 | # | Item | Notes |
 |---|---|---|
-| 1 | **Conlang settings in SQLite** | Would make settings travel with a raw `.sqlite` file too. A `settings(key, value, type)` table plus a migration; the JSON/PNG envelope would keep embedding them for older importers. Tracked in `todo.md`. |
-| 2 | **Self-hosted fonts** | The PWA is offline-capable but Chakra Petch / Bitcount Prop Single are still fetched from googleapis on first load. Needs the binaries committed plus the OFL notice — a licensing decision. |
+| 1 | **Conlang settings in SQLite** | Would make settings travel with a raw `.sqlite` file too. A `settings(key, value, type)` table plus a migration; the JSON/PNG envelope would keep embedding them for older importers. |
+| 2 | **Self-hosted fonts** | The PWA is offline-capable but Chakra Petch is still fetched from googleapis on first load. Needs the binaries committed plus the OFL notice — a licensing decision. |
 | 3 | **Render memoisation** | `React.memo` on `GlyphCard` and `CompactGraphemeDisplay`, an SVG sprite cache for frequently reused glyphs, debounced grapheme preview. Not currently a measured problem. |
-| 4 | **Unused dependencies** | `style-switcher` and `nochi-oauth` are declared but imported nowhere. Removing them changes `pnpm-lock.yaml`, which must be done from the MAIN tree. |
 
 ### Future enhancements
 
@@ -2573,6 +2563,13 @@ mirror procedure above is the only deployment path.
 7. **Forms use SmartForm**, submit buttons are `disabled={!formState.isSubmittable}`,
    and every other button in a form carries `type="button"`.
 8. **Update this README** when a route, a primitive or a data invariant changes.
+
+## License
+
+Etymolog is free software, licensed under the **GNU General Public License,
+version 3 or (at your option) any later version** (`GPL-3.0-or-later`). The full
+text is in [`LICENSE`](LICENSE). The code under `src/vendor/` is part of this
+project and is covered by the same licence.
 
 ---
 

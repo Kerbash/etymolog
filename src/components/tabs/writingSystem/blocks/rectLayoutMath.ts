@@ -2,7 +2,7 @@
  * rectLayoutMath — the pure geometry behind `RectLayoutEditor`.
  *
  * Every rectangle lives on a UNIT square (`0..1` on both axes), the same space
- * a `BlockSlot` is stored in (BLOCK_SCRIPT_PLAN §2.4). Nothing here knows about
+ * a `BlockSlot` is stored in. Nothing here knows about
  * pixels, React or the DOM; the component converts pointer deltas to unit
  * deltas and hands them to these helpers, which is what makes the clamping and
  * snapping rules unit-testable in a node environment.

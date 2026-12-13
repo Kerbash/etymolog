@@ -7,8 +7,8 @@
  *
  * Two raster modes:
  *
- *  - **Line-art (default)** — the author's symbols are dark strokes on a light
- *    ground (Google Drawings PNGs, in the feedback that drove this). We turn
+ *  - **Line-art (default)** — a user's symbols are usually dark strokes on a light
+ *    ground (e.g. exported drawing-tool PNGs). We turn
  *    the drawing into a THEME-FOLLOWING mask: each pixel's ink strength is
  *    `alpha × (1 − luminance)` (opaque + dark ⇒ full ink; white or transparent
  *    ⇒ none), painted as a WHITE PNG whose alpha carries that strength. That
@@ -25,7 +25,7 @@
  * lives in the browser-only orchestration at the bottom. Everything the tests
  * pin — the pixel math, the SVG envelopes, the dimension fit and the size
  * budget — is a PURE function above it, because the test DOM (happy-dom) has no
- * canvas, `Image` or `createImageBitmap`. See LOGOGRAPH_PLAN §6.5.
+ * canvas, `Image` or `createImageBitmap`.
  */
 
 import { sanitizeSvg, LIMITS } from '../../../db/utils/sanitize';
@@ -144,8 +144,8 @@ export const TOO_LARGE_MESSAGE =
 
 /**
  * Encode at each candidate side in turn, returning the first result within
- * `sizeLimit`. The budget is enforced at IMPORT time on purpose (see
- * LOGOGRAPH_PLAN §6.11): the limit is never raised, because a fat glyph
+ * `sizeLimit`. The budget is enforced at IMPORT time on purpose: the
+ * limit is never raised, because a fat glyph
  * multiplies export size and IndexedDB pressure for every reader.
  *
  * @throws {@link TOO_LARGE_MESSAGE} when no candidate fits.

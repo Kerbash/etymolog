@@ -1,6 +1,5 @@
 /**
- * Block script — segment a spelling into blocks (BLOCK_SCRIPT_PLAN.md §3.2,
- * SYLLABLE_BLOCKS_PLAN.md §3.3, CONLANG_EDGES_PLAN.md §3.3).
+ * Block script — segment a spelling into blocks.
  *
  * Every entry is classified first. JOIN entries (`‿`) are then stripped out
  * (the COMPACTION): the pipeline below runs over the remaining entries only,
@@ -32,7 +31,7 @@
  *    it still gets whatever blocks fit rather than none.
  *
  *    Vowels listed together in `split.diphthongs` are ONE vowel here
- *    (DIPHTHONG_BLOCKS_PLAN.md §3.5): `glueNuclei` groups them, `syllabify`
+ *: `glueNuclei` groups them, `syllabify`
  *    never cuts between them, and every template match takes the group whole
  *    (it counts as one sign against a slot's count). A group no template
  *    takes falls back to singles like any other entry.
@@ -58,7 +57,7 @@
  *    before `syllabify` / `glueNuclei` see it (pitfall P-A6).
  *
  *    A SYLLABLE SIGN takes the consonants after it that cannot start the
- *    next syllable (`syllabify`, CONLANG_EDGES_PLAN.md §4.1): `KA n t a` is
+ *    next syllable (`syllabify`): `KA n t a` is
  *    `KAn · ta`, which a `SYL C` template draws. That grown range is no
  *    longer a lone opaque unit, so it never joins a neighbour again. And a
  *    consonant listed in `split.syllabicConsonants` (or written `r̩`) is a

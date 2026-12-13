@@ -1,0 +1,42 @@
+/*
+ * ValidatedNumberInput — the input plus its message line. Theme tokens only.
+ * Reserved mode: the line is always laid out (empty text keeps its height), so
+ * showing/hiding the message moves nothing. Overlay mode: the line floats under
+ * the input and takes no space (for fields in a one-line row).
+ */
+
+.wrap {
+    position: relative;
+    display: inline-flex;
+    flex-direction: column;
+    align-items: flex-start;
+    max-width: 100%;
+}
+
+.message {
+    color: var(--status-error);
+    font-size: 0.75em;
+    line-height: 1.3;
+    min-height: 1.3em;
+    max-width: 24em;
+}
+
+.wrap[data-reserve='overlay'] .message {
+    position: absolute;
+    top: 100%;
+    left: 0;
+    z-index: 1;
+    min-height: 0;
+    width: max-content;
+    pointer-events: none;
+}
+
+.wrap[data-reserve='overlay'][data-align='end'] .message {
+    left: auto;
+    right: 0;
+    text-align: right;
+}
+
+.wrap[data-reserve='overlay'] .message:empty {
+    display: none;
+}

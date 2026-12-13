@@ -1,6 +1,5 @@
 /**
- * Slot counts — how many signs one template box holds (SYLLABLE_BLOCKS_PLAN
- * §2, §4 "Template editor (C2)").
+ * Slot counts — how many signs one template box holds.
  *
  * A `BlockSlot` stores its count as `min?` / `max?` / `arrange?`; the designer
  * never shows those numbers. It offers four PRESETS instead ("Exactly one",

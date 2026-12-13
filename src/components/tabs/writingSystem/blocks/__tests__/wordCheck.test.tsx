@@ -1,6 +1,6 @@
 // @vitest-environment happy-dom
 /**
- * WordCheck — the "Check all my words" section (CONLANG_EDGES_PLAN.md §6.2).
+ * WordCheck — the "Check all my words" section.
  *
  * `useEtymolog` is mocked with ONE stable object per mount (P-C5 / P7): a
  * per-call object would loop the renderer. Asserted: nothing is computed

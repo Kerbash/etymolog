@@ -13,8 +13,8 @@
 
 import { useMemo } from 'react';
 import classNames from 'classnames';
-import HoverToolTip from 'cyber-components/interactable/information/hoverToolTip/hoverToolTip';
-import IconButton from 'cyber-components/interactable/buttons/iconButton/iconButton';
+import HoverToolTip from '@vendor/cyber-components/interactable/information/hoverToolTip/hoverToolTip';
+import IconButton from '@vendor/cyber-components/interactable/buttons/iconButton/iconButton';
 import GlyphSpellingDisplay from '../spelling/GlyphSpellingDisplay';
 import type { PunctuationCellProps } from './types';
 import { LoadingState } from '../../shared';

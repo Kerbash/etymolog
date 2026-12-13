@@ -8,8 +8,8 @@
  * grapheme) into one renderable shape keyed by id.
  *
  * This file previously carried `@ts-nocheck` over three empty `describe.skip`
- * placeholders waiting for `@testing-library/react`; that dependency cannot be
- * added from a worktree, and the behaviour below needs no DOM.
+ * placeholders waiting for `@testing-library/react`; the behaviour below needs
+ * no DOM, so that dependency was never added.
  */
 import { describe, it, expect } from 'vitest';
 

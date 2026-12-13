@@ -1,8 +1,7 @@
 /**
  * Grapheme variants + variant groups (schema v9) — service, API and spelling
  *
- * Real sql.js database, like every other db test. Covers the Phase-1 list in
- * `BLOCK_SCRIPT_PLAN.md`: the default variant a grapheme is born with,
+ * Real sql.js database, like every other db test. Covers: the default variant a grapheme is born with,
  * `GraphemeComplete.glyphs` keeping its meaning, the re-keyed UNIQUE that lets
  * a second form reuse a glyph at the same position, one-form-per-group, group
  * deletion ungrouping, the refusal to delete a default, the atomic default

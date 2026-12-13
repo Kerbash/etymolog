@@ -18,9 +18,9 @@
 import { useCallback, useMemo, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 
-import EmptyState from 'cyber-components/display/emptyState';
-import IconButton from 'cyber-components/interactable/buttons/iconButton/iconButton';
-import { buttonStyles } from 'cyber-components/interactable/buttons/button';
+import EmptyState from '@vendor/cyber-components/display/emptyState';
+import IconButton from '@vendor/cyber-components/interactable/buttons/iconButton/iconButton';
+import { buttonStyles } from '@vendor/cyber-components/interactable/buttons/button';
 
 import { CustomChartCard, CreateChartModal } from '../../../display/customChart';
 import { useEtymolog } from '../../../../db';

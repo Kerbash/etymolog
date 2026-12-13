@@ -107,7 +107,7 @@ const { NotificationProvider } = await import(
 const { default: ConfirmDialogProvider } = await import(
     '../../../../shared/confirmDialog/ConfirmDialogProvider'
 );
-const { SmartForm, useSmartForm } = await import('smart-form/smartForm');
+const { SmartForm, useSmartForm } = await import('@vendor/smart-form/smartForm');
 const generatorBarrel = await import('../../../../../generator');
 const { PRESETS, LIMITS } = generatorBarrel;
 const generateWordsSpy = generatorBarrel.generateWords as unknown as ReturnType<typeof vi.fn>;

@@ -8,7 +8,7 @@
  * everything the correctness of an import rests on and that CAN run without a
  * canvas: the line-art pixel maths on synthetic `ImageData`, the SVG envelopes,
  * the dimension fit, the size-budget fallback, and the SVG-file pipeline
- * (which needs the real DOMPurify happy-dom provides). See LOGOGRAPH_PLAN §6.5.
+ * (which needs the real DOMPurify happy-dom provides).
  */
 
 import { describe, it, expect } from 'vitest';

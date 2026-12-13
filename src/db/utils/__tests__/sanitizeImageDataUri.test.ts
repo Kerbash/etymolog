@@ -1,4 +1,4 @@
-// @vitest-environment happy-dom
+// @vitest-environment jsdom
 /**
  * `sanitizeSvg` — the raster `<image>` data-URI allowance, and everything it
  * must NOT let through.
@@ -17,13 +17,15 @@
  *  - a plain drawn glyph is returned UNCHANGED;
  *  - the hook is idempotent under repeated sanitisation (hooks are global).
  *
- * `happy-dom` supplies enough DOM for the real DOMPurify to run — the test
+ * `jsdom` supplies a spec-compliant DOM for the real DOMPurify to run (happy-dom lacks the
+ * prototype getters DOMPurify >= 3.4 captures, so it cannot sanitise) — the test
  * environment override at the top of this file is what switches it on. The
  * node-only service suites use the `__ETYMOLOG_ALLOW_UNSANITIZED_SVG__` bypass
  * instead; here we want the genuine sanitiser.
  */
 
-import { describe, it, expect } from 'vitest';
+import DOMPurify from 'dompurify';
+import { describe, it, expect, beforeAll, afterAll } from 'vitest';
 
 import { sanitizeSvg } from '../sanitize';
 
@@ -181,5 +183,56 @@ describe('sanitizeSvg — legitimate glyphs are preserved and the hook is idempo
         sanitizeSvg(drawnGlyph);
         const out = sanitizeSvg(wrap('<script>alert(1)</script><rect width="4" height="4" />'));
         expect(out).not.toContain('<script');
+    });
+});
+
+/**
+ * The href policy must not depend on DOMPurify's hook internals. DOMPurify 3.4
+ * reordered `keepAttr` / `forceKeepAttr` handling and added its own DOM
+ * checks; a future release may weaken it again. Simulate the worst case — a
+ * later hook that force-keeps EVERY attribute, undoing our own hook's drop —
+ * and assert the post-sanitise pass still removes the hostile values. If a
+ * refactor ever drops that pass, these fail.
+ */
+describe('sanitizeSvg — the policy holds even if DOMPurify hooks are overridden', () => {
+    const forceKeepAll = (_node: unknown, data: { keepAttr: boolean; forceKeepAttr?: boolean }) => {
+        data.keepAttr = true;
+        data.forceKeepAttr = true;
+    };
+
+    beforeAll(() => {
+        sanitizeSvg(wrap('<rect width="1" height="1" />')); // install our hook first
+        DOMPurify.addHook('uponSanitizeAttribute', forceKeepAll as never);
+    });
+    afterAll(() => {
+        DOMPurify.removeHook('uponSanitizeAttribute', forceKeepAll as never);
+    });
+
+    it.each([
+        ['data:text/html', '<image href="data:text/html,<b>x</b>" />'],
+        ['data:image/svg+xml', '<image href="data:image/svg+xml;base64,PHN2Zy8+" />'],
+        ['non-base64 raster', '<image href="data:image/png,abc" />'],
+        ['external https', '<image href="https://tracker.example/x.png" />'],
+        ['protocol-relative', '<image href="//tracker.example/x.png" />'],
+        ['legacy xlink:href', '<image xlink:href="https://tracker.example/x.png" />'],
+    ])('strips %s on <image>', (_label, markup) => {
+        const out = sanitizeSvg(wrap(markup));
+        expect(out).toContain('<image');
+        expect(out).not.toMatch(/href=/i);
+    });
+
+    it('strips a data: href on a non-image element but keeps a fragment ref', () => {
+        const out = sanitizeSvg(
+            wrap(
+                '<linearGradient id="g" href="data:image/svg+xml;base64,PHN2Zy8+" />' +
+                    '<linearGradient id="h" href="#g" />',
+            ),
+        );
+        expect(out).not.toContain('data:');
+        expect(out).toContain('href="#g"');
+    });
+
+    it('still keeps a legitimate raster data URI', () => {
+        expect(sanitizeSvg(wrap(`<image href="${PNG_1x1}" />`))).toContain('data:image/png;base64,');
     });
 });

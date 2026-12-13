@@ -11,8 +11,8 @@
 
 import { forwardRef, useImperativeHandle, useMemo, useRef, useState } from 'react';
 import type { FocusEvent as ReactFocusEvent, KeyboardEvent as ReactKeyboardEvent, MouseEvent as ReactMouseEvent, PointerEvent as ReactPointerEvent } from 'react';
-import { PannableCanvas } from 'cyber-components/interactable/canvas/pannableCanvas';
-import type { PannableCanvasRef } from 'cyber-components/interactable/canvas/pannableCanvas';
+import { PannableCanvas } from '@vendor/cyber-components/interactable/canvas/pannableCanvas';
+import type { PannableCanvasRef } from '@vendor/cyber-components/interactable/canvas/pannableCanvas';
 import classNames from 'classnames';
 import DOMPurify from 'dompurify';
 

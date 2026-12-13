@@ -3,8 +3,8 @@ import { useCallback, useState } from 'react';
 import NotificationBanner, {
     type NotificationBannerAction,
     type NotificationBannerSeverity,
-} from 'cyber-components/interactable/information/notificationBanner';
-import { downloadBlob } from 'utils-func/graphic/export';
+} from '@vendor/cyber-components/interactable/information/notificationBanner';
+import { downloadBlob } from '@vendor/utils-func/graphic/export';
 
 import { useEtymolog, persistDatabaseNow } from '../../db';
 import { usePwaUpdate } from '../../pwa';

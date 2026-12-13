@@ -1,0 +1,110 @@
+// TreeExplorer — generic collapsible directory tree.
+// ALL colours come from the consuming app's semantic CSS variables. Zero
+// colour literals (enforced by consumers' token ratchets).
+//
+// Indentation is a per-level STEP on the content region, driven by
+// `--tree-explorer-indent` (the step size, overridable per consumer) times
+// `--tree-explorer-step` (1 while the level is under the cap, 0 past it — set
+// by the component). Because each expanded node's content wraps its children,
+// the steps compound through nesting and stop compounding past the cap, while
+// the guide line drawn on EVERY content region keeps signalling deeper nesting.
+
+.root {
+    // Per-level horizontal step. Consumers may override on the root element.
+    --tree-explorer-indent: 1.25rem;
+    width: 100%;
+}
+
+.list {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+}
+
+.item {
+    margin: 0;
+}
+
+.row {
+    display: flex;
+    align-items: center;
+    gap: 0.25rem;
+    width: 100%;
+}
+
+.toggleButton {
+    display: flex;
+    align-items: center;
+    gap: 0.4rem;
+    flex: 1 1 auto;
+    min-width: 0;
+    padding: 0.4rem 0.5rem;
+    background: transparent;
+    border: none;
+    border-radius: var(--radius-control, 0.375rem);
+    color: var(--text-primary);
+    font: inherit;
+    text-align: start;
+    cursor: pointer;
+
+    &:hover {
+        background: var(--bg-secondary);
+    }
+
+    &:focus-visible {
+        outline: var(--border-width-strong, 2px) solid var(--interactive-base);
+        outline-offset: -2px;
+    }
+}
+
+// A non-expandable leaf reuses the toggle layout but is not interactive.
+.leaf {
+    cursor: default;
+
+    &:hover {
+        background: transparent;
+    }
+}
+
+.chevron {
+    flex: 0 0 auto;
+    color: var(--text-secondary);
+    transition: transform 0.15s ease;
+    transform: rotate(0deg);
+}
+
+.chevronOpen {
+    transform: rotate(90deg);
+}
+
+// Keeps a leaf's header aligned with its expandable siblings.
+.chevronSpacer {
+    display: inline-block;
+    flex: 0 0 auto;
+    width: 16px;
+    height: 16px;
+}
+
+.headerContent {
+    min-width: 0;
+    flex: 1 1 auto;
+}
+
+.endSlot {
+    flex: 0 0 auto;
+    display: flex;
+    align-items: center;
+}
+
+// The expandable content region: one indentation step (0 past the cap) plus a
+// continuous vertical guide line so deeper levels still read as nested.
+.content {
+    padding-inline-start: calc(var(--tree-explorer-indent) * var(--tree-explorer-step, 1));
+    border-inline-start: var(--border-width, 1px) solid var(--border-secondary);
+}
+
+.childList {
+    // Child lists inherit their reset from .list; the guide/indent live on
+    // .content, so nothing extra is needed here.
+    width: 100%;
+}

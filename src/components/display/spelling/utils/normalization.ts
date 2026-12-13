@@ -10,7 +10,7 @@
  *                     strategies can find separators and line breaks without
  *                     being handed index arrays computed in the wrong space
  *
- * BLOCK SCRIPT (`BLOCK_SCRIPT_PLAN.md` §4). When the context carries an
+ * BLOCK SCRIPT. When the context carries an
  * ENABLED block scheme and a grapheme map, a `SpellingDisplayEntry[]` is first
  * segmented by the pure engine (`src/blocks`): each run of entries matched to
  * a template becomes ONE renderable (the composed block SVG, with a `block`

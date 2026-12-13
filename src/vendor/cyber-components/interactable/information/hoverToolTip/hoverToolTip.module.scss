@@ -1,0 +1,22 @@
+.tooltipContainer {
+    z-index: 10001 ; // Above DropDownSmall portal (z-index: 10000)
+
+    .tooltip {
+        z-index: 99999;
+
+        padding: 0.5em 1em;
+        border-radius: 0.5em;
+        background: var(--surface-base, gray);
+        border: 1px solid var(--border-primary, gray);
+
+        backdrop-filter: blur(20px);
+
+        .tooltipText {
+            padding: 0;
+            margin: 0;
+            text-wrap: wrap;
+            word-wrap: break-word;
+            overflow-wrap: break-word;
+        }
+    }
+}

@@ -465,6 +465,9 @@ export function EtymologProvider({ children }: EtymologProviderProps) {
                 ...etymologApi.blockScheme,
                 save: after(etymologApi.blockScheme.save, 'blockScheme'),
             },
+            // Saved glyph pieces refresh through their own `usePieces` hook, so
+            // they need no slice wiring here — pass the API through unwrapped.
+            piece: etymologApi.piece,
         };
     }, [refresh, requestRefresh]);
 

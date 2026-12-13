@@ -17,8 +17,8 @@ import { useNavigate, useSearchParams } from "react-router-dom";
 
 // NAMED import: that index re-exports the component by name only, and a default
 // import resolves to `undefined` at RUNTIME while typechecking cleanly.
-import { NavigationGuard } from "cyber-components/container/navigationGuard";
-import { SmartForm, useSmartForm } from "smart-form/smartForm";
+import { NavigationGuard } from "@vendor/cyber-components/container/navigationGuard";
+import { SmartForm, useSmartForm } from "@vendor/smart-form/smartForm";
 
 import type { Glyph } from "../../../../db";
 import { useEtymolog } from "../../../../db";

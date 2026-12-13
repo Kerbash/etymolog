@@ -23,7 +23,7 @@
 
 import { useCallback, useMemo, useState } from 'react';
 
-import type { GalleryViewMode } from 'cyber-components/display/dataGallery';
+import type { GalleryViewMode } from '@vendor/cyber-components/display/dataGallery';
 
 import { useEtymolog } from '../../../db';
 

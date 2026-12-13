@@ -32,6 +32,7 @@ import { Link } from 'react-router-dom';
 
 import { computeCoverage, PRESETS, type FlavourPreset } from '../../../../generator';
 import { ROUTES } from '../../../../url_mapping';
+import { CHART_TAB_PARAM } from '../../grapheme/ipaChart/model/chartTabs';
 
 import styles from './generator.module.scss';
 
@@ -138,7 +139,10 @@ export default function PresetPicker({ preset, conlangPhonemes, onChoose }: Pres
                     {' · '}
                     {/* The chart's guide is already set to this flavour — the
                         one write that applies a preset sets both. */}
-                    <Link className={styles.linkAction} to={ROUTES.scriptMakerChart}>
+                    <Link
+                        className={styles.linkAction}
+                        to={`${ROUTES.scriptMakerChart}?${CHART_TAB_PARAM}=all`}
+                    >
                         Show on the IPA chart
                     </Link>
                 </p>

@@ -49,7 +49,7 @@ export interface BlockRole {
 
 /**
  * Where the sign sits in its box — one of nine positions. Maps to the align
- * half of `preserveAspectRatio` (BLOCK_PLACEMENT_PLAN.md §2). Absent = 'center'.
+ * half of `preserveAspectRatio`. Absent = 'center'.
  */
 export type SlotPin =
     | 'top-left' | 'top' | 'top-right'
@@ -120,7 +120,7 @@ export interface BlockScheme {
     leftovers?: BlockLeftovers;
 }
 
-/** Word-splitting strategy (SYLLABLE_BLOCKS_PLAN.md §3.3). */
+/** Word-splitting strategy. */
 export interface BlockSplit {
     /** `'syllables'`: cut into syllables, one block each. `'templates'`: first template that fits, left to right. */
     mode: 'syllables' | 'templates';
@@ -132,7 +132,7 @@ export interface BlockSplit {
      * stay in one syllable and share its vowel slot. Only used by syllable.
      * Absent = none; when present it is non-empty, each entry NFC, trimmed,
      * unique, at most 8 code points, at most `MAX_SOUND_LIST` entries
-     * (DIPHTHONG_BLOCKS_PLAN.md §2).
+     *.
      */
     diphthongs?: string[];
     /**
@@ -144,7 +144,7 @@ export interface BlockSplit {
      * is a core without being listed. Only used by syllable mode. Absent =
      * none; when present it is non-empty, each entry NFC, trimmed, unique, at
      * most 8 code points, at most `MAX_SOUND_LIST` entries
-     * (CONLANG_EDGES_PLAN.md §2).
+     *.
      */
     syllabicConsonants?: string[];
 }
@@ -220,7 +220,7 @@ export type EntryClass =
      * mark: a grapheme with no phonemes whose category is `mark`
      * (`category` = that category), or a typed IPA mark (`ː`, `˥`, a lone
      * combining tilde; `category: null`). It never splits a syllable; it
-     * rides with the sign before it (CONLANG_EDGES_PLAN.md §3).
+     * rides with the sign before it.
      */
     | { kind: 'mark'; category: string | null }
     /**

@@ -1,7 +1,7 @@
 // @vitest-environment happy-dom
 /**
  * ScriptSpacingSettings + WordSeparationSetting — the two conlang-wide spacing
- * controls (SCRIPT_SPACING_PLAN Phase B §4–5).
+ * controls.
  *
  * Asserted here: letter spacing writes the WHOLE `writingSystem` (strict
  * update); word separation derives its mode from `punctuation.wordSeparator`

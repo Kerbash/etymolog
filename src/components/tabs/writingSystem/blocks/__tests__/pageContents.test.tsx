@@ -1,6 +1,6 @@
 // @vitest-environment happy-dom
 /**
- * PageContents — the "On this page" jump links (BLOCK_PLACEMENT_PLAN.md §5).
+ * PageContents — the "On this page" jump links.
  *
  * Checked here in isolation: it renders one anchor per link, in order, with
  * `#id` hrefs; a click is intercepted (default prevented, the hash never

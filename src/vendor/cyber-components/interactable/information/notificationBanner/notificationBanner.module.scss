@@ -1,0 +1,180 @@
+// NotificationBanner — notification with optional title + actions.
+// Uses semantic CSS variables from the host app's globals.css so theme changes
+// propagate automatically. Status colors are picked per `severity`.
+//
+// `.container` is the VISUAL surface only; `.floating` adds the self-positioning
+// used when the banner is NOT inside a BannerStack. Inside a stack the banner
+// omits `.floating` and the shared host owns all placement — see
+// `../bannerStack/bannerStack.module.scss`.
+
+.container {
+    display: flex;
+    flex-direction: column;
+    gap: 0.5em;
+    padding: 0.75em 1em;
+    border-radius: 6px;
+    font-size: 0.9em;
+    -webkit-backdrop-filter: blur(20px); // Safari support
+    backdrop-filter: blur(20px);
+
+    // Severity is conveyed as an ACCENT (colored border + a 4px left bar +
+    // button outline/fill + a faint surface tint) layered over a legible
+    // neutral surface. The title and message always read against
+    // --surface-raised + --text-primary regardless of how close the status hue
+    // sits to the page background.
+    //
+    // Previously each severity class REPLACED the surface with its ~10%-alpha
+    // status tint and recolored ALL text to the status color, so legibility
+    // depended entirely on that hue contrasting with whatever showed through
+    // the backdrop blur. That collapsed on light, warm themes (where the amber
+    // `warning` ≈ the tan page background — the banner became invisible). The
+    // accent model below is theme- and severity-robust.
+    color: var(--text-primary);
+    background:
+        linear-gradient(0deg, var(--banner-tint, transparent), var(--banner-tint, transparent)),
+        var(--surface-raised);
+    border: 1px solid var(--banner-accent, var(--border-primary));
+    border-left: 4px solid var(--banner-accent, var(--border-primary));
+
+    box-shadow: 0 4px 12px color-mix(in srgb, currentColor 15%, transparent);
+}
+
+// Standalone self-positioning — applied ONLY when there is no BannerStack host.
+// Horizontal centering via inset + `margin-inline: auto` (not translateX)
+// because the inline `transform` motion/react applies would override the
+// translateX and leave the banner anchored to viewport-left of centre.
+.floating {
+    position: fixed;
+    top: var(--notification-banner-offset, 16px);
+    left: 0;
+    right: 0;
+    margin-inline: auto;
+    width: fit-content;
+    // Sits above floating map panels but below modal dialogs.
+    z-index: var(--notification-banner-z, 9000);
+    pointer-events: auto;
+    max-width: min(calc(100% - 2rem), 36rem);
+}
+
+// ─── Severity accent schemes ─────────────────────────────────────
+// Each severity only declares the accent color + faint surface tint via custom
+// properties; `.container` consumes them for the border, left bar, tint and the
+// action buttons pick up `--banner-accent` for their outline / fill. Text color
+// is intentionally NOT set here — it stays `--text-primary` from `.container`.
+.severityError {
+    --banner-accent: var(--status-error);
+    --banner-tint: var(--status-error-bg);
+}
+
+.severityWarning {
+    --banner-accent: var(--status-warning);
+    --banner-tint: var(--status-warning-bg);
+}
+
+.severitySuccess {
+    --banner-accent: var(--status-success);
+    --banner-tint: var(--status-success-bg);
+}
+
+.severityInfo {
+    --banner-accent: var(--status-info);
+    --banner-tint: var(--status-info-bg);
+}
+
+// ─── Header row (title + close) ──────────────────────────────────
+.headerRow {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 0.6em;
+}
+
+.title {
+    font-weight: 600;
+    line-height: 1.25;
+    flex: 1 1 auto;
+}
+
+.message {
+    flex: 1 1 auto;
+    line-height: 1.35;
+    white-space: normal;
+    word-break: break-word;
+}
+
+.closeBtn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    width: 22px;
+    height: 22px;
+    padding: 0;
+    background: transparent;
+    border: none;
+    border-radius: 3px;
+    color: inherit;
+    cursor: pointer;
+    font-family: inherit;
+    line-height: 1;
+
+    &:hover {
+        background: color-mix(in srgb, currentColor 15%, transparent);
+    }
+
+    &:focus-visible {
+        outline: 2px solid currentColor;
+        outline-offset: 1px;
+    }
+}
+
+// ─── Action row ──────────────────────────────────────────────────
+.actionRow {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5em;
+    justify-content: flex-end;
+    margin-top: 0.15em;
+}
+
+.actionButton {
+    padding: 0.4em 0.9em;
+    border-radius: 3px;
+    font-family: inherit;
+    font-size: inherit;
+    font-weight: 500;
+    line-height: 1.2;
+    cursor: pointer;
+    // Label inherits --text-primary for guaranteed contrast; the severity
+    // accent only colors the outline (and the fill, for the primary variant).
+    border: 1px solid var(--banner-accent, var(--border-primary));
+    color: inherit;
+    background: transparent;
+    transition: background-color 120ms ease-out;
+
+    &:hover:not(:disabled) {
+        background: color-mix(in srgb, var(--banner-accent, currentColor) 14%, transparent);
+    }
+
+    &:focus-visible {
+        outline: 2px solid var(--banner-accent, currentColor);
+        outline-offset: 1px;
+    }
+
+    &:disabled {
+        cursor: wait;
+        opacity: 0.7;
+    }
+}
+
+// Primary action: a stronger filled tint of the severity accent behind the
+// --text-primary label, so it reads as the dominant action on every severity
+// and theme without relying on the (possibly pale) status hue for text contrast.
+.actionPrimary {
+    background: color-mix(in srgb, var(--banner-accent, currentColor) 26%, transparent);
+    border-color: transparent;
+
+    &:hover:not(:disabled) {
+        background: color-mix(in srgb, var(--banner-accent, currentColor) 38%, transparent);
+    }
+}

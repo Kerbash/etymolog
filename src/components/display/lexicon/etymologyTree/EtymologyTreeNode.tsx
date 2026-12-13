@@ -17,7 +17,7 @@
 import classNames from 'classnames';
 import { useCallback, useState } from 'react';
 
-import IconButton from 'cyber-components/interactable/buttons/iconButton/iconButton.tsx';
+import IconButton from '@vendor/cyber-components/interactable/buttons/iconButton/iconButton.tsx';
 
 import type { LexiconAncestryNode } from '../../../../db/types';
 import { lexiconDisplayName } from '../../../tabs/lexicon/lexiconIdentity';

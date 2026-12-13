@@ -1,0 +1,88 @@
+// ============================================================================
+// Pagination — standalone page navigator.
+//
+// Default look mirrors the legacy DataGallery pager (centered cluster of
+// square chevron buttons around a page indicator) so DataGallery — which now
+// delegates here — is visually unchanged. Semantic CSS tokens only.
+// ============================================================================
+
+.pagination {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.75rem;
+    padding: 0.75rem 0;
+}
+
+// First / prev / next / last buttons. 44×44 hit area (WCAG 2.5.5) — the chevron glyph
+// stays ~1rem.
+.button {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 44px;
+    height: 44px;
+    padding: 0;
+    border: 1px solid var(--border-primary);
+    border-radius: 6px;
+    background: var(--surface-base);
+    // Explicit text color so the chevron icons inherit --text-primary rather
+    // than the global `button { color: --interactive-base }` default (which on
+    // dark mode reads as a loud brand-accent link instead of quiet chrome).
+    color: var(--text-primary);
+    cursor: pointer;
+    transition: background-color 0.15s ease;
+
+    &:hover:not(:disabled) {
+        background: var(--bg-secondary);
+    }
+
+    &:focus-visible {
+        outline: 2px solid var(--interactive-base);
+        outline-offset: 2px;
+    }
+
+    &:disabled {
+        opacity: 0.4;
+        cursor: not-allowed;
+    }
+}
+
+// Static "Page X of Y" indicator.
+.status {
+    font-size: 0.875rem;
+    color: var(--text-secondary);
+    text-align: center;
+    min-width: 6rem;
+    user-select: none;
+}
+
+// Editable "[ X ] of Y" indicator (editablePage mode).
+.inputWrapper {
+    display: flex;
+    align-items: center;
+    gap: 0.25rem;
+    font-size: 0.875rem;
+    color: var(--text-secondary);
+}
+
+.input {
+    width: 3rem;
+    text-align: center;
+    padding: 0.25rem;
+    border: 1px solid var(--border-primary);
+    border-radius: 4px;
+    font-size: 0.875rem;
+    background: var(--surface-base);
+    color: var(--text-primary);
+
+    &:focus {
+        outline: none;
+        border-color: var(--interactive-base);
+    }
+
+    &:disabled {
+        opacity: 0.4;
+        cursor: not-allowed;
+    }
+}

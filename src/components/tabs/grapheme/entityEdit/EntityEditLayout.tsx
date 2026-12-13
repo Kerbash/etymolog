@@ -28,8 +28,8 @@
 
 import type { ReactNode } from 'react';
 
-import EmptyState from 'cyber-components/display/emptyState';
-import Button, { buttonStyles } from 'cyber-components/interactable/buttons/button';
+import EmptyState from '@vendor/cyber-components/display/emptyState';
+import Button, { buttonStyles } from '@vendor/cyber-components/interactable/buttons/button';
 
 import { FormActionBar, LoadingState, PageHeader } from '../../../shared';
 

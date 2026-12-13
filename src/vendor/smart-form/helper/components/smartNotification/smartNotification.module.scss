@@ -1,0 +1,43 @@
+.warningP {
+    flex-grow: 1;
+    color: var(--status-error);
+}
+
+.formWarning {
+    padding: 1em;
+    border-radius: 10px;
+    border: 1px solid var(--status-error);
+    // A tinted fill so a form-level notice reads as an alert BOX, not loose
+    // text with a hairline frame. Per-type below (declared after this, so
+    // equal-specificity source order wins for success/info).
+    background: var(--status-error-bg);
+}
+
+// Type modifiers — declared after `.warningP`/`.formWarning` so equal-
+// specificity colour wins on source order. Only success/info diverge; error
+// and warning keep the default `--status-error` text so existing validation
+// messages are unchanged. These are TEXT-ONLY: a field-level notice ("checking
+// availability…", "code available") is loose helper text, so it gets no fill —
+// same as the error case. The tinted box + border belong to `.formWarning`
+// only and are re-typed below.
+.success {
+    color: var(--status-success);
+}
+
+.info {
+    color: var(--status-info);
+}
+
+// Form-level box, per type. `.formWarning` hardcodes an error-coloured border +
+// fill; these compound selectors (specificity 0,2,0) outrank it regardless of
+// source order, so a success/info ALERT BOX no longer wears the error frame.
+// Scoping the fill here is what keeps field-level notices background-free.
+.formWarning.success {
+    border-color: var(--status-success);
+    background: var(--status-success-bg);
+}
+
+.formWarning.info {
+    border-color: var(--status-info);
+    background: var(--status-info-bg);
+}

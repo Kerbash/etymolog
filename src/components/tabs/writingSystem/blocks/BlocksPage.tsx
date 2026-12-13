@@ -47,8 +47,8 @@
 
 import { useCallback, useMemo, useRef, useState } from 'react';
 
-import Button, { buttonStyles } from 'cyber-components/interactable/buttons/button';
-import NotificationBanner from 'cyber-components/interactable/information/notificationBanner';
+import Button, { buttonStyles } from '@vendor/cyber-components/interactable/buttons/button';
+import NotificationBanner from '@vendor/cyber-components/interactable/information/notificationBanner';
 
 import { useEtymolog } from '../../../../db';
 import type { BlockScheme, BlockTemplate, RoleMatcher } from '../../../../blocks';

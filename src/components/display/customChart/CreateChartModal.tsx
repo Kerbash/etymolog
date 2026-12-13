@@ -10,10 +10,10 @@
 
 import { useState } from 'react';
 import classNames from 'classnames';
-import Modal from 'cyber-components/container/modal/modal.tsx';
-import Button from 'cyber-components/interactable/buttons/button';
-import { buttonStyles } from 'cyber-components/interactable/buttons/button';
-import { graphic, flex } from 'utils-styles';
+import Modal from '@vendor/cyber-components/container/modal/modal.tsx';
+import Button from '@vendor/cyber-components/interactable/buttons/button';
+import { buttonStyles } from '@vendor/cyber-components/interactable/buttons/button';
+import { graphic, flex } from '@vendor/utils-styles';
 import type { CreateChartModalProps } from './types';
 import type { CustomChartDefinition } from '../../../db/api/types';
 import { DialogPanel } from '../../shared';

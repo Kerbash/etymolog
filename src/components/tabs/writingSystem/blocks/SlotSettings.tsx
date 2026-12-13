@@ -1,6 +1,5 @@
 /**
- * SlotSettings — the "Selected box" panel under a template's layout canvas
- * (SYLLABLE_BLOCKS_PLAN §4, template editor C2; BLOCK_PLACEMENT_PLAN.md §4).
+ * SlotSettings — the "Selected box" panel under a template's layout canvas.
  *
  * ```
  *  Selected box: C2

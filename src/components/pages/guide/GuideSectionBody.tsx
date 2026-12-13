@@ -59,7 +59,9 @@ export default function GuideSectionBody({ slug }: GuideSectionBodyProps) {
                             {' '}<em>Select existing glyph</em> to give the letter its shape. Give it a
                             name under <em>Details</em>. Under <em>Pronunciation</em>, type the sound
                             it spells and leave <em>Use in auto-spelling</em> ticked — that is what
-                            lets Etymolog write this letter when it sees that sound. Press
+                            lets Etymolog write this letter when it sees that sound. Tapping the
+                            pronunciation field opens the <strong>IPA picker</strong>, so you can pick
+                            the sound from a chart instead of knowing its symbol. Press
                             {' '}<em>Create grapheme</em>.
                             <GuideFigure
                                 src={alphabetGraphemeForm}
@@ -146,8 +148,10 @@ export default function GuideSectionBody({ slug }: GuideSectionBodyProps) {
                         <li>
                             <strong>Draw signs that fit their boxes.</strong> A box is often tall or
                             narrow, and a square drawing will float inside it. When you draw a glyph,
-                            open the <em>Block guide</em> above the canvas and pick the box you are
-                            drawing for — the canvas highlights that box so you can draw to its shape.
+                            open the <em>Block guide</em> just above the canvas (it stays there in
+                            {' '}<em>Full screen</em> too) and pick the box you are drawing for — the
+                            canvas highlights that box, and its edges become snap guides, so you can
+                            draw to its shape.
                             Use a grapheme&apos;s <em>Other forms</em> to give it a block-specific
                             shape without changing its sound.
                             <GuideFigure

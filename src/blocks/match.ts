@@ -1,6 +1,6 @@
 /**
  * Block script — match one template against a stretch of classified entries
- * (SYLLABLE_BLOCKS_PLAN.md §3.2).
+ *.
  *
  * A template's pattern is a list of roles; each role's slot says how many
  * entries it takes (`[slot.min ?? 1, slot.max ?? 1]` — pitfall P2). Matching is
@@ -58,7 +58,7 @@ export function templateHasCounts(template: BlockTemplate): boolean {
  * first — so earlier items take more entries (`C1(0–3) C2(0–3)` on `s t` puts
  * both in C1).
  *
- * `groups` (DIPHTHONG_BLOCKS_PLAN.md §3.4), parallel to `classes`, glues
+ * `groups`, parallel to `classes`, glues
  * entries that must stay together — a diphthong spelled with two signs. A
  * role then takes WHOLE groups: the group starting at `pos` runs to the first
  * entry with a different id, and is taken only when the role accepts EVERY

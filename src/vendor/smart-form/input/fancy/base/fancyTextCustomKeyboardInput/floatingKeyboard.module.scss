@@ -1,0 +1,102 @@
+/* floatingKeyboard.module.scss - Floating keyboard and input styles */
+
+/**
+ * Floating keyboard container
+ *
+ * Fixed positioned at the bottom of the viewport.
+ * Contains the close bar and the custom keyboard.
+ *
+ * OPAQUE (`--bg-secondary`), not a `--surface-*` token: this is chrome pinned
+ * to the bottom viewport edge that the page scrolls under, and the keys have
+ * to be legible whatever sits behind them. The `--surface-*` tokens are
+ * translucent by design, so the page showed through the key grid.
+ */
+.floating {
+    position: fixed;
+    bottom: 0;
+    left: 0;
+    right: 0;
+    z-index: 99999;
+
+    border-top: 1px solid var(--border-primary, rgba(255, 255, 255, 0.25));
+    --keyboard-panel-bg: var(--bg-secondary, rgb(20, 20, 20));
+    background: var(--keyboard-panel-bg);
+    padding: 0.5rem;
+    padding-bottom: calc(0.5rem + env(safe-area-inset-bottom, 0px));
+    box-shadow: 0 -4px 20px rgba(0, 0, 0, 0.3);
+}
+
+/**
+ * Bar above the key grid holding the close button, so the keyboard can be
+ * dismissed without an outside tap.
+ */
+.keyboardBar {
+    display: flex;
+    justify-content: flex-end;
+    margin-bottom: 0.25rem;
+}
+
+/**
+ * Close button
+ *
+ * Prevents shrinking in flex container.
+ */
+.closeButton {
+    flex-shrink: 0;
+}
+
+/**
+ * Anchored-popover surface (desktop `keyboardPlacement="auto"` on a fine
+ * pointer). Positioned by floating-ui (`position`/`top`/`left` + the `size`
+ * middleware's `max-height`/`width` arrive as inline styles), so this class
+ * carries only look + the height-capped flex column that lets the rendered
+ * keyboard's own body be the scroller.
+ *
+ * TRANSLUCENT `--surface-raised`, not the sheet's opaque `--bg-secondary`: a
+ * popover is a small float attached to the field, layered over arbitrary
+ * content, which is exactly what the raised surface token is for. No colour
+ * literals — `--shadow-raised` simply drops out (leaving the border) in an app
+ * that has not defined it.
+ */
+.popover {
+    z-index: 99999;
+
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+
+    padding: 0.5rem;
+    border: 1px solid var(--border-primary);
+    border-radius: var(--radius-surface, 0.5em);
+    /* `--surface-raised` is translucent by design, and over a form the field
+       labels behind it showed straight through the keys. Layer it over the
+       opaque page background: same tint, nothing bleeding through. */
+    /* Exposed for sticky parts of a rendered keyboard that need an opaque
+       background matching this panel (e.g. the IPA picker's manner chips). */
+    --keyboard-panel-bg: var(--page-background-primary, var(--bg-primary));
+    background: linear-gradient(var(--surface-raised), var(--surface-raised)), var(--keyboard-panel-bg);
+    box-shadow: var(--shadow-raised);
+}
+
+/**
+ * Wrapper around a consumer-supplied `renderKeyboard`. A height-capped flex
+ * column so the rendered keyboard (e.g. the IPA picker) scrolls its own body
+ * rather than growing the panel. In the popover the cap comes from floating-ui's
+ * `size` middleware on the parent; this fills it.
+ */
+.renderKeyboardPanel {
+    flex: 1 1 auto;
+    min-height: 0;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+}
+
+/**
+ * The same wrapper when the rendered keyboard is shown in the bottom SHEET
+ * (narrow viewport / coarse pointer). The sheet itself has no intrinsic height
+ * cap, so pin it to `min(70vh, 560px)` so a tall picker cannot swallow the page.
+ */
+.renderKeyboardPanelSheet {
+    max-height: min(70vh, 560px);
+}

@@ -35,8 +35,8 @@
 
 import { useCallback, useId, useMemo } from 'react';
 
-import BasicTable from 'cyber-components/container/table/basicTable';
-import NotificationBanner from 'cyber-components/interactable/information/notificationBanner';
+import BasicTable from '@vendor/cyber-components/container/table/basicTable';
+import NotificationBanner from '@vendor/cyber-components/interactable/information/notificationBanner';
 
 import { useEtymolog } from '../../../db';
 import type { WritingSystemSettings } from '../../../db/api/types';

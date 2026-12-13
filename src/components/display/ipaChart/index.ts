@@ -1,18 +1,16 @@
 /**
  * IPA Chart Display Components
  *
- * Components for rendering interactive IPA (International Phonetic Alphabet)
- * charts with support for grapheme assignment display.
+ * The syllabary chart and the shared flavour-guide pieces (picker, legend,
+ * tiers, coverage hook). The browse-page charts that once lived here
+ * (combined / consonant / vowel / extra-sounds, and the single chart cell)
+ * were removed in the IPA chart rebuild — the "Sounds & letters" page now
+ * composes the picker chart parts from `cyber-components` instead (see
+ * `components/tabs/grapheme/ipaChart/`).
  *
  * @module display/ipaChart
  */
 
-export { default as IPAChartCell } from './IPAChartCell';
-export { default as IPAConsonantChart } from './IPAConsonantChart';
-export { default as IPAVowelChart } from './IPAVowelChart';
-export { default as IPAExtraSoundsChart } from './IPAExtraSoundsChart';
-export type { IPAExtraSoundsChartProps } from './IPAExtraSoundsChart';
-export { default as IPACombinedChart } from './IPACombinedChart';
 export { default as IPASyllabaryChart } from './IPASyllabaryChart';
 
 // The flavour guide overlay (Phase 4 of the word generator).

@@ -1,0 +1,845 @@
+/* GlyphEditor — Paper.js glyph drawing surface. Colours are semantic tokens. */
+
+.root {
+    display: flex;
+    flex-direction: column;
+    gap: 0.5em;
+    width: 100%;
+    max-width: 680px;
+    padding: 0.5em;
+    background: var(--surface-base);
+    border: var(--border-width, 1px) solid var(--border-primary);
+    border-radius: var(--radius-surface, 8px);
+    outline: none;
+
+    &:focus-visible {
+        border-color: var(--interactive-base);
+        box-shadow: 0 0 0 2px var(--interactive-base);
+    }
+}
+
+/* ── Full screen: a fixed, full-viewport overlay of the whole editor ── */
+.fullscreen {
+    position: fixed;
+    inset: 0;
+    z-index: 2000;
+    max-width: none;
+    margin: 0;
+    border: none;
+    border-radius: 0;
+    background: var(--page-background-primary, var(--surface-base));
+    overflow: auto;
+    /* Honour device safe areas (notches) on mobile. */
+    padding: max(0.5em, env(safe-area-inset-top)) max(0.5em, env(safe-area-inset-right))
+        max(0.5em, env(safe-area-inset-bottom)) max(0.5em, env(safe-area-inset-left));
+
+    .body {
+        flex: 1 1 auto;
+        min-height: 0;
+        align-items: stretch;
+    }
+
+    .stageWrap {
+        min-height: 0;
+        justify-content: center;
+    }
+
+    /* On a short screen the body is squeezed by the bars, the block-guide slot
+       and the palette; the tool rail scrolls rather than running under the
+       palette (the lowest tools — the eraser — were unreachable). */
+    .rail {
+        min-height: 0;
+        max-height: 100%;
+        overflow-y: auto;
+        overflow-x: hidden;
+        overscroll-behavior: contain;
+        scrollbar-width: thin;
+    }
+
+    /* Largest square that fits the area beside/under the rail + bars + palette. */
+    .stage {
+        max-width: 100%;
+        max-height: 100%;
+        width: auto;
+        height: 100%;
+        margin-inline: auto;
+    }
+}
+
+/* ── Top bar: zoom, stroke width, undo/redo/clear ── */
+.topBar {
+    display: flex;
+    align-items: center;
+    gap: 0.5em;
+    flex-wrap: wrap;
+}
+
+.group {
+    display: flex;
+    align-items: center;
+    gap: 0.25em;
+}
+
+.spacer {
+    flex: 1 1 auto;
+}
+
+.ctrl {
+    padding: 0.35em;
+    min-width: auto;
+    background: var(--surface-raised);
+    border: var(--border-width, 1px) solid var(--border-primary);
+    border-radius: var(--radius-control, 4px);
+    color: var(--text-secondary);
+
+    /* Real hover only: on a touch screen :hover sticks to the last-tapped
+       button. The icon takes the on-interactive colour, or it vanishes into the
+       light hover fill. */
+    @media (hover: hover) {
+        &:hover:not(:disabled) {
+            background: var(--interactive-hover);
+            border-color: var(--interactive-base);
+            color: var(--interactive-text);
+        }
+    }
+
+    &:disabled {
+        opacity: 0.4;
+        cursor: not-allowed;
+    }
+}
+
+.ctrlDanger {
+    &:hover:not(:disabled) {
+        background: var(--status-error-bg);
+        border-color: var(--status-error);
+        color: var(--status-error);
+    }
+}
+
+/* A control that shows a short text label beside its icon (e.g. "Fit"). */
+.ctrlLabelled {
+    gap: 0.3em;
+}
+
+.ctrlLabel {
+    font-size: 0.78em;
+}
+
+.zoomValue {
+    min-width: 3.25em;
+    text-align: center;
+    font-size: 0.8em;
+    color: var(--text-secondary);
+    font-variant-numeric: tabular-nums;
+}
+
+/* ── Options bar: a stable-height primary row + a reserved contextual row ──
+   Two stacked rows (not one wrapping flex) so the selection appearing/vanishing
+   never changes the bar's height and the canvas below never jumps. */
+.optionsBar {
+    display: flex;
+    flex-direction: column;
+    gap: 0.25em;
+    font-size: 0.8em;
+    color: var(--text-secondary);
+    padding: 0.15em 0.1em;
+    border-top: var(--border-width, 1px) solid var(--border-secondary);
+    border-bottom: var(--border-width, 1px) solid var(--border-secondary);
+}
+
+/* Tool options + snap. Contents depend only on the active tool, not selection. */
+.optionsPrimary {
+    display: flex;
+    align-items: center;
+    gap: 0.75em;
+    flex-wrap: wrap;
+}
+
+/* Selection actions. Always present; reserves one control-row of height so the
+   canvas does not move when the selection toggles. On a narrow screen the group
+   scrolls horizontally rather than wrapping to a second line. */
+.optionsContextual {
+    display: flex;
+    align-items: center;
+    gap: 0.5em;
+    /* Reserve a full control-row height (the `.ctrl` buttons are ~2.5em tall at
+       this font size) so the empty and filled states are the SAME height and the
+       canvas never jumps when the selection toggles. */
+    min-height: 2.6em;
+    overflow-x: auto;
+    overflow-y: hidden;
+}
+
+.optLabel {
+    display: flex;
+    align-items: center;
+    gap: 0.35em;
+    cursor: pointer;
+}
+
+.optName {
+    color: var(--text-secondary-muted);
+}
+
+.optValue {
+    min-width: 1.6em;
+    text-align: right;
+    font-variant-numeric: tabular-nums;
+}
+
+.slider {
+    width: 90px;
+    cursor: pointer;
+    accent-color: var(--interactive-base);
+}
+
+.sidesInput {
+    width: 3.2em;
+    padding: 0.1em 0.3em;
+    background: var(--bg-secondary);
+    color: var(--text-primary);
+    border: var(--border-width, 1px) solid var(--border-primary);
+    border-radius: var(--radius-control, 4px);
+    font: inherit;
+}
+
+.snapControls {
+    display: flex;
+    align-items: center;
+    gap: 0.5em;
+    flex-wrap: wrap;
+}
+
+.transformGroupBar {
+    display: flex;
+    align-items: center;
+    gap: 0.25em;
+    flex-wrap: wrap;
+}
+
+.snapToggle {
+    display: flex;
+    align-items: center;
+    gap: 0.25em;
+    cursor: pointer;
+
+    input {
+        accent-color: var(--interactive-base);
+    }
+}
+
+/* ── Body: tool rail + canvas stage ── */
+.body {
+    position: relative; /* anchors the tool tooltip */
+    display: flex;
+    gap: 0.5em;
+    align-items: flex-start;
+}
+
+/* Press-and-hold on a touch screen must not select the button text or open the
+   iOS callout (it left chips and tools looking selected/blue). */
+%noTouchSelect {
+    user-select: none;
+    -webkit-user-select: none;
+    -webkit-touch-callout: none;
+    -webkit-tap-highlight-color: transparent;
+}
+
+.rail {
+    display: flex;
+    flex-direction: column;
+    gap: 0.35em;
+    flex: 0 0 auto;
+}
+
+.toolBtn {
+    @extend %noTouchSelect;
+    padding: 0.45em;
+    min-width: auto;
+    background: var(--surface-raised);
+    border: var(--border-width, 1px) solid var(--border-primary);
+    border-radius: var(--radius-control, 4px);
+    color: var(--text-secondary);
+
+    /* Real hover only (see .ctrl): no sticky hover after a tap, and a
+       readable icon on the light hover fill. */
+    @media (hover: hover) {
+        &:hover:not(:disabled) {
+            background: var(--interactive-hover);
+            border-color: var(--interactive-base);
+            color: var(--interactive-text);
+        }
+    }
+
+    &:disabled {
+        opacity: 0.4;
+        cursor: not-allowed;
+    }
+}
+
+/* Tool name + usage, beside the hovered / focused / pressed tool. */
+.toolTip {
+    position: absolute;
+    z-index: 5;
+    transform: translateY(-50%);
+    display: flex;
+    flex-direction: column;
+    gap: 0.1em;
+    max-width: 16em;
+    padding: 0.35em 0.6em;
+    background: var(--surface-overlay);
+    border: var(--border-width, 1px) solid var(--border-primary);
+    border-radius: var(--radius-control, 4px);
+    box-shadow: var(--shadow-raised, none);
+    color: var(--text-primary);
+    font-size: 0.78em;
+    line-height: 1.3;
+    pointer-events: none;
+
+    strong {
+        font-weight: 600;
+        white-space: nowrap;
+    }
+}
+
+.toolTipHint {
+    color: var(--text-secondary);
+}
+
+.toolBtnActive {
+    background: var(--interactive-base);
+    border-color: var(--interactive-active);
+    color: var(--interactive-text);
+
+    @media (hover: hover) {
+        &:hover:not(:disabled) {
+            background: var(--interactive-active);
+        }
+    }
+}
+
+.stageWrap {
+    flex: 1 1 auto;
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 0.5em;
+}
+
+/* The canvas stage is a responsive square. The ink canvas and the SVG guide
+   overlay are stacked absolutely so the overlay tracks the ink exactly. */
+.stage {
+    position: relative;
+    width: 100%;
+    max-width: 640px;
+    aspect-ratio: 1 / 1;
+    min-height: 300px;
+    margin-inline: auto;
+    background: var(--surface-raised);
+    border: var(--border-width, 1px) solid var(--border-primary);
+    border-radius: var(--radius-media, 4px);
+    overflow: hidden;
+    touch-action: none;
+    user-select: none;
+    -webkit-user-select: none;
+    -webkit-touch-callout: none;
+}
+
+.canvas {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    display: block;
+    touch-action: none;
+}
+
+.overlay {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    pointer-events: none;
+}
+
+.errorBanner {
+    padding: 0.5em 0.75em;
+    background: var(--status-error-bg);
+    border: var(--border-width, 1px) solid var(--status-error);
+    border-radius: var(--radius-control, 4px);
+    color: var(--status-error);
+    font-size: 0.85em;
+}
+
+/* Editor notices sit over the top edge of the canvas (the stage is the
+   positioned parent), where the user is looking while they draw. */
+.notice {
+    position: absolute;
+    top: 0.5em;
+    left: 0.5em;
+    right: 0.5em;
+    z-index: 6;
+    padding: 0.4em 0.7em;
+    /* The info tint over an opaque base, so ink underneath never shows through. */
+    background-color: var(--surface-overlay);
+    background-image: linear-gradient(var(--status-info-bg), var(--status-info-bg));
+    border: var(--border-width, 1px) solid var(--status-info);
+    border-radius: var(--radius-control, 4px);
+    color: var(--status-info);
+    font-size: 0.82em;
+    pointer-events: none;
+}
+
+/* ── Overlay marks (document-space, transformed by the view matrix) ── */
+.marginGroup {
+    pointer-events: none;
+}
+
+.margin {
+    fill: var(--bg-secondary);
+    opacity: 0.45;
+}
+
+.gridGroup {
+    pointer-events: none;
+}
+
+.gridLine {
+    stroke: var(--border-secondary);
+    stroke-width: 1;
+    vector-effect: non-scaling-stroke;
+    opacity: 0.6;
+}
+
+.cellBorder {
+    fill: none;
+    stroke: var(--border-primary);
+    stroke-width: 2;
+    vector-effect: non-scaling-stroke;
+}
+
+.guideLine {
+    stroke: var(--interactive-base);
+    stroke-width: 1;
+    stroke-dasharray: 5 4;
+    vector-effect: non-scaling-stroke;
+    opacity: 0.7;
+}
+
+.guideLabel {
+    fill: var(--text-secondary-muted);
+    font-size: 11px;
+    font-family: inherit;
+}
+
+.selectionBox {
+    fill: none;
+    stroke: var(--status-info);
+    stroke-width: 1.5;
+    stroke-dasharray: 4 2;
+    vector-effect: non-scaling-stroke;
+}
+
+/* ── Marquee + transform handles + node anchors (overlay) ── */
+.marquee {
+    fill: color-mix(in srgb, var(--status-info) 12%, transparent);
+    stroke: var(--status-info);
+    stroke-width: 1;
+    stroke-dasharray: 4 2;
+    vector-effect: non-scaling-stroke;
+}
+
+.transformGroup {
+    pointer-events: none;
+}
+
+.resizeHandle {
+    fill: var(--surface-base);
+    stroke: var(--interactive-base);
+    stroke-width: 1.25;
+    vector-effect: non-scaling-stroke;
+}
+
+.rotateHandle {
+    fill: var(--interactive-base);
+    stroke: var(--surface-base);
+    stroke-width: 1;
+    vector-effect: non-scaling-stroke;
+}
+
+.nodeHandleLine {
+    stroke: var(--interactive-base);
+    stroke-width: 1;
+    vector-effect: non-scaling-stroke;
+    opacity: 0.8;
+}
+
+.nodeHandleDot {
+    fill: var(--surface-base);
+    stroke: var(--interactive-base);
+    stroke-width: 1.25;
+    vector-effect: non-scaling-stroke;
+}
+
+.nodeAnchor {
+    fill: var(--surface-base);
+    stroke: var(--interactive-base);
+    stroke-width: 1.25;
+    vector-effect: non-scaling-stroke;
+}
+
+.nodeAnchorSelected {
+    fill: var(--interactive-base);
+    stroke: var(--surface-base);
+    stroke-width: 1.25;
+    vector-effect: non-scaling-stroke;
+}
+
+/* ── Snap indicator (overlay) ── */
+.snapGroup {
+    pointer-events: none;
+}
+
+.snapGuide {
+    stroke: var(--status-info);
+    stroke-width: 1.5;
+    vector-effect: non-scaling-stroke;
+    opacity: 0.9;
+}
+
+.snapMarker {
+    fill: none;
+    stroke: var(--status-info);
+    stroke-width: 1.5;
+    vector-effect: non-scaling-stroke;
+}
+
+.snapPoint {
+    fill: var(--status-good, var(--green));
+    stroke: var(--surface-base);
+    stroke-width: 1;
+    vector-effect: non-scaling-stroke;
+}
+
+/* Eraser brush cursor — a hollow circle at the true brush size. */
+.brushCursor {
+    fill: color-mix(in srgb, var(--status-error) 12%, transparent);
+    stroke: var(--status-error);
+    stroke-width: 1.25;
+    stroke-dasharray: 3 2;
+    vector-effect: non-scaling-stroke;
+    pointer-events: none;
+}
+
+/* ── Live cursor readout + Done button (over the stage) ── */
+.readout {
+    position: absolute;
+    z-index: 5;
+    padding: 0.1em 0.4em;
+    font-size: 0.72em;
+    line-height: 1.4;
+    white-space: nowrap;
+    color: var(--text-primary);
+    background: var(--surface-overlay);
+    border: var(--border-width, 1px) solid var(--border-primary);
+    border-radius: var(--radius-control, 4px);
+    pointer-events: none;
+    font-variant-numeric: tabular-nums;
+}
+
+/* ── Palette (reusable parts) below the canvas ── */
+.palette {
+    display: flex;
+    flex-direction: column;
+    gap: 0.4em;
+    border-top: var(--border-width, 1px) solid var(--border-secondary);
+    padding-top: 0.4em;
+}
+
+.paletteHeader {
+    display: flex;
+    align-items: center;
+}
+
+.paletteToggle {
+    display: flex;
+    align-items: center;
+    gap: 0.35em;
+    padding: 0.15em 0.2em;
+    background: none;
+    border: none;
+    color: var(--text-secondary);
+    font: inherit;
+    font-size: 0.82em;
+    cursor: pointer;
+
+    &:hover {
+        color: var(--text-primary);
+    }
+}
+
+.paletteBody {
+    display: flex;
+    flex-direction: column;
+    gap: 0.45em;
+}
+
+.paletteChips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.3em;
+    overflow-x: auto;
+}
+
+.chip {
+    @extend %noTouchSelect;
+    flex: 0 0 auto;
+    padding: 0.2em 0.6em;
+    background: var(--surface-raised);
+    border: var(--border-width, 1px) solid var(--border-primary);
+    border-radius: var(--radius-pill, 999px);
+    color: var(--text-secondary);
+    font: inherit;
+    font-size: 0.78em;
+    cursor: pointer;
+    white-space: nowrap;
+
+    &:hover {
+        border-color: var(--interactive-base);
+    }
+}
+
+.chipActive {
+    background: var(--interactive-base);
+    border-color: var(--interactive-active);
+    color: var(--interactive-text);
+}
+
+.paletteSearch {
+    width: 100%;
+    max-width: 16em;
+    padding: 0.25em 0.5em;
+    background: var(--bg-secondary);
+    color: var(--text-primary);
+    border: var(--border-width, 1px) solid var(--border-primary);
+    border-radius: var(--radius-control, 4px);
+    font: inherit;
+    font-size: 0.8em;
+}
+
+.paletteError {
+    padding: 0.3em 0.6em;
+    background: var(--status-error-bg);
+    border: var(--border-width, 1px) solid var(--status-error);
+    border-radius: var(--radius-control, 4px);
+    color: var(--status-error);
+    font-size: 0.78em;
+}
+
+.paletteEmpty {
+    margin: 0;
+    padding: 0.4em 0.2em;
+    color: var(--text-secondary-muted);
+    font-size: 0.8em;
+}
+
+.paletteGrid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(64px, 1fr));
+    gap: 0.4em;
+    max-height: 240px;
+    overflow-y: auto;
+}
+
+/* On a narrow screen, switch to a single horizontal-scroll row. */
+@media (max-width: 430px) {
+    .paletteGrid {
+        grid-auto-flow: column;
+        grid-template-columns: none;
+        grid-auto-columns: 72px;
+        overflow-x: auto;
+        overflow-y: hidden;
+    }
+}
+
+.tileWrap {
+    position: relative;
+    display: flex;
+}
+
+.tile {
+    @extend %noTouchSelect;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 0.15em;
+    width: 100%;
+    padding: 0.3em;
+    background: var(--surface-raised);
+    border: var(--border-width, 1px) solid var(--border-primary);
+    border-radius: var(--radius-control, 4px);
+    color: var(--text-primary);
+    cursor: pointer;
+    touch-action: none;
+
+    &:hover:not(:disabled) {
+        border-color: var(--interactive-base);
+        background: var(--interactive-hover);
+    }
+
+    &:disabled {
+        opacity: 0.5;
+        cursor: not-allowed;
+    }
+}
+
+.tileThumb {
+    display: block;
+    width: 100%;
+    aspect-ratio: 1 / 1;
+    color: var(--text-primary);
+
+    :global(svg) {
+        display: block;
+        width: 100%;
+        height: 100%;
+    }
+}
+
+.tileName {
+    max-width: 100%;
+    font-size: 0.68em;
+    line-height: 1.1;
+    color: var(--text-secondary);
+    text-align: center;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.tileActions {
+    position: absolute;
+    top: 1px;
+    right: 1px;
+    display: flex;
+    gap: 1px;
+}
+
+.tileAction {
+    padding: 0.1em 0.2em;
+    min-width: auto;
+    font-size: 0.7em;
+    background: var(--surface-overlay);
+    border: var(--border-width, 1px) solid var(--border-primary);
+    border-radius: var(--radius-control, 3px);
+    color: var(--text-secondary);
+
+    &:hover:not(:disabled) {
+        color: var(--text-primary);
+        border-color: var(--interactive-base);
+    }
+}
+
+.tileActionDanger {
+    &:hover:not(:disabled) {
+        color: var(--status-error);
+        border-color: var(--status-error);
+    }
+}
+
+.tileRename {
+    width: 100%;
+}
+
+.tileRenameInput {
+    width: 100%;
+    padding: 0.2em 0.3em;
+    background: var(--bg-secondary);
+    color: var(--text-primary);
+    border: var(--border-width, 1px) solid var(--interactive-base);
+    border-radius: var(--radius-control, 4px);
+    font: inherit;
+    font-size: 0.72em;
+}
+
+/* A translucent thumbnail following the pointer while dragging a tile. */
+.paletteGhost {
+    position: fixed;
+    z-index: 20;
+    width: 52px;
+    height: 52px;
+    transform: translate(-50%, -50%);
+    opacity: 0.75;
+    pointer-events: none;
+    color: var(--text-primary);
+
+    :global(svg) {
+        display: block;
+        width: 100%;
+        height: 100%;
+    }
+}
+
+/* ── Save-as-piece inline prompt (over the options bar) ── */
+/* Consumer-supplied controls between the bars and the canvas (`headerSlot`). */
+.headerSlot {
+    flex: 0 0 auto;
+    padding: 0.3em 0.1em;
+    min-width: 0;
+
+    /* A slot whose content rendered nothing takes no room. */
+    &:empty {
+        display: none;
+    }
+}
+
+.savePrompt {
+    display: flex;
+    align-items: center;
+    gap: 0.4em;
+    flex-wrap: wrap;
+    padding: 0.3em 0.1em;
+    font-size: 0.8em;
+}
+
+.savePromptInput {
+    padding: 0.25em 0.5em;
+    background: var(--bg-secondary);
+    color: var(--text-primary);
+    border: var(--border-width, 1px) solid var(--border-primary);
+    border-radius: var(--radius-control, 4px);
+    font: inherit;
+}
+
+.savePromptMsg {
+    font-size: 0.95em;
+}
+
+.savePromptError {
+    color: var(--status-error);
+}
+
+.savePromptOk {
+    color: var(--status-success);
+}
+
+.doneBtn {
+    position: absolute;
+    right: 0.5em;
+    bottom: 0.5em;
+    z-index: 6;
+    padding: 0.35em 0.9em;
+    font: inherit;
+    font-size: 0.8em;
+    color: var(--interactive-text);
+    background: var(--interactive-base);
+    border: none;
+    border-radius: var(--radius-pill, 999px);
+    cursor: pointer;
+    box-shadow: var(--shadow-raised, 0 2px 6px rgba(0, 0, 0, 0.3));
+
+    &:hover {
+        background: var(--interactive-active);
+    }
+}

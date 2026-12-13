@@ -1,6 +1,6 @@
 /**
  * SoundList — one editable list of sounds in "Splitting words into blocks"
- * (CONLANG_EDGES_PLAN.md §5.1): the listed entries as removable chips, an add
+ *: the listed entries as removable chips, an add
  * row (button or Enter), a visible warning per entry that will not do
  * anything, the "up to 32" cap line, suggestion buttons and a live example.
  *
@@ -31,7 +31,7 @@
 import { useId, useState } from 'react';
 import type { ReactNode } from 'react';
 
-import Button, { buttonStyles } from 'cyber-components/interactable/buttons/button';
+import Button, { buttonStyles } from '@vendor/cyber-components/interactable/buttons/button';
 
 import { MAX_SOUND_LENGTH, MAX_SOUND_LIST } from '../../../../blocks';
 import { safeNormalize } from '../../../../generator/phonology/features';

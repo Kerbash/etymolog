@@ -1,5 +1,5 @@
 /**
- * classifyEntry / roleAccepts — BLOCK_SCRIPT_PLAN.md §3.1.
+ * classifyEntry / roleAccepts.
  */
 
 import { describe, expect, it } from 'vitest';
@@ -94,7 +94,7 @@ describe('classifyEntry — graphemes', () => {
     });
 });
 
-describe('classifyEntry — a sign whose sound is several consonants (DIPHTHONG_BLOCKS_PLAN.md §3.1)', () => {
+describe('classifyEntry — a sign whose sound is several consonants', () => {
     const several = indexOf(
         fakeGrapheme(30, 'ng'),
         fakeGrapheme(31, 'ts'),
@@ -215,10 +215,10 @@ describe('roleAccepts', () => {
 });
 
 // =============================================================================
-// CONLANG_EDGES_PLAN.md §3.1 — marks, joins, stress
+// marks, joins, stress
 // =============================================================================
 
-describe('classifyEntry — marks, joins and stress (CONLANG_EDGES_PLAN.md §3.1)', () => {
+describe('classifyEntry — marks, joins and stress', () => {
     it('BLOCK_JOIN is the undertie U+203F', () => {
         expect(BLOCK_JOIN).toBe('‿');
     });

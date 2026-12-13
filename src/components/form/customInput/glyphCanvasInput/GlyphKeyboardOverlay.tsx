@@ -14,11 +14,11 @@ import React, {useMemo, useCallback, useEffect, useRef, useState} from 'react';
 import classNames from 'classnames';
 import DOMPurify from 'dompurify';
 
-import CustomKeyboard from 'cyber-components/interactable/customKeyboard/customKeyboard';
-import type {KeyboardCharacter} from 'cyber-components/interactable/customKeyboard/types';
-import {IPA_CHARACTERS} from 'cyber-components/interactable/customKeyboard/ipaCharacters';
-import IconButton from 'cyber-components/interactable/buttons/iconButton/iconButton';
-import HoverToolTip from 'cyber-components/interactable/information/hoverToolTip/hoverToolTip';
+import CustomKeyboard from '@vendor/cyber-components/interactable/customKeyboard/customKeyboard';
+import type {KeyboardCharacter} from '@vendor/cyber-components/interactable/customKeyboard/types';
+import {IPA_CHARACTERS} from '@vendor/cyber-components/interactable/customKeyboard/ipaCharacters';
+import IconButton from '@vendor/cyber-components/interactable/buttons/iconButton/iconButton';
+import HoverToolTip from '@vendor/cyber-components/interactable/information/hoverToolTip/hoverToolTip';
 
 import type {GlyphKeyboardOverlayProps, GlyphLike, KeyboardMode} from './types';
 import {createSpaceGlyph, createVirtualGlyph} from './utils';

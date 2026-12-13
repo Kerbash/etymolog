@@ -9,15 +9,20 @@
  * A future edit that reaches for `--status-success` because it is greener would
  * pass every other test in the repo.
  *
- * Two structural decisions are pinned here as well, both of which fail INVISIBLY
- * in a browser:
+ * Two surfaces are watched here:
  *
- *  - the vowel variant must use `outline` with a negative offset. Its cells live
- *    inside a 48×48 SVG `<foreignObject>`, which clips anything painted outside
- *    the box — a `box-shadow` ring is simply not drawn, and nothing errors.
- *  - `--status-good` must never become a `color:`. It measures 2.74:1 on the
- *    light page, which is why the contrast ratchet's TEXT_TOKENS deliberately
- *    excludes it; as a ring it is a non-text indicator and legal.
+ *  - the APP stylesheets that still paint tiers directly: the syllabary chart
+ *    (row/column headers) and the legend (its swatches). These must use the
+ *    persistent status pairs ONLY, with no hardcoded colour and no `var()`
+ *    fallback that could smuggle one past the app-wide ratchet.
+ *  - the VENDORED key-decoration classes the rebuilt "Sounds & letters" page
+ *    now tints its chart keys through (`keyDim` / `keyBadge` in
+ *    `cyber-components`'s `ipaPicker.module.scss`). The old per-cell stylesheet
+ *    that this ratchet used to read was deleted in the rebuild; the key
+ *    decoration replaces it. The package follows its own
+ *    house style (etymolog-token-with-cyber-fallback, e.g.
+ *    `var(--status-bad, var(--status-error))`), so it is checked against its own
+ *    token set rather than the app's fallback-free one.
  *
  * Node environment: this reads the real stylesheets. Vitest replaces
  * `*.module.scss` imports with a class-name proxy, so the only way to see what
@@ -33,11 +38,24 @@ import { join, resolve } from 'node:path';
 const DIR = resolve(__dirname, '..');
 const read = (file: string) => readFileSync(join(DIR, file), 'utf8');
 
-const CELL = 'IPAChartCell.module.scss';
 const SYLLABARY = 'IPASyllabaryChart.module.scss';
 const LEGEND = 'guideLegend.module.scss';
 
-/** The only colour tokens the guide is allowed to paint with. */
+/** The app stylesheets that still paint tiers directly. */
+const APP_SHEETS = [SYLLABARY, LEGEND];
+
+/**
+ * The picker key-decoration stylesheet. The page tints its chart keys through
+ * these classes, so this is where the tier "paint" lives after the rebuild.
+ */
+const PACKAGE_SCSS = resolve(
+    __dirname,
+    '../../../..',
+    'vendor/cyber-components/interactable/ipaPicker/ipaPicker.module.scss',
+);
+const readPackage = () => readFileSync(PACKAGE_SCSS, 'utf8');
+
+/** The only colour tokens the APP guide rules are allowed to paint with. */
 const ALLOWED_GUIDE_TOKENS = [
     '--status-good',
     '--status-good-bg',
@@ -46,6 +64,16 @@ const ALLOWED_GUIDE_TOKENS = [
     '--status-disabled',
     '--status-disabled-bg',
 ];
+
+/**
+ * The tokens the PACKAGE key decoration paints the tiers with: a neutral badge
+ * (`--text-secondary`) and the persistent-negative "avoid" hue (`--status-bad`,
+ * with the cyber-components `--status-error` fallback). `--interactive-base`
+ * (the `.keySelected` ring) is deliberately NOT here — it is a selection cue,
+ * not a guide colour, which is why the scanned selectors stop at
+ * `keyDim`/`keyBadge`.
+ */
+const ALLOWED_DECORATION_TOKENS = ['--text-secondary', '--status-bad', '--status-error'];
 
 /** The declarations that can carry a colour. */
 const COLOUR_PROPERTY = /\b(background|background-color|box-shadow|outline|outline-color|border|border-color|color|fill|stroke)\s*:/;
@@ -56,10 +84,10 @@ function stripComments(source: string): string {
 }
 
 /**
- * The declarations of every rule whose selector mentions `guide` or `swatch`,
- * flattened. (`swatch` because the legend's key uses the same three tokens
- * under its own names — a swatch that did not match its cell would be a key
- * that lies.)
+ * The declarations of every rule whose selector mentions `guide`, `swatch`,
+ * `keyDim` or `keyBadge`, flattened. (`swatch` because the legend's key uses
+ * the same three tokens under its own names; `keyDim`/`keyBadge` because those
+ * are the picker classes the page tints keys through.)
  *
  * A brace-counting slice rather than a real parser: these are nested SCSS
  * blocks a few levels deep, and everything the ratchet asks about is a
@@ -68,7 +96,7 @@ function stripComments(source: string): string {
 function guideBlocks(source: string): string {
     const clean = stripComments(source);
     const out: string[] = [];
-    const selector = /[.&][A-Za-z0-9_.&:\-\s,]*(?:guide|swatch)[A-Za-z]*[^{}]*\{/g;
+    const selector = /[.&][A-Za-z0-9_.&:\-\s,]*(?:guide|swatch|keyDim|keyBadge)[A-Za-z]*[^{}]*\{/g;
     for (const match of clean.matchAll(selector)) {
         let depth = 1;
         let i = match.index! + match[0].length;
@@ -83,82 +111,95 @@ function guideBlocks(source: string): string {
     return out.join('\n');
 }
 
-describe('guide overlay — the tokens it paints with', () => {
+/** Collect the var() tokens used in colour-bearing declarations of a block set. */
+function colourTokens(blocks: string): string[] {
+    const found: string[] = [];
+    for (const line of blocks.split('\n')) {
+        if (!COLOUR_PROPERTY.test(line)) continue;
+        for (const match of line.matchAll(/var\(\s*(--[a-zA-Z0-9-]+)/g)) {
+            found.push(match[1]);
+        }
+    }
+    return found;
+}
+
+describe('guide overlay — the APP stylesheets', () => {
     it('finds the guide rules at all (an empty scan would pass everything)', () => {
-        for (const file of [CELL, SYLLABARY, LEGEND]) {
+        for (const file of APP_SHEETS) {
             const blocks = guideBlocks(read(file));
             expect(blocks.length, `${file} has no guide rules`).toBeGreaterThan(40);
         }
     });
 
-    it.each([CELL, SYLLABARY, LEGEND])(
+    it.each(APP_SHEETS)(
         '%s paints the tiers with the three persistent status pairs only',
         (file) => {
             // Only the COLOUR-bearing declarations are checked: a guide rule is
             // free to reach for `--radius-chip` for its corners, and pinning
             // shape tokens here would be a rule about the wrong thing.
-            const offences: string[] = [];
-            for (const line of guideBlocks(read(file)).split('\n')) {
-                if (!COLOUR_PROPERTY.test(line)) continue;
-                for (const match of line.matchAll(/var\(\s*(--[a-zA-Z0-9-]+)/g)) {
-                    if (!ALLOWED_GUIDE_TOKENS.includes(match[1])) {
-                        offences.push(`${file}: ${match[1]}`);
-                    }
-                }
-            }
+            const offences = colourTokens(guideBlocks(read(file)))
+                .filter((token) => !ALLOWED_GUIDE_TOKENS.includes(token))
+                .map((token) => `${file}: ${token}`);
             expect(offences).toEqual([]);
         },
     );
 
-    it.each([CELL, SYLLABARY, LEGEND])('%s hardcodes no colour in a guide rule', (file) => {
+    it.each(APP_SHEETS)('%s hardcodes no colour in a guide rule', (file) => {
         // Duplicated from the app-wide ratchet on purpose: this is the rule the
         // overlay is most likely to break, and a local failure names the file.
         expect(guideBlocks(read(file))).not.toMatch(/#[0-9a-fA-F]{3,8}\b|\brgba?\s*\(|\bhsla?\s*\(/);
     });
 
-    it.each([CELL, SYLLABARY, LEGEND])('%s passes no fallback to var()', (file) => {
+    it.each(APP_SHEETS)('%s passes no fallback to var()', (file) => {
         for (const match of guideBlocks(read(file)).matchAll(/var\(\s*--[a-zA-Z0-9-]+([^)]*)/g)) {
             expect(match[1]).not.toContain(',');
         }
     });
 
-    it.each([CELL, SYLLABARY, LEGEND])('%s never makes --status-good a text colour', (file) => {
+    it.each(APP_SHEETS)('%s never makes --status-good a text colour', (file) => {
         // 2.74:1 on the light page. It is a fill and a ring, never a letter.
         expect(stripComments(read(file))).not.toMatch(/(^|[^-])color\s*:\s*var\(\s*--status-good/);
     });
 });
 
-describe('guide overlay — the structural decisions', () => {
-    it('rings the vowel variant with an inset outline, not a clipped box-shadow', () => {
-        const cell = stripComments(read(CELL));
-        const vowelGuide = cell.slice(cell.indexOf('&.vowel {', cell.indexOf('guideAvoid')));
-
-        expect(vowelGuide).toContain('outline-offset: -2px');
-        expect(vowelGuide).toMatch(/box-shadow:\s*none/);
-        expect(vowelGuide).toContain('var(--status-good)');
-        expect(vowelGuide).toContain('var(--status-info)');
+describe('guide overlay — the picker key decoration', () => {
+    it('finds the key-decoration rules in the package stylesheet', () => {
+        const blocks = guideBlocks(readPackage());
+        expect(blocks.length, 'ipaPicker.module.scss has no keyDim/keyBadge rules').toBeGreaterThan(
+            40,
+        );
     });
 
-    it('keeps the focus ring after the guide so it still wins', () => {
-        // Both are `outline` on the vowel variant and both weigh the same, so
-        // the LATER rule wins. If the focus ring moves back up the file it
-        // disappears behind the overlay and keyboard navigation goes dark.
-        const cell = stripComments(read(CELL));
-        expect(cell.lastIndexOf('&.clickable:focus')).toBeGreaterThan(cell.indexOf('&.guideCore'));
+    it('tints the tiers with the neutral badge and the persistent-bad hue only', () => {
+        const offences = colourTokens(guideBlocks(readPackage()))
+            .filter((token) => !ALLOWED_DECORATION_TOKENS.includes(token))
+            .map((token) => `ipaPicker.module.scss: ${token}`);
+        expect(offences).toEqual([]);
     });
 
-    it('never lets the guide hide work the user has already done', () => {
-        const cell = stripComments(read(CELL));
-        const assignedAvoid = cell.slice(cell.indexOf('&.assigned.guideAvoid'));
-        const opacity = Number(assignedAvoid.match(/opacity:\s*([\d.]+)/)?.[1]);
-
-        expect(opacity).toBeGreaterThanOrEqual(0.7);
+    it('hardcodes no colour in a key-decoration rule', () => {
+        expect(guideBlocks(readPackage())).not.toMatch(
+            /#[0-9a-fA-F]{3,8}\b|\brgba?\s*\(|\bhsla?\s*\(/,
+        );
     });
 
-    it('lifts the unassigned dimming for both lit tiers', () => {
-        // A core sound the script has NOT got is the most useful thing on the
-        // chart; leaving it at the unassigned 0.6 would bury exactly that.
-        const cell = stripComments(read(CELL));
-        expect(cell).toMatch(/&\.unassigned\.guideCore,\s*&\.unassigned\.guideFlavour\s*\{[^}]*opacity:\s*1/);
+    it('never buries a letter the user has already drawn', () => {
+        // The replacement for the old cell's "lifts the unassigned dimming" and
+        // "assigned-avoid stays readable" rules: an "avoid" sound is dimmed
+        // (`.keyDim`), but a sound that already HAS a letter is work done, so
+        // its dimming is lifted back up — never below 0.6, even when the current
+        // flavour would rather it had not been used.
+        const clean = stripComments(readPackage());
+
+        const dim = clean.slice(clean.indexOf('.keyDim {'));
+        const baseOpacity = Number(dim.match(/opacity:\s*([\d.]+)/)?.[1]);
+        expect(baseOpacity, 'avoid keys must actually dim').toBeLessThan(0.6);
+
+        const hasLetter = clean.slice(clean.indexOf('.keyHasLetter.keyDim'));
+        const liftedOpacity = Number(hasLetter.match(/opacity:\s*([\d.]+)/)?.[1]);
+        expect(liftedOpacity, 'a has-letter key is never below 0.6 opacity').toBeGreaterThanOrEqual(
+            0.6,
+        );
+        expect(liftedOpacity).toBeGreaterThan(baseOpacity);
     });
 });

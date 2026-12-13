@@ -55,6 +55,33 @@ export function blockGuideOptions(scheme: BlockScheme | null): BlockGuideOption[
     return options;
 }
 
+/** A guide line the glyph editor draws AND snaps to (its `GuideLine` shape). */
+export interface BlockGuideLine {
+    axis: 'x' | 'y';
+    at: number;
+}
+
+const BLOCK_CANVAS_SIZE = 300;
+
+/**
+ * The four edges of a chosen box as glyph-editor guide lines in 300-space, so
+ * the editor snaps to them (Guides snapping) — drawing a sign TO the box is much
+ * easier when its edges pull the pen. Left/right edges are vertical (`axis: 'x'`),
+ * top/bottom horizontal (`axis: 'y'`). `inset` is the cell inset the box maps onto
+ * (the same `GLYPH_GUIDE_INSET` the overlay uses), so lines align with the boxes.
+ */
+export function blockGuideLines(option: BlockGuideOption, inset: number): BlockGuideLine[] {
+    const origin = BLOCK_CANVAS_SIZE * inset;
+    const size = BLOCK_CANVAS_SIZE * (1 - 2 * inset);
+    const { x, y, w, h } = option.slot;
+    return [
+        { axis: 'x', at: origin + x * size },
+        { axis: 'x', at: origin + (x + w) * size },
+        { axis: 'y', at: origin + y * size },
+        { axis: 'y', at: origin + (y + h) * size },
+    ];
+}
+
 /** `0.5` → `"50%"`, rounded to whole percent. */
 function percent(value: number): string {
     return `${Math.round(value * 100)}%`;

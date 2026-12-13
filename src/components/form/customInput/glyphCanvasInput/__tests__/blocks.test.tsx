@@ -1,6 +1,6 @@
 // @vitest-environment happy-dom
 /**
- * GlyphCanvasInput — blocks while spelling (BLOCK_SCRIPT_PLAN Phase 6).
+ * GlyphCanvasInput — blocks while spelling.
  *
  * The REAL canvas input, inside the REAL `EtymologProvider` over a real
  * (sql.js) database with a SAVED block scheme — the canvas reads the scheme
@@ -15,7 +15,7 @@
  *    "Auto" strips it, "Split before" inserts `.`, "Join" removes it;
  *  - the Boundary key and the physical `.` key insert a boundary, drawn as a
  *    boundary tile; the Join key (right after it) inserts `‿`, drawn as a
- *    slim join tile (CONLANG_EDGES_PLAN.md §5.2);
+ *    slim join tile;
  *  - the auto-spell lock: popover read-only with the lock's text; a derived
  *    spelling containing `.` shows a boundary tile;
  *  - scheme disabled: none of the block UI mounts, `.` does nothing, and the
@@ -47,7 +47,7 @@ import { etymologApi } from '../../../../../db/api';
 import { deriveAutoSpelledGlyphOrder } from '../../../../../db/respellService';
 import { createGraphemeEntry, type SpellingEntry } from '../../../../../db/utils/spellingUtils';
 import type { BlockScheme } from '../../../../../blocks';
-import { SmartForm, useSmartForm } from 'smart-form/smartForm';
+import { SmartForm, useSmartForm } from '@vendor/smart-form/smartForm';
 import GlyphCanvasInput from '../GlyphCanvasInput';
 import type { GlyphCanvasInputRef, LockedSpelling } from '../types';
 import {

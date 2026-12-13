@@ -1,5 +1,5 @@
 /**
- * segmentEntries — BLOCK_SCRIPT_PLAN.md §3.2 (+ SYLLABLE_BLOCKS, DIPHTHONG_BLOCKS, CONLANG_EDGES_PLAN.md §3.3, §4).
+ * segmentEntries.
  */
 
 import { describe, expect, it } from 'vitest';
@@ -97,7 +97,7 @@ describe('segmentEntries', () => {
     });
 
     it('a word-break is structural too: it breaks the run so a block never spans it', () => {
-        // SCRIPT_SPACING_PLAN Phase B: a hidden separator emits an invisible
+        // A hidden separator emits an invisible
         // `word-break`. It must still close the run — `ka` + break + `ti` never
         // greedily forms one block across the word boundary.
         const s = scheme([roles.C1, roles.V, roles.C2], [CVC, CV]);
@@ -176,7 +176,7 @@ describe('segmentEntries', () => {
 });
 
 // =============================================================================
-// SYLLABLE_BLOCKS_PLAN.md §3.3 — template mode with slot counts
+// template mode with slot counts
 // =============================================================================
 
 describe('segmentEntries with slot counts (template mode)', () => {
@@ -235,7 +235,7 @@ describe('segmentEntries with slot counts (template mode)', () => {
 });
 
 // =============================================================================
-// SYLLABLE_BLOCKS_PLAN.md §3.3 — syllable mode
+// syllable mode
 // =============================================================================
 
 describe('segmentEntries by syllable', () => {
@@ -408,7 +408,7 @@ describe('segmentEntries by syllable: opaque units joining a neighbour', () => {
 });
 
 // =============================================================================
-// DIPHTHONG_BLOCKS_PLAN.md §3.5 — vowels said as one stay in one block
+// vowels said as one stay in one block
 // =============================================================================
 
 describe('segmentEntries by syllable: diphthongs', () => {
@@ -511,11 +511,11 @@ describe('segmentEntries by syllable: diphthongs', () => {
 });
 
 // =============================================================================
-// CONLANG_EDGES_PLAN.md §3.3 — marks ride with the sign before them; `‿`
+// marks ride with the sign before them; `‿`
 // joins; stress marks cut like `.`
 // =============================================================================
 
-describe('segmentEntries: marks, joins and stress (CONLANG_EDGES_PLAN.md §3.3)', () => {
+describe('segmentEntries: marks, joins and stress', () => {
     const TONE = 50;
     const withMark = indexOf(
         fakeGrapheme(K, 'k'),
@@ -628,10 +628,10 @@ describe('segmentEntries: marks, joins and stress (CONLANG_EDGES_PLAN.md §3.3)'
 });
 
 // =============================================================================
-// CONLANG_EDGES_PLAN.md §4 — syllable-sign codas, syllabic consonants
+// syllable-sign codas, syllabic consonants
 // =============================================================================
 
-describe('segmentEntries by syllable: a syllable sign takes its coda (CONLANG_EDGES_PLAN.md §4.1)', () => {
+describe('segmentEntries by syllable: a syllable sign takes its coda', () => {
     const SYLC = template('SYLC', ['SYL', 'C2']);
     const bySyllable = (templates: Parameters<typeof scheme>[1]) => ({
         ...scheme([roles.SYL, roles.C1, roles.V, roles.C2], templates),
@@ -681,7 +681,7 @@ describe('segmentEntries by syllable: a syllable sign takes its coda (CONLANG_ED
     });
 });
 
-describe('segmentEntries by syllable: syllabic consonants (CONLANG_EDGES_PLAN.md §4.2)', () => {
+describe('segmentEntries by syllable: syllabic consonants', () => {
     const CORE = { id: 'R', label: 'Core', matcher: { kind: 'class', letter: 'R' } } satisfies BlockRole;
     const withList = (roleList: BlockRole[], templates: BlockTemplate[], syllabicConsonants?: string[]) => ({
         ...scheme(roleList, templates),

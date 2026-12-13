@@ -1,6 +1,6 @@
 /**
  * ScriptSpacingSettings — the two conlang-wide spacing controls
- * (SCRIPT_SPACING_PLAN.md §5), shown BELOW the rule tables on the Writing
+ *, shown BELOW the rule tables on the Writing
  * System page and in the "Spacing" section on the Blocks page.
  *
  *  - **Letter spacing** — how far apart consecutive letters / blocks sit within

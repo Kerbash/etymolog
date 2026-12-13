@@ -1,0 +1,235 @@
+.headerFooterSizer {
+    max-width: 1600px;
+    flex-grow: 1;
+    width: 100%;
+    justify-content: space-between;
+    display: flex;
+    flex-direction: column;
+
+    padding: 0 1rem;
+}
+
+.contentSizer {
+    max-width: var(--max-width, 1440px);
+    flex-grow: 1;
+    width: 100%;
+    justify-content: space-between;
+    display: flex;
+    flex-direction: column;
+}
+
+.contentContainerSizeTemplate {
+    max-width: var(--max-width, 1440px);
+    flex-grow: 1;
+    width: 100%;
+    justify-content: space-between;
+
+    // Format properties
+    box-sizing: border-box;
+    margin: 0 5em;
+    padding-top: 1rem;
+    border-right: 1px solid var(--border-secondary);
+    border-left: 1px solid var(--border-secondary);
+
+    > * {
+        margin: 0 -.5px;
+    }
+}
+
+@mixin contentContainerFormatTemplate {
+    @extend .contentContainerSizeTemplate;
+    display: flex;
+    flex-direction: column;
+}
+
+.contentContainerFormat {
+    @include contentContainerFormatTemplate;
+}
+
+/* expose this so other components can use it */
+.contentContainer {
+    @extend .contentContainerFormat;
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+}
+
+/* Parent Size */
+
+.parentWidth {
+    width: 100% !important;
+}
+
+.parentHeight {
+    height: 100% !important;
+}
+
+.parentSize {
+    width: 100%;
+    height: 100%;
+}
+
+/* traditional padding */
+
+.paddingNone {
+    padding: 0;
+}
+
+.paddingXS {
+    padding: 0.125em;
+}
+
+.paddingXSHeight {
+    padding: 0.125em 0;
+}
+
+.paddingXSWidth {
+    padding: 0 0.125em;
+}
+
+.paddingS {
+    padding: 0.25em;
+}
+
+.paddingSHeight {
+    padding: 0.25em 0;
+}
+
+.paddingSWidth {
+    padding: 0 0.25em;
+}
+
+.paddingM {
+    padding: 0.5em;
+}
+
+.paddingMHeight {
+    padding: 0.5em 0;
+}
+
+.paddingMWidth {
+    padding: 0 0.5em;
+}
+
+.paddingL {
+    padding: 0.75em;
+}
+
+.paddingLHeight {
+    padding: 0.75em 0;
+}
+
+.paddingLWidth {
+    padding: 0 0.75em;
+}
+
+.paddingXL {
+    padding: 1em;
+}
+
+.paddingXLHeight {
+    padding: 1em 0;
+}
+
+.paddingXLWidth {
+    padding: 0 1em;
+}
+
+.paddingText {
+    padding: 0.25em 1em;
+}
+
+/* traditional margin */
+
+.marginNone {
+    margin: 0;
+}
+
+.marginXS {
+    margin: 0.125em;
+}
+
+.marginXSHeight {
+    margin: 0.125em 0;
+}
+
+.marginXSWidth {
+    margin: 0 0.125em;
+}
+
+.marginS {
+    margin: 0.25em;
+}
+
+.marginSHeight {
+    margin: 0.25em 0;
+}
+
+.marginSWidth {
+    margin: 0 0.25em;
+}
+
+.marginM {
+    margin: 0.5em;
+}
+
+.marginMHeight {
+    margin: 0.5em 0;
+}
+
+.marginMWidth {
+    margin: 0 0.5em;
+}
+
+.marginL {
+    margin: 0.75em;
+}
+
+.marginLHeight {
+    margin: 0.75em 0;
+}
+
+.marginLWidth {
+    margin: 0 0.75em;
+}
+
+.marginXL {
+    margin: 1em;
+}
+
+.marginXLHeight {
+    margin: 1em 0;
+}
+
+.marginXLWidth {
+    margin: 0 1em;
+}
+
+.marginTopAuto {
+    margin-top: auto;
+}
+
+/* Helper classes for flexbox */
+.centerChildrenColumn {
+    width: 100%;
+    height: 100%;
+
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+}
+
+/* width and height utilities */
+.fitContent {
+    width: fit-content;
+    height: fit-content;
+}
+
+.fitWidth {
+    width: fit-content !important;
+}
+
+.fitHeight {
+    height: fit-content !important;
+}

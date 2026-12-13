@@ -7,13 +7,13 @@
 
 import { useMemo, useRef } from 'react';
 
-import QuickFactsRow, { type QuickFact } from 'cyber-components/display/quickFactsRow';
+import QuickFactsRow, { type QuickFact } from '@vendor/cyber-components/display/quickFactsRow';
 import type { PhraseTranslationResult, GraphemeComplete } from '../../../../db/types';
 import type { WritingSystemSettings } from '../../../../db/api/types';
 import type { LayoutStrategyType } from '../../../display/spelling/types';
 import type { GlyphSpellingDisplayRef } from '../../../display/spelling/types';
 import GlyphSpellingDisplay from '../../../display/spelling/GlyphSpellingDisplay';
-import SvgIcon from 'cyber-components/graphics/decor/svgIcon/svgIcon';
+import SvgIcon from '@vendor/cyber-components/graphics/decor/svgIcon/svgIcon';
 import ExportDropdown from './ExportDropdown';
 import styles from '../translator.module.scss';
 

@@ -16,8 +16,8 @@
 import { useCallback, useId, useMemo, useRef, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 
-import { PannableCanvas } from 'cyber-components/interactable/canvas/pannableCanvas';
-import type { PannableCanvasRef } from 'cyber-components/interactable/canvas/pannableCanvas';
+import { PannableCanvas } from '@vendor/cyber-components/interactable/canvas/pannableCanvas';
+import type { PannableCanvasRef } from '@vendor/cyber-components/interactable/canvas/pannableCanvas';
 
 import {
     GuideLegend,
@@ -145,8 +145,8 @@ export default function SyllabaryChartPage() {
                     minScale={0.2}
                     maxScale={2}
                     showControls
-                    /* Wheel-zoom OFF so the page scrolls over the chart — see the
-                       note on IPACombinedChart. Zoom via the +/−/⟲ controls and pinch. */
+                    /* Wheel-zoom OFF so the page scrolls over the chart. Zoom via
+                       the +/−/⟲ controls and pinch. */
                     enableWheel={false}
                     contentDimensions={{
                         initialPosition: 'top',

@@ -1,7 +1,7 @@
 /**
  * WordSeparationSetting — the conlang-wide "how are words separated" control,
  * shown inside {@link ScriptSpacingSettings} on both the Writing System and
- * Blocks pages (SCRIPT_SPACING_PLAN.md §4).
+ * Blocks pages.
  *
  * A front-end over the EXISTING `settings.punctuation.wordSeparator` — NO new
  * stored field. The mode is derived from that config
