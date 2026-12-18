@@ -472,6 +472,7 @@ describe('TemplateEditor', () => {
             expect([...select.options].map((o) => o.textContent)).toEqual([
                 'Fit inside the box',
                 'Fill the box (may overflow)',
+                'Stretch to fill the box',
             ]);
             expect(select.value).toBe('fit');
             expect('fill' in slot('role-1')).toBe(false);

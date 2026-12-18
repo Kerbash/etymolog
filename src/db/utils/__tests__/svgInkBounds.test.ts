@@ -71,15 +71,16 @@ describe('estimateInkBounds — what the glyph editor emits', () => {
 describe('estimateInkBounds — refuses what it cannot measure exactly', () => {
     it.each([
         ['a transform', '<g transform="scale(2)"><rect x="0" y="0" width="10" height="10"></rect></g>'],
-        ['a nested svg that is not a plain meet viewport', '<svg x="0" y="0" width="24" height="24" viewBox="0 0 300 300" preserveAspectRatio="none"><rect x="0" y="0" width="10" height="10"></rect></svg>'],
+        ['a nested svg with an unknown align', '<svg x="0" y="0" width="24" height="24" viewBox="0 0 300 300" preserveAspectRatio="xCenter meet"><rect x="0" y="0" width="10" height="10"></rect></svg>'],
         ['a nested svg with no size', '<svg viewBox="0 0 300 300"><rect x="0" y="0" width="10" height="10"></rect></svg>'],
         ['a nested svg with a transform', '<svg x="0" y="0" width="24" height="24" viewBox="0 0 300 300" transform="scale(2)"><rect x="0" y="0" width="10" height="10"></rect></svg>'],
         ['something unmeasurable inside a nested svg', '<svg x="0" y="0" width="24" height="24" viewBox="0 0 100 100"><text x="5" y="5">p</text></svg>'],
         ['unbalanced nested svg tags', '<svg x="0" y="0" width="24" height="24" viewBox="0 0 100 100"><rect x="0" y="0" width="10" height="10"></rect>'],
         ['text (an IPA stand-in)', '<text x="50" y="50">p</text>'],
         ['an image', '<image href="data:image/png;base64,AAAA" x="0" y="0" width="10" height="10"></image>'],
-        ['a relative path', '<path d="m 10 10 l 20 20"></path>'],
-        ['an arc', '<path d="M 10 10 A 5 5 0 0 1 20 20"></path>'],
+        ['a path with a number before any command', '<path d="10 10 L 20 20"></path>'],
+        ['a path with a missing coordinate', '<path d="M 10 10 C 20 20 30"></path>'],
+        ['an arc with compact flags', '<path d="M 10 10 A 5 5 0 011 20 20"></path>'],
         ['a rect missing its size', '<rect x="10" y="10"></rect>'],
         ['nothing drawn at all', ''],
     ])('%s → null', (_label, inner) => {
@@ -177,8 +178,8 @@ describe('estimateInkBounds — nested cell align × {meet, slice}', () => {
         expectBox(estimateInkBounds(root('xMaxYMax slice')), inkBox(0, 0, 40, 100));
     });
 
-    it('preserveAspectRatio="none" (non-uniform) stays unmeasurable', () => {
-        expect(estimateInkBounds(root('none'))).toBeNull();
+    it('preserveAspectRatio="none" (a Stretch cell) is measured, one scale per axis', () => {
+        expect(estimateInkBounds(root('none'))).not.toBeNull();
     });
 });
 
@@ -206,5 +207,87 @@ describe('nestSvgToInk — hairline floor', () => {
     it('an unmeasurable source gets no hairline (it is nested exactly as before)', () => {
         const text = doc('<text x="50" y="50">p</text>');
         expect(nestSvgToInk(text, { x: 0, y: 0, w: 10, h: 10 })).not.toContain('data-hairline');
+    });
+});
+
+describe('estimateInkBounds — relative commands and arcs (freehand strokes)', () => {
+    it('a relative path measures exactly like its absolute twin', () => {
+        const rel = estimateInkBounds(doc('<path d="m 10 10 l 20 20 h 30 v -5 z m 5 5 l 1 1"></path>'));
+        const abs = estimateInkBounds(doc('<path d="M 10 10 L 30 30 H 60 V 25 Z M 15 15 L 16 16"></path>'));
+        expectBox(rel, abs!);
+        expectBox(rel, inkBox(10, 10, 50, 20));
+    });
+
+    it('relative curve control points are taken from the start of EACH segment', () => {
+        // c dx1 dy1 dx2 dy2 dx dy, twice: the second segment starts at (110, 100).
+        const box = estimateInkBounds(doc('<path d="M 100 100 c 0 -10 10 -10 10 0 c 0 20 10 20 10 0"></path>'));
+        expectBox(box, inkBox(100, 90, 20, 30));
+    });
+
+    it('implicit repeats of a relative moveto are relative linetos', () => {
+        const box = estimateInkBounds(doc('<path d="m 10 10 5 5 5 5"></path>'));
+        expectBox(box, inkBox(10, 10, 10, 10));
+    });
+
+    it('s, q and t follow the current point', () => {
+        const box = estimateInkBounds(doc('<path d="M 0 0 q 10 20 20 0 t 20 0 s 10 -30 20 0"></path>'));
+        expect(box).not.toBeNull();
+        expect(box!.x).toBeCloseTo(0, 6);
+        expect(box!.width).toBeCloseTo(60, 6);
+        expect(box!.y).toBeCloseTo(-30, 6);
+        expect(box!.y + box!.height).toBeCloseTo(20, 6);
+    });
+
+    it('measures a pencil stroke as the glyph editor saves it (M x,y then relative c runs)', () => {
+        // The shape of a real saved stroke (an owner's hand-drawn sign).
+        const stroke = '<path d="M142.7,121.67c-0.57,0 -1.13,0 -1.7,0c-5,0 -10,2 -20,8" fill="none" stroke="currentColor" stroke-width="4"></path>';
+        const box = estimateInkBounds(doc(stroke));
+        expect(box).not.toBeNull();
+        // Ink (control points included) runs x 121.0..142.7 and y 121.67..129.67,
+        // padded by half the 4-wide stroke.
+        expect(box!.x).toBeCloseTo(121 - 2, 2);
+        expect(box!.x + box!.width).toBeCloseTo(142.7 + 2, 2);
+        expect(box!.y).toBeCloseTo(121.67 - 2, 2);
+        expect(box!.y + box!.height).toBeCloseTo(129.67 + 2, 2);
+    });
+
+    it('a quarter arc adds the ellipse extreme it sweeps through', () => {
+        // From (0,10) to (10,0) around centre (0,0) (sweep 0 = decreasing angle):
+        // a quarter circle whose extremes are its own endpoints.
+        const quarter = estimateInkBounds(doc('<path d="M 0 10 A 10 10 0 0 0 10 0"></path>'));
+        expectBox(quarter, inkBox(0, 0, 10, 10));
+        // A half circle from (0,0) to (20,0) bulging DOWN (sweep 0 in SVG's y-down space)
+        // reaches y = 10; bulging up (sweep 1) reaches y = -10.
+        const down = estimateInkBounds(doc('<path d="M 0 0 A 10 10 0 0 0 20 0"></path>'));
+        expectBox(down, inkBox(0, 0, 20, 10));
+        const up = estimateInkBounds(doc('<path d="M 0 0 A 10 10 0 0 1 20 0"></path>'));
+        expectBox(up, inkBox(0, -10, 20, 10));
+    });
+
+    it('an arc whose radii are too small is scaled up (spec) and still bounded', () => {
+        const box = estimateInkBounds(doc('<path d="M 0 0 a 1 1 0 0 0 20 0"></path>'));
+        expectBox(box, inkBox(0, 0, 20, 10));
+    });
+
+    it('a relative arc and a zero-radius arc (a straight line)', () => {
+        expectBox(estimateInkBounds(doc('<path d="M 5 5 a 10 10 0 0 0 20 0"></path>')), inkBox(5, 5, 20, 10));
+        expectBox(estimateInkBounds(doc('<path d="M 0 0 A 0 5 0 0 0 20 10"></path>')), inkBox(0, 0, 20, 10));
+    });
+});
+
+describe('estimateInkBounds — a stretched (none) nested cell', () => {
+    it('maps each axis with its own scale', () => {
+        const cell = '<svg x="10" y="20" width="60" height="30" viewBox="0 0 100 100" preserveAspectRatio="none"><rect x="0" y="0" width="100" height="100"></rect></svg>';
+        expectBox(estimateInkBounds(doc(cell, '0 0 100 100')), inkBox(10, 20, 60, 30));
+    });
+});
+
+describe('nestSvgToInk — a freehand glyph is ink-fitted, not canvas-fitted', () => {
+    it('uses the stroke ink as the viewBox (not 0 0 300 300)', () => {
+        const glyph = doc('<path d="M100,100c20,0 40,0 60,0c0,20 0,40 0,60" fill="none" stroke="currentColor" stroke-width="4"></path>');
+        const nested = nestSvgToInk(glyph, { x: 25, y: 25, w: 50, h: 50 }, { x: 0, y: 0, w: 100, h: 100 }, { scale: 'stretch' });
+        expect(nested).toContain('viewBox="98 98 64 64"');
+        expect(nested).toContain('preserveAspectRatio="none"');
+        expect(nested).toContain('x="25" y="25" width="50" height="50"');
     });
 });

@@ -17,12 +17,11 @@
  *  - strokes are padded by half their `stroke-width`.
  *
  * Anything it cannot measure exactly returns `null` and the caller falls back
- * to the full `viewBox`: a `transform`, an `<image>`, `<text>`, `<use>`, an arc
- * or relative path command, a nested `<svg>` with `preserveAspectRatio="none"`
- * (non-uniform scale) or an otherwise unparseable viewport, or any element it
- * does not know. Nested `<svg>` cells — the row a multi-glyph form is combined
- * into, or a placed sign — ARE measured through their viewports, at every
- * align × {meet, slice}: `meet` fits the cell's ink inside its viewport and
+ * to the full `viewBox`: a `transform`, an `<image>`, `<text>`, `<use>`, a
+ * malformed path, a nested `<svg>` with an unparseable viewport, or any
+ * element it does not know. Nested `<svg>` cells — the row a multi-glyph form
+ * is combined into, or a placed sign — ARE measured through their viewports, at
+ * every align × {meet, slice} and `none` (a Stretch cell, one scale per axis): `meet` fits the cell's ink inside its viewport and
  * clips it there; `slice` covers the viewport and lets the ink overflow
  * (`overflow="visible"`), the overflow measured up to the document's own
  * `viewBox` (the block root clips). Falling back draws exactly what the app
@@ -94,8 +93,17 @@ class Box {
 }
 
 /**
- * Points named by an ABSOLUTE path's commands, or `null` for a path using
- * something this does not follow (relative commands, arcs).
+ * Points whose bounding box contains everything a path draws, or `null` for a
+ * path this cannot follow (malformed data, an arc with flags it cannot read).
+ *
+ * Absolute AND relative commands are followed (`m l h v c s q t a z`, either
+ * case, with implicit repeats). Relative coordinates are resolved against the
+ * current point at the START of each segment, as the SVG spec says, so a
+ * freehand stroke written as `M x y c … c …` (what the glyph editor's pencil
+ * saves) measures exactly like its absolute twin. Every control point of a
+ * Bézier is included — the curve lies inside their hull, so the box is
+ * conservative. An arc contributes its endpoints plus the extreme points of
+ * its ellipse that fall inside the swept angle (`arcExtremes`), which is exact.
  */
 function pathPoints(d: string): Array<[number, number]> | null {
     const tokens = d.match(/[A-Za-z]|[-+]?(?:\d+\.?\d*|\.\d+)(?:[eE][-+]?\d+)?/g);
@@ -104,42 +112,165 @@ function pathPoints(d: string): Array<[number, number]> | null {
     let command = '';
     let cx = 0;
     let cy = 0;
+    // Where the current subpath started: `Z` returns there.
+    let sx = 0;
+    let sy = 0;
     let i = 0;
-    const next = () => Number(tokens[i++]);
+    const isCommand = (token: string | undefined) => token !== undefined && /^[A-Za-z]$/.test(token);
+    // Read `count` numbers of the current segment, or `null` if any is missing.
+    const read = (count: number): number[] | null => {
+        const values: number[] = [];
+        for (let k = 0; k < count; k++) {
+            const token = tokens[i];
+            if (token === undefined || isCommand(token)) return null;
+            const value = Number(token);
+            if (!Number.isFinite(value)) return null;
+            values.push(value);
+            i++;
+        }
+        return values;
+    };
     while (i < tokens.length) {
         const token = tokens[i];
-        if (/^[A-Za-z]$/.test(token)) {
+        if (isCommand(token)) {
             command = token;
             i++;
-            // Close-path takes no coordinates, in either case.
-            if (command === 'Z' || command === 'z') continue;
-            if (!'MLTCSQHV'.includes(command)) return null;
+            if (command === 'Z' || command === 'z') {
+                cx = sx;
+                cy = sy;
+                continue;
+            }
+            if (!'MLTCSQHVA'.includes(command.toUpperCase())) return null;
             continue;
         }
-        switch (command) {
-            case 'H':
-                cx = next();
+        if (command === '' || command === 'Z' || command === 'z') return null; // A number with no command before it.
+        const upper = command.toUpperCase();
+        const rel = command !== upper;
+        const ox = rel ? cx : 0;
+        const oy = rel ? cy : 0;
+        switch (upper) {
+            case 'H': {
+                const v = read(1);
+                if (!v) return null;
+                cx = ox + v[0];
                 break;
-            case 'V':
-                cy = next();
+            }
+            case 'V': {
+                const v = read(1);
+                if (!v) return null;
+                cy = oy + v[0];
                 break;
+            }
             case 'M':
             case 'L':
-            case 'T':
-            case 'C':
-            case 'S':
-            case 'Q':
-                cx = next();
-                cy = next();
+            case 'T': {
+                const v = read(2);
+                if (!v) return null;
+                cx = ox + v[0];
+                cy = oy + v[1];
+                if (upper === 'M') {
+                    sx = cx;
+                    sy = cy;
+                    // Further pairs after a moveto are linetos (same case).
+                    command = rel ? 'l' : 'L';
+                }
                 break;
+            }
+            case 'S':
+            case 'Q': {
+                const v = read(4);
+                if (!v) return null;
+                points.push([ox + v[0], oy + v[1]]);
+                cx = ox + v[2];
+                cy = oy + v[3];
+                break;
+            }
+            case 'C': {
+                const v = read(6);
+                if (!v) return null;
+                points.push([ox + v[0], oy + v[1]], [ox + v[2], oy + v[3]]);
+                cx = ox + v[4];
+                cy = oy + v[5];
+                break;
+            }
+            case 'A': {
+                const v = read(7);
+                if (!v) return null;
+                const [rx, ry, rotation, large, sweep] = v;
+                // Flags must be exactly 0 or 1 (compact "011" flag runs are not split).
+                if ((large !== 0 && large !== 1) || (sweep !== 0 && sweep !== 1)) return null;
+                const x1 = cx;
+                const y1 = cy;
+                cx = ox + v[5];
+                cy = oy + v[6];
+                for (const point of arcExtremes(x1, y1, rx, ry, rotation, large === 1, sweep === 1, cx, cy)) points.push(point);
+                break;
+            }
             default:
-                // A number with no command before it.
                 return null;
         }
         if (!Number.isFinite(cx) || !Number.isFinite(cy)) return null;
         points.push([cx, cy]);
     }
     return points;
+}
+
+/**
+ * The points of an elliptical arc (SVG endpoint parameterisation) that bound
+ * it, beyond its two endpoints: the ellipse's leftmost / rightmost / top /
+ * bottom points that lie inside the swept angle. Follows the SVG spec's
+ * conversion to centre form (F.6.5), including scaling up radii that are too
+ * small to reach. A zero radius is a straight line (no extra points).
+ */
+function arcExtremes(
+    x1: number, y1: number, rxIn: number, ryIn: number, rotationDeg: number,
+    large: boolean, sweep: boolean, x2: number, y2: number,
+): Array<[number, number]> {
+    let rx = Math.abs(rxIn);
+    let ry = Math.abs(ryIn);
+    if (rx === 0 || ry === 0 || (x1 === x2 && y1 === y2)) return [];
+    const phi = (rotationDeg * Math.PI) / 180;
+    const cos = Math.cos(phi);
+    const sin = Math.sin(phi);
+    const dx = (x1 - x2) / 2;
+    const dy = (y1 - y2) / 2;
+    const x1p = cos * dx + sin * dy;
+    const y1p = -sin * dx + cos * dy;
+    const lambda = (x1p * x1p) / (rx * rx) + (y1p * y1p) / (ry * ry);
+    if (lambda > 1) {
+        const s = Math.sqrt(lambda);
+        rx *= s;
+        ry *= s;
+    }
+    const num = rx * rx * ry * ry - rx * rx * y1p * y1p - ry * ry * x1p * x1p;
+    const den = rx * rx * y1p * y1p + ry * ry * x1p * x1p;
+    let coef = den === 0 ? 0 : Math.sqrt(Math.max(0, num / den));
+    if (large === sweep) coef = -coef;
+    const cxp = (coef * rx * y1p) / ry;
+    const cyp = (-coef * ry * x1p) / rx;
+    const centerX = cos * cxp - sin * cyp + (x1 + x2) / 2;
+    const centerY = sin * cxp + cos * cyp + (y1 + y2) / 2;
+    const angle = (ux: number, uy: number) => Math.atan2(uy, ux);
+    const theta1 = angle((x1p - cxp) / rx, (y1p - cyp) / ry);
+    let delta = angle((-x1p - cxp) / rx, (-y1p - cyp) / ry) - theta1;
+    if (sweep && delta < 0) delta += 2 * Math.PI;
+    if (!sweep && delta > 0) delta -= 2 * Math.PI;
+
+    const at = (t: number): [number, number] => [
+        centerX + rx * Math.cos(t) * cos - ry * Math.sin(t) * sin,
+        centerY + rx * Math.cos(t) * sin + ry * Math.sin(t) * cos,
+    ];
+    // Angles where x(t) or y(t) is extreme, each with its opposite (+π).
+    const tx = Math.atan2(-ry * sin, rx * cos);
+    const ty = Math.atan2(ry * cos, rx * sin);
+    const candidates = [tx, tx + Math.PI, ty, ty + Math.PI];
+    const inSweep = (t: number) => {
+        const twoPi = 2 * Math.PI;
+        // Offset of t from theta1 along the sweep direction, in [0, 2π).
+        const offset = (((sweep ? t - theta1 : theta1 - t) % twoPi) + twoPi) % twoPi;
+        return offset <= Math.abs(delta);
+    };
+    return candidates.filter(inSweep).map(at);
 }
 
 /** One nested `<svg>` element found at the top level of some markup. */
@@ -228,9 +359,11 @@ function measureInk(inner: string, clip: Clip): Box | null {
         if (x === null || y === null || w === null || h === null || !(w > 0) || !(h > 0) || !hasViewBox) return null;
         if (/\stransform\s*=/i.test(cell.openTag)) return null;
         const [alignKeyword, scaleKeyword] = aspect.split(/\s+/);
-        // `none` (non-uniform) and any unparseable align → not measurable exactly.
-        if (!ALIGN_KEYWORDS.has(alignKeyword)) return null;
-        const slice = scaleKeyword === 'slice';
+        // `none` stretches each axis on its own (a block's Stretch cell); any
+        // other unparseable align → not measurable exactly.
+        const stretch = alignKeyword === 'none';
+        if (!stretch && !ALIGN_KEYWORDS.has(alignKeyword)) return null;
+        const slice = !stretch && scaleKeyword === 'slice';
         const fx = alignKeyword.startsWith('xMin') ? 0 : alignKeyword.startsWith('xMax') ? 1 : 0.5;
         const fy = alignKeyword.endsWith('YMin') ? 0 : alignKeyword.endsWith('YMax') ? 1 : 0.5;
         const vb = parseSvgViewBox(cell.openTag);
@@ -239,10 +372,13 @@ function measureInk(inner: string, clip: Clip): Box | null {
         if (child === null) return null;
         if (child.empty) continue;
         // `meet` fits the ink inside the viewport and letterboxes; `slice` covers
-        // the smaller side and lets the rest overflow.
-        const scale = slice ? Math.max(w / vb.width, h / vb.height) : Math.min(w / vb.width, h / vb.height);
-        const tx = x + (w - vb.width * scale) * fx - vb.x * scale;
-        const ty = y + (h - vb.height * scale) * fy - vb.y * scale;
+        // the smaller side and lets the rest overflow; `none` maps the viewBox
+        // onto the viewport exactly, one scale per axis.
+        const uniform = slice ? Math.max(w / vb.width, h / vb.height) : Math.min(w / vb.width, h / vb.height);
+        const scaleX = stretch ? w / vb.width : uniform;
+        const scaleY = stretch ? h / vb.height : uniform;
+        const tx = x + (w - vb.width * scaleX) * fx - vb.x * scaleX;
+        const ty = y + (h - vb.height * scaleY) * fy - vb.y * scaleY;
         let minX = child.minX;
         let minY = child.minY;
         let maxX = child.maxX;
@@ -255,10 +391,10 @@ function measureInk(inner: string, clip: Clip): Box | null {
             maxY = Math.min(maxY, vb.y + vb.height);
             if (minX > maxX || minY > maxY) continue;
         }
-        let bx0 = tx + minX * scale;
-        let by0 = ty + minY * scale;
-        let bx1 = tx + maxX * scale;
-        let by1 = ty + maxY * scale;
+        let bx0 = tx + minX * scaleX;
+        let by0 = ty + minY * scaleY;
+        let bx1 = tx + maxX * scaleX;
+        let by1 = ty + maxY * scaleY;
         if (slice) {
             // `overflow="visible"` spills past the viewport; the document root still clips.
             bx0 = Math.max(bx0, clip.x0);

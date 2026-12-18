@@ -279,7 +279,7 @@ const GlyphEditor = forwardRef<GlyphEditorRef, GlyphEditorProps>(function GlyphE
             const doc = c.docRef.current;
             const stage = c.stageRef.current;
             if (doc && stage && stage.clientWidth > 0) {
-                doc.setViewSize(stage.clientWidth);
+                doc.setViewSize(stage.clientWidth, stage.clientHeight || stage.clientWidth);
                 c.syncView();
             }
         });

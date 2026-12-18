@@ -27,14 +27,17 @@
  *  - SYLLABLES (`split.mode === 'syllables'`): the run is cut into syllables
  *    (`syllabify`), and each syllable becomes the ONE template that matches it
  *    whole with the fewest empty optional slots (ties → scheme order). A
- *    syllable no template covers falls back to template order inside it, so
- *    it still gets whatever blocks fit rather than none.
+ *    syllable no template covers is cut into the pieces that leave the fewest
+ *    signs outside a block, then use the fewest blocks (`segmentBestCover`):
+ *    `nla` with templates `C`, `CV` is `n` + `la`, never `n`, `l`, `a`.
  *
  *    Vowels listed together in `split.diphthongs` are ONE vowel here
  *: `glueNuclei` groups them, `syllabify`
  *    never cuts between them, and every template match takes the group whole
- *    (it counts as one sign against a slot's count). A group no template
- *    takes falls back to singles like any other entry.
+ *    (it counts as one sign against a slot's count). When no template
+ *    takes the group whole, one may SPLIT it, one sign per box (`matchExact`:
+ *    a `C V V2` template draws `tau`). A group no template takes either way
+ *    falls back to singles like any other entry.
  *
  *    An OPAQUE unit (syllable sign, logogram, unknown) is a syllable of its
  *    own after `syllabify`, which would make a Mayan-style `LOGO C V` template
@@ -50,8 +53,8 @@
  *    MARK entries (tone / length / accent signs, typed IPA marks) ride with
  *    the sign before them (`syllabify`): `k a MARK n` is ONE syllable, which
  *    a `C V MARK C2` template takes whole. A scheme with no role that accepts
- *    a mark degrades exactly like any other untaken entry: the syllable falls
- *    back to template order inside it (`[ka] MARK n`). A `‿` between two
+ *    a mark degrades exactly like any other untaken entry: the syllable is
+ *    cut into the best pieces that fit (`[ka] MARK n`). A `‿` between two
  *    signs forbids a syllable break there (`a‿i` is one vowel; `at‿a` keeps
  *    `t` with the second syllable), mapped onto the run's own positions
  *    before `syllabify` / `glueNuclei` see it (pitfall P-A6).
@@ -64,7 +67,7 @@
  *    syllable's core when no vowel is beside it — `prst` is ONE syllable —
  *    but it stays class `C` (pitfall P-B1): a `V` box never takes it, so the
  *    syllable needs a template whose core role accepts a consonant (`class
- *    R`, `any`…), or it falls back to template order like any other
+ *    R`, `any`…), or it is cut into the best pieces that fit like any other
  *    uncovered syllable. Such a core left in no block is a plain single —
  *    never flagged `consonant` (it carries its own syllable, so the
  *    vowel-killer mark would be wrong).
@@ -194,9 +197,36 @@ function isLoneOpaque(classes: readonly EntryClass[], start: number, end: number
     return true;
 }
 
+/** Does `[start, end)` hold a glued group (a listed vowel pair, or vowels joined by `‿`)? */
+function hasGroupIn(ctx: SegmentContext, start: number, end: number): boolean {
+    const groups = ctx.groups;
+    if (!groups) return false;
+    for (let k = start + 1; k < end; k += 1) {
+        if (groups[k] === groups[k - 1]) return true;
+    }
+    return false;
+}
+
+/**
+ * `template` matched EXACTLY over `[start, end)`. A glued vowel group is first
+ * offered WHOLE to one box (its two signs share the box — `tau` in `C V`);
+ * only when that fails may the group be SPLIT, one sign per box, so a
+ * `C V V2` template draws `tau` with each vowel in its own box (owner,
+ * 2026-12-17: "can we do a CVV"). A split never crosses the range, and every
+ * sign still has to be accepted by the box it lands in. Which template wins
+ * is unchanged (fewest empty optional boxes, then list order), so an author
+ * who wants CVV over CV puts CVV first.
+ */
+function matchExact(ctx: SegmentContext, template: BlockTemplate, start: number, end: number): TemplateMatch | null {
+    return (
+        matchTemplate(template, ctx.roles, ctx.classes, start, end, 'exact', ctx.groups) ??
+        (hasGroupIn(ctx, start, end) ? matchTemplate(template, ctx.roles, ctx.classes, start, end, 'exact') : null)
+    );
+}
+
 /** Does any template cover `[start, end)` exactly? */
 function anyTemplateCovers(ctx: SegmentContext, start: number, end: number): boolean {
-    return ctx.scheme.templates.some((template) => matchTemplate(template, ctx.roles, ctx.classes, start, end, 'exact', ctx.groups) !== null);
+    return ctx.scheme.templates.some((template) => matchExact(ctx, template, start, end) !== null);
 }
 
 /** A syllable range in absolute entry indices; `joined` = an opaque unit was merged into it. */
@@ -243,7 +273,7 @@ function joinOpaqueUnits(ctx: SegmentContext, ranges: readonly SyllableRange[]):
  * (`CV` over `C1 V C2?` for `ta`); the strict `<` keeps the earliest template
  * on a tie. Lone opaque units have already joined a neighbour where a
  * template asks for it (`joinOpaqueUnits`), so a joined range is chosen for
- * like any other syllable. A syllable no template covers is segmented in template order
+ * like any other syllable. A syllable no template covers is cut into the best pieces (`segmentBestCover`)
  * inside its own range, never across into its neighbours.
  */
 function segmentSyllables(
@@ -292,13 +322,88 @@ function segmentSyllables(
     for (const { start: s, end: e } of joinOpaqueUnits(ctx, syllables)) {
         let best: { template: BlockTemplate; match: TemplateMatch } | null = null;
         for (const template of ctx.scheme.templates) {
-            const match = matchTemplate(template, ctx.roles, ctx.classes, s, e, 'exact', ctx.groups);
+            const match = matchExact(ctx, template, s, e);
             if (match && (best === null || match.emptyOptional < best.match.emptyOptional)) {
                 best = { template, match };
             }
         }
         if (best) out.push(blockSegment(best.template, best.match, s));
-        else segmentGreedy(ctx, s, e, out);
+        else segmentBestCover(ctx, s, e, out);
+    }
+}
+
+/** How good a way of covering a syllable is: fewer signs left alone, then fewer blocks, then fewer empty optional slots. */
+interface CoverCost {
+    singles: number;
+    blocks: number;
+    emptyOptional: number;
+}
+
+function cheaper(a: CoverCost, b: CoverCost): boolean {
+    if (a.singles !== b.singles) return a.singles < b.singles;
+    if (a.blocks !== b.blocks) return a.blocks < b.blocks;
+    return a.emptyOptional < b.emptyOptional;
+}
+
+/**
+ * A syllable no template covers whole, cut into the pieces that leave the
+ * FEWEST signs outside a block, then use the fewest blocks, then leave the
+ * fewest optional slots empty. Each piece is a template matched EXACTLY over
+ * it (the same "fewest empty optional slots, earliest on a tie" choice as a
+ * whole syllable) or a single.
+ *
+ * Why not template order: with a lone-consonant template `C` listed first,
+ * template order let `C` take every consonant of `nla` one by one (`n`,
+ * `l`, then `a` alone) although `n` + `la` (`C` + `CV`) draws every
+ * sign in a block (owner report 2026-12-17, `nlau`). A cut never falls inside
+ * a glued vowel group (a diphthong). Ties keep the cover found first: longer
+ * pieces first, templates in scheme order.
+ */
+function segmentBestCover(ctx: SegmentContext, start: number, end: number, out: Segment[]): void {
+    const groups = ctx.groups;
+    const canCut = (k: number) => k === start || k === end || !groups || groups[k] !== groups[k - 1];
+    type Step = { to: number; block: { template: BlockTemplate; match: TemplateMatch } | null };
+    const cost: CoverCost[] = new Array(end - start + 1);
+    const step: Step[] = new Array(end - start + 1);
+    cost[end - start] = { singles: 0, blocks: 0, emptyOptional: 0 };
+    for (let i = end - 1; i >= start; i -= 1) {
+        let bestCost: CoverCost | null = null;
+        let bestStep: Step | null = null;
+        if (canCut(i)) {
+            for (let j = end; j > i; j -= 1) {
+                if (!canCut(j)) continue;
+                const rest = cost[j - start];
+                if (!rest) continue;
+                let pick: { template: BlockTemplate; match: TemplateMatch } | null = null;
+                for (const template of ctx.scheme.templates) {
+                    const match = matchExact(ctx, template, i, j);
+                    if (match && (pick === null || match.emptyOptional < pick.match.emptyOptional)) pick = { template, match };
+                }
+                if (!pick) continue;
+                const total = { singles: rest.singles, blocks: rest.blocks + 1, emptyOptional: rest.emptyOptional + pick.match.emptyOptional };
+                if (bestCost === null || cheaper(total, bestCost)) {
+                    bestCost = total;
+                    bestStep = { to: j, block: pick };
+                }
+            }
+        }
+        const after = cost[i + 1 - start];
+        if (after) {
+            const total = { singles: after.singles + 1, blocks: after.blocks, emptyOptional: after.emptyOptional };
+            if (bestCost === null || cheaper(total, bestCost)) {
+                bestCost = total;
+                bestStep = { to: i + 1, block: null };
+            }
+        }
+        cost[i - start] = bestCost!;
+        step[i - start] = bestStep!;
+    }
+    let i = start;
+    while (i < end) {
+        const { to, block } = step[i - start];
+        if (block) out.push(blockSegment(block.template, block.match, i));
+        else out.push(singleSegment(i, ctx.classes[i], ctx.cores));
+        i = to;
     }
 }
 

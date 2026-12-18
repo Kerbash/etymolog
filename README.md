@@ -680,7 +680,7 @@ lexicon.glyph_order ─► buildSpellingDisplay ─► SpellingDisplayEntry[]   
 | `classify.ts` | `classifyEntry(entry, index) → EntryClass`: `phoneme` (class letters via the generator's `describePhoneme` + `classOf`, read from the grapheme's first auto-spelling phoneme, else its first), `syllable` (several describable sounds, not all vowels — an all-vowel sequence is `V`), `silent` (no phonemes: a logogram), `mark` (a no-phoneme grapheme whose category is `mark` — `MARK_CATEGORY_NAME`, kept equal to `wordSymbolService.MARK_CATEGORY` by a test — or a typed IPA mark such as `ː`, `˥`, a lone combining tilde), `join` (the IPA entry `‿`, `BLOCK_JOIN`), `boundary` (the IPA entry `.`, or a stress mark `ˈ ˌ`), `structural` (separator / line break / punctuation roles), `unknown`. `roleAccepts(role, cls)`: boundaries, joins and structural entries fill NO role; `any` takes everything else; `category` compares the grapheme's category (trimmed, case-sensitive); a mark fills only `any` and `category` roles (a typed IPA mark has no category, so only `any`). |
 | `syllabify.ts` | By-syllable cutting: `unitRoleOf(cls)` (THE one nucleus / consonant / mark / opaque test — the segmenter's "opaque" calls it), `unitRoles(units, options)` (adds syllabic-consonant cores), `glueNuclei` (diphthongs and `‿`-joined vowels), `syllabify` (maximal onset; marks ride with the sign before them, joins forbid a cut, a syllable sign takes its coda). |
 | `segment.ts` | Greedy, left to right: at each position the templates are tried **in scheme order** and the first whose whole pattern matches wins (`C1 V C2` must sit above `C1 V`, and the designer says so). A boundary is consumed and produces nothing; a structural entry passes through as its own segment, so a block never crosses a word. No match → a `single`. `‿` entries are stripped first and every segment's `entryIndices` mapped back to the original positions (no join ⇒ identical output). Does not read `enabled` — that is the caller's call. |
-| `compose.ts` | `composeBlock` → one `<svg viewBox="0 0 100 100">` with one nested `<svg>` per slot at `rect × 100` (multi-glyph forms combined with `combineSvgRow`; an IPA entry drawn as its text stand-in, `containsVirtual: true`). Each cell fits the sign's **ink**, not its drawing canvas (`nestSvgToInk` in `db/utils/svgInkBounds.ts`), so a wide form fills a wide slot; a multi-glyph form's row is measured through its nested cells; a source whose ink cannot be measured exactly (text, images, transforms, unusual viewports) keeps its full viewBox. Measured cells also draw a 1-screen-pixel `non-scaling-stroke` hairline under each mark, so a thin pen stroke survives a small block. `pickVariant(grapheme, groupId, pin)` decides the form (below). `blockKey` gives a stable identity for React keys. |
+| `compose.ts` | `composeBlock` → one `<svg viewBox="0 0 100 100">` with one nested `<svg>` per slot at `rect × 100` (multi-glyph forms combined with `combineSvgRow`; an IPA entry drawn as its text stand-in, `containsVirtual: true`). Each cell fits the sign's **ink**, not its drawing canvas (`nestSvgToInk` in `db/utils/svgInkBounds.ts`), so a wide form fills a wide slot (paths are followed in absolute AND relative commands and arcs — the pencil saves `M x,y c…` runs; before 2026-12-17 such strokes were unmeasurable and every hand-drawn sign fell back to its whole empty canvas, which is what drew blocks off-centre and spilled "Fill" boxes); a multi-glyph form's row is measured through its nested cells; a source whose ink cannot be measured exactly (text, images, transforms, unusual viewports) keeps its full viewBox. Measured cells also draw a 1-screen-pixel `non-scaling-stroke` hairline under each mark, so a thin pen stroke survives a small block. `pickVariant(grapheme, groupId, pin)` decides the form (below). `blockKey` gives a stable identity for React keys. |
 
 **One renderable per block.** Normalization (`components/display/spelling/utils/normalization.ts`)
 turns each `block` segment into ONE `RenderableGlyph` — `svg_data` = the
@@ -771,8 +771,11 @@ a scheme without them renders exactly as before.
   (`isValidOnset`), with an optional s + consonant exception
   (`sibilantClusters`: `sp st str`). Each syllable then takes the template
   that covers it WHOLE with the fewest empty optional boxes (ties: list
-  order); a syllable no template covers falls back to template order inside
-  itself. *By template order* (absent / `'templates'`) is the original
+  order); a syllable no template covers is cut into the pieces that leave
+  the fewest signs outside a block, then use the fewest blocks
+  (`segmentBestCover`, 2026-12-17): `nla` with templates `C, CV, …` is
+  `n` + `la`, where template order let a first-listed `C` take `n` and `l`
+  one by one and left `a` alone. *By template order* (absent / `'templates'`) is the original
   left-to-right, first-template-wins rule. A syllable sign or logogram is its
   own unit after syllabifying, but it JOINS a neighbouring syllable when some
   template covers the joined range exactly — the following syllable first
@@ -795,12 +798,15 @@ a scheme without them renders exactly as before.
   chooses the scale — `fit` (the default) is `meet`, so the sign shrinks until
   it sits INSIDE the box, and `fill` is `slice` PLUS `overflow="visible"` on
   that cell, so the sign grows until it spans the box's longer side and the
-  rest SPILLS past the box edges (never cropped, never stretched — the owner
-  rejected stretching). The pin decides which way it spills: pinned bottom, a
-  sign in a flat box grows upward. Overflow stops at the block's own `<svg>`
+  rest SPILLS past the box edges (never cropped). The pin decides which way it
+  spills: pinned bottom, a sign in a flat box grows upward. `stretch` (owner,
+  2026-12-17 — reversing the earlier "no stretching" call) is
+  `preserveAspectRatio="none"`: width and height scale separately so the
+  sign's ink covers the box exactly, edge to edge; the pin has no effect and
+  strokes stretch with the sign. Overflow stops at the block's own `<svg>`
   viewport (the block root clips — never into the next block in a word), and
   inside a block it may overlap a neighbouring box. `estimateInkBounds`
-  measures every align × meet/slice (the content rect clipped to the block's
+  measures every align × meet/slice and `none` (the content rect clipped to the block's
   own viewBox), so a pinned box no longer makes a block unmeasurable. N1: a box
   with no pin/fill (absent = centre + fit) composes the byte-identical output
   it did before this feature. Every part of a multi-sign slot uses its slot's
@@ -811,7 +817,11 @@ a scheme without them renders exactly as before.
   vowel (`glueNuclei`): the syllable is never cut between them, and every
   template match takes the group whole — it counts as ONE sign against a
   box's count, so a plain V box holds the pair and draws both signs in it
-  by ink shape. `tai` → one block, `ŋwiən` (with `iə`) → one block. Greedy
+  by ink shape. `tai` → one block, `ŋwiən` (with `iə`) → one block. When no
+  template takes the pair whole, one may SPLIT it, one sign per box
+  (`matchExact`, 2026-12-17): with a second vowel role, a `C V V2` template
+  draws `tau` and a `V V2` template draws `au` with each vowel in its own box.
+  List order still decides — put CVV above CV to prefer the split. Greedy
   from the left, longest listed entry first; only vowels glue, never across
   a consonant or an opaque sign. The list is normalised by
   `normalizeDiphthongs` (trim, NFC, unique, ≤ 8 code points, ≤ 32 entries;
@@ -832,8 +842,8 @@ a scheme without them renders exactly as before.
   nucleus, no cut falls right before it, and it is left out of every onset
   sonority test. `ka` + tone + `n` is ONE syllable, which a `C V MARK C2`
   template (a role matching the `mark` category) draws with the mark in its
-  own box; with no such role the syllable falls back to template order
-  (`[ka] MARK n`). `LOGO MARK` is one range. Stress marks `ˈ ˌ` cut like
+  own box; with no such role the syllable is cut into the best pieces
+  that fit (`[ka] MARK n`). `LOGO MARK` is one range. Stress marks `ˈ ˌ` cut like
   `.`. `‿` forbids a cut: `a‿i` is one vowel with nothing listed, `at‿a` is
   `a · ta`, `a‿t‿a` is one syllable; a join only forbids, it never makes an
   illegal onset legal. `segmentEntries` strips joins before the pipeline and
@@ -886,7 +896,7 @@ a scheme without them renders exactly as before.
   when no block was made and some sign stands on its own). Template editor: select a box to set
   "How many signs" and "Several signs sit", plus "Where the sign sits" (a 3×3
   pin picker) and "How the sign fits" (Fit inside the box / Fill the box — may
-  overflow); counts show on chips, the pattern line, inside boxes and in the
+  overflow / Stretch to fill the box); counts show on chips, the pattern line, inside boxes and in the
   template list. The selected box shows three resize handles — a corner
   (width + height), a right edge (width) and a bottom edge (height) — each with
   a generous transparent hit area over the drawn shape. Roles: the matcher
@@ -1613,6 +1623,20 @@ now carries a real `aria-label`; the `<label htmlFor="auto-manage-glyphs">` it
 replaces pointed at an id `CyberSwitch` never renders, so the label was inert.
 
 ---
+
+### The glyph canvas on a phone
+
+The glyph editor (`src/vendor/cyber-components/interactable/canvas/glyphEditor/`)
+keeps its document a 300 × 300 square, but its CANVAS need not be square. At
+600 px wide and below the tool rail becomes one scrolling row above the canvas,
+and the canvas spans the full width and most of the screen height
+(`max(320px, 68svh)`); in full screen it takes everything the bars leave, at
+any width. `GlyphDocument.setViewSize(width, height)` fits the square page to
+the SHORTER side at zoom 1 and centres it; the rest of the canvas is room to
+pan into (pinch to zoom, two fingers to pan, Fit to recentre), and the guide
+overlay outlines the page edge (`rect[data-page]`). On a row-shaped rail the
+tool tooltip hangs below the button. Pinned by
+`src/components/form/glyphForm/__tests__/glyphCanvasFill.test.tsx`.
 
 ## Folders & the inline tree explorer
 

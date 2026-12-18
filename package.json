@@ -1,7 +1,7 @@
 {
     "name": "etymolog",
     "private": true,
-    "version": "0.9.3",
+    "version": "0.10.0",
     "description": "Etymolog — a constructed-language (conlang) writing-system, lexicon and etymology tool that runs entirely in the browser.",
     "license": "GPL-3.0-or-later",
     "repository": {

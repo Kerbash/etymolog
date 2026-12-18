@@ -78,6 +78,7 @@ export default function BlockGuidePicker({ options, chosen, onChange, blocksEnab
                 <p id={hintId} className={styles.guideHint} data-block-guide-hint="">
                     {`Draw the sign to fill the highlighted box — the ${chosen.roleLabel} box of ${chosen.template.name}, ${describeBoxSize(chosen.slot)} of the block. Only the shape counts: the sign is cropped to its ink and fitted into the box.`}
                     {chosen.slot.fill === 'fill' && ' This box is set to Fill, so the sign grows to cover it and spills past its edges.'}
+                    {chosen.slot.fill === 'stretch' && ' This box is set to Stretch, so the sign is stretched to cover it exactly.'}
                 </p>
             )}
         </div>

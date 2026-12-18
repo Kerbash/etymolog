@@ -58,6 +58,7 @@ describe('SLOT_PIN_LABELS / SLOT_FILL_LABELS', () => {
         expect(SLOT_FILLS.map((fill) => SLOT_FILL_LABELS[fill])).toEqual([
             'Fit inside the box',
             'Fill the box (may overflow)',
+            'Stretch to fill the box',
         ]);
     });
 });
@@ -105,8 +106,8 @@ describe('setSlotFill', () => {
     it.each(SLOT_FILLS)('round-trips %s in normalised form', (fill: SlotFill) => {
         const next = setSlotFill(TEMPLATE, 'c1', fill);
         expect(slotPlacementOf(c1(next)).fill).toBe(fill);
-        // N1: 'fit' is stored as absent; only 'fill' is written.
-        expect('fill' in c1(next)).toBe(fill === 'fill');
+        // N1: 'fit' is stored as absent; 'fill' and 'stretch' are written.
+        expect('fill' in c1(next)).toBe(fill !== 'fit');
         expect(validated(next)).toEqual(next);
         expect(next.slots[1]).toBe(TEMPLATE.slots[1]);
     });

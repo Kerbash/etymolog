@@ -37,15 +37,18 @@ export type SvgAlign =
  * How a nested source is placed in its cell.
  * Omitted ⇒ `xMidYMid meet` with no `overflow` — the exact bytes written before
  * placement existed. `scale: 'slice'` also writes `overflow="visible"` so the
- * sign spills past the cell instead of being cropped.
+ * sign spills past the cell instead of being cropped. `scale: 'stretch'`
+ * writes `preserveAspectRatio="none"` (each axis scaled on its own; `align`
+ * is ignored).
  */
 export interface SvgPlacement {
     align?: SvgAlign;
-    scale?: 'meet' | 'slice';
+    scale?: 'meet' | 'slice' | 'stretch';
 }
 
 /** `preserveAspectRatio` value + the extra `overflow` attribute a placement writes. */
 export function placementAttrs(placement?: SvgPlacement): { par: string; overflow: string } {
+    if (placement?.scale === 'stretch') return { par: 'none', overflow: '' };
     const align = placement?.align ?? 'xMidYMid';
     const scale = placement?.scale ?? 'meet';
     return { par: `${align} ${scale}`, overflow: scale === 'slice' ? ' overflow="visible"' : '' };

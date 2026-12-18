@@ -67,17 +67,30 @@ describe('flat box: fit vs fill (owner scenario)', () => {
     });
 });
 
+describe('flat box: stretch', () => {
+    it('stretch: the square sign is stretched across the whole flat box, ignoring the pin', () => {
+        const composed = composeBlock(segment, entries, flatScheme({ pin: 'top-left', fill: 'stretch' }), index).svg;
+        const cell = c2Cell(composed);
+        expect(cell).toContain('preserveAspectRatio="none"');
+        expect(cell).not.toContain('overflow');
+        // The C2 box is the bottom quarter of the glyph cell (cell = 25..75): y 62.5, w 50, h 12.5,
+        // and the square's ink (10..90) is mapped onto all of it.
+        expect(cell).toContain('x="25" y="62.5" width="50" height="12.5"');
+        expect(cell).toContain('viewBox="10 10 80 80"');
+    });
+});
+
 describe('validation with placement', () => {
     it('is idempotent and N1 for every pin × fill', () => {
         for (const pin of ['top-left', 'top', 'top-right', 'left', 'center', 'right', 'bottom-left', 'bottom', 'bottom-right'] as const) {
-            for (const fill of ['fit', 'fill'] as const) {
+            for (const fill of ['fit', 'fill', 'stretch'] as const) {
                 const once = validateBlockScheme(flatScheme({ pin, fill }));
                 expect(once.issues).toEqual([]);
                 const twice = validateBlockScheme(once.scheme);
                 expect(twice.scheme).toEqual(once.scheme);
                 const slot = once.scheme.templates[0].slots[2];
                 expect('pin' in slot).toBe(pin !== 'center');
-                expect('fill' in slot).toBe(fill === 'fill');
+                expect('fill' in slot).toBe(fill !== 'fit');
             }
         }
     });

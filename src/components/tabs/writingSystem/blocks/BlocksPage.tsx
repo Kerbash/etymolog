@@ -60,7 +60,7 @@ import { INLINE_BANNER_PARTS } from '../inlineBanner';
 import RolesEditor from './RolesEditor';
 import SplitSettings from './SplitSettings';
 import LoneConsonantSettings from './LoneConsonantSettings';
-import BlockPreview from './BlockPreview';
+import BlockPreview, { TRY_A_WORD_GLYPH_PX } from './BlockPreview';
 import WordCheck from './WordCheck';
 import TemplateList from './TemplateList';
 import TemplateEditor from './TemplateEditor';
@@ -401,6 +401,7 @@ export default function BlocksPage() {
                 </p>
                 <BlockPreview
                     scheme={tryScheme}
+                    glyphSize={TRY_A_WORD_GLYPH_PX}
                     wordId={tryWordId}
                     ipa={tryIpa}
                     onWordChange={setTryWordId}

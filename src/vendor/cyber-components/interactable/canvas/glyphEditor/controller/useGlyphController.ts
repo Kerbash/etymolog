@@ -259,7 +259,7 @@ export function useGlyphController(props: GlyphEditorProps) {
         ctxRef.current = ctx;
 
         doc.setInkColor(readInkColor(stage));
-        doc.setViewSize(stage?.clientWidth || 300);
+        doc.setViewSize(stage?.clientWidth || 300, stage?.clientHeight || stage?.clientWidth || 300);
         doc.fit();
 
         if (value) {
@@ -320,9 +320,9 @@ export function useGlyphController(props: GlyphEditorProps) {
         const ro = new ResizeObserver(() => {
             const doc = docRef.current;
             if (!doc) return;
-            const size = stage.clientWidth;
-            if (size > 0) {
-                doc.setViewSize(size);
+            const width = stage.clientWidth;
+            if (width > 0) {
+                doc.setViewSize(width, stage.clientHeight || width);
                 syncView();
             }
         });

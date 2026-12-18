@@ -87,6 +87,9 @@ export default function GuideOverlay({
     return (
         <svg className={styles.overlay} aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
             <g transform={transform}>
+                {/* The page edge: the canvas can be wider or taller than the
+                    square document (phone / full screen), so show where it ends. */}
+                <rect x={0} y={0} width={DOC_SIZE} height={DOC_SIZE} className={styles.page} data-page="" />
                 {hasCell && (
                     <g className={styles.marginGroup}>
                         <rect x={0} y={0} width={DOC_SIZE} height={inset} className={styles.margin} />

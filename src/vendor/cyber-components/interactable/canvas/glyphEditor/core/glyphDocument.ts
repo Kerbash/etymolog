@@ -328,10 +328,14 @@ export class GlyphDocument {
      * view where it was. Paper resizes a view about its TOP-LEFT corner, so
      * without this a canvas that grows after its first fit (a slow first
      * layout, a toolbar row that wraps) shows the drawing in its corner.
+     *
+     * The canvas need not be square (on a phone it fills the screen): zoom 1
+     * fits the square document into the SHORTER side, and the rest of the
+     * canvas is room around the page to pan into. `cssHeight` omitted = square.
      */
-    setViewSize(cssSize: number): void {
+    setViewSize(cssWidth: number, cssHeight: number = cssWidth): void {
         const centre = this.view.center.clone();
-        this.view.viewSize = new this.scope.Size(cssSize, cssSize);
+        this.view.viewSize = new this.scope.Size(cssWidth, cssHeight > 0 ? cssHeight : cssWidth);
         this.applyZoom(centre);
     }
 
@@ -348,8 +352,9 @@ export class GlyphDocument {
     }
 
     private applyZoom(centerDoc?: paper.Point): void {
-        const size = this.view.viewSize.width || DOC_SIZE;
-        // A document length of DOC_SIZE must fill `size` css px at zoom 1.
+        const { width, height } = this.view.viewSize;
+        const size = Math.min(width || DOC_SIZE, height || width || DOC_SIZE);
+        // A document length of DOC_SIZE must fill the shorter side (`size` css px) at zoom 1.
         this.view.zoom = (size / DOC_SIZE) * this.userZoom;
         if (centerDoc) this.view.center = centerDoc;
         this.view.requestUpdate();

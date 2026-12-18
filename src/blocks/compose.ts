@@ -10,7 +10,8 @@
  * sign in a row gets more width than a narrow one — `partWeight`); an empty
  * optional slot draws nothing. Each cell is placed by its slot's `pin` (one of
  * nine positions) and `fill` (`'fit'` shrinks the sign inside the box, `'fill'`
- * grows it to span the box and lets the rest overflow) — see `nestPart`.
+ * grows it to span the box and lets the rest overflow, `'stretch'` scales each
+ * axis on its own so the ink covers the box exactly) — see `nestPart`.
  * Cells are drawn in PATTERN order, so a later role paints over an earlier
  * one where rectangles overlap (overlap is allowed — infixes).
  *
@@ -59,8 +60,9 @@ const PIN_ALIGN: Record<SlotPin, SvgAlign> = {
     'bottom-right': 'xMaxYMax',
 };
 
-/** A slot's pin + fill mapped to an `SvgPlacement` (`'fill'` → `slice`, else `meet`). */
+/** A slot's pin + fill mapped to an `SvgPlacement` (`'fill'` → `slice`, `'stretch'` → `none`, else `meet`). */
 function slotPlacement(pin: SlotPin, fill: SlotFill): SvgPlacement {
+    if (fill === 'stretch') return { scale: 'stretch' };
     return { align: PIN_ALIGN[pin], scale: fill === 'fill' ? 'slice' : 'meet' };
 }
 
@@ -147,7 +149,8 @@ function fullBoxRect(part: UnitRect): UnitRect {
 /**
  * One drawn cell: bare ink placed in the part's glyph-cell rect per the slot's
  * `pin` (align) and `fill` (`'fit'` = `meet`, shrinks inside; `'fill'` = `slice`
- * + `overflow="visible"`, grows to span the box and spills past its edges). A
+ * + `overflow="visible"`, grows to span the box and spills past its edges;
+ * `'stretch'` = `preserveAspectRatio="none"`, the ink covers the box exactly). A
  * source whose ink cannot be measured keeps its whole canvas (margins included)
  * and so the part's full-box rect, placed the same way. Omitting `pin`/`fill`
  * (the mark and lone-consonant paths) draws `center`/`fit` — byte-identical to

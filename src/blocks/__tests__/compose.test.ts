@@ -533,6 +533,14 @@ describe('composeBlock: slot pin + fill', () => {
         expect(c1Tag(composeWith({}))).not.toContain('overflow');
     });
 
+    it('stretch writes preserveAspectRatio="none" for every pin, no overflow', () => {
+        for (const pin of Object.keys(PIN_ALIGN)) {
+            const tag = c1Tag(composeWith({ pin, fill: 'stretch' }));
+            expect(tag).toContain('preserveAspectRatio="none"');
+            expect(tag).not.toContain('overflow');
+        }
+    });
+
     it('placement rides through the ink-fitted path too (measurable sign)', () => {
         const inkSign = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><rect x="10" y="10" width="80" height="80"/></svg>';
         const drawn = fakeGrapheme(1, 'k', { glyphs: [inkSign] });

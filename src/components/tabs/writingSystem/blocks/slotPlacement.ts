@@ -38,13 +38,14 @@ export const SLOT_PIN_LABELS: Readonly<Record<SlotPin, string>> = {
 export const SLOT_FILL_LABELS: Readonly<Record<SlotFill, string>> = {
     fit: 'Fit inside the box',
     fill: 'Fill the box (may overflow)',
+    stretch: 'Stretch to fill the box',
 };
 
 /** A slot's effective placement, defaults filled in (`center` / `fit`). */
 export function slotPlacementOf(slot: Pick<BlockSlot, 'pin' | 'fill'> | undefined): { pin: SlotPin; fill: SlotFill } {
     return {
         pin: slot?.pin ?? 'center',
-        fill: slot?.fill === 'fill' ? 'fill' : 'fit',
+        fill: slot?.fill === 'fill' || slot?.fill === 'stretch' ? slot.fill : 'fit',
     };
 }
 
@@ -74,6 +75,6 @@ export function setSlotPin(template: BlockTemplate, roleId: string, pin: SlotPin
 export function setSlotFill(template: BlockTemplate, roleId: string, fill: SlotFill): BlockTemplate {
     return mapSlot(template, roleId, (slot) => {
         const { fill: _fill, ...rest } = slot;
-        return fill === 'fill' ? { ...rest, fill } : rest;
+        return fill === 'fit' ? rest : { ...rest, fill };
     });
 }

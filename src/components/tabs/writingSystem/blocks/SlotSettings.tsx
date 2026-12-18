@@ -87,6 +87,9 @@ const FILL_HINTS: Record<SlotFill, string> = {
     fill:
         "The sign grows until it spans the box; the rest spills past the box edges, up to the block's edge. " +
         'The pin says which way it spills.',
+    stretch:
+        'The sign is stretched (wider or taller as needed) so it covers the box exactly, edge to edge. ' +
+        'Strokes stretch with it. The pin has no effect.',
 };
 
 const CUSTOM_VALUE = 'custom';

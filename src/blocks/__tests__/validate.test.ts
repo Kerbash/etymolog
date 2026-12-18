@@ -395,9 +395,9 @@ describe('slot placement — pin + fill', () => {
     });
     const slotOf = (extra: Record<string, unknown>) => validateBlockScheme(withSlot(extra));
 
-    it('SLOT_PINS is the nine positions; SLOT_FILLS is fit/fill', () => {
+    it('SLOT_PINS is the nine positions; SLOT_FILLS is fit/fill/stretch', () => {
         expect(SLOT_PINS).toEqual(['top-left', 'top', 'top-right', 'left', 'center', 'right', 'bottom-left', 'bottom', 'bottom-right']);
-        expect(SLOT_FILLS).toEqual(['fit', 'fill']);
+        expect(SLOT_FILLS).toEqual(['fit', 'fill', 'stretch']);
     });
 
     it('non-default pin + fill round-trip with no issue', () => {
@@ -428,8 +428,14 @@ describe('slot placement — pin + fill', () => {
         expect(issues.map((i) => i.path)).toEqual(['templates[0].slots[0].pin']);
     });
 
-    it('a bad fill defaults to fit with an issue', () => {
+    it('stretch round-trips with no issue', () => {
         const { scheme, issues } = slotOf({ fill: 'stretch' });
+        expect(issues).toEqual([]);
+        expect(scheme.templates[0].slots[0]).toStrictEqual(fullSlot('C1', { fill: 'stretch' }));
+    });
+
+    it('a bad fill defaults to fit with an issue', () => {
+        const { scheme, issues } = slotOf({ fill: 'squash' });
         expect(scheme.templates[0].slots[0]).not.toHaveProperty('fill');
         expect(issues.map((i) => i.path)).toEqual(['templates[0].slots[0].fill']);
     });

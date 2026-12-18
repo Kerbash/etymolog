@@ -29,7 +29,7 @@
  * NORMALISED output: an optional field is
  * emitted only when it differs from its default — `min` only when 0, `max`
  * only when > 1, `arrange` only when 'column', `pin` only when not 'center',
- * `fill` only when 'fill', `split.sibilantClusters` only when true,
+ * `fill` only when not 'fit', `split.sibilantClusters` only when true,
  * `split.diphthongs` and `split.syllabicConsonants` only when non-empty (in
  * `normalizeSoundList` form — `normalizeDiphthongs` is its older name). So a
  * document written before those fields existed validates to
@@ -64,7 +64,7 @@ export const SLOT_PINS: readonly SlotPin[] = [
 ];
 
 /** The two slot fill modes. */
-export const SLOT_FILLS: readonly SlotFill[] = ['fit', 'fill'];
+export const SLOT_FILLS: readonly SlotFill[] = ['fit', 'fill', 'stretch'];
 
 /**
  * Template id the engine uses for a lone consonant drawn with its
@@ -323,8 +323,8 @@ function validateSlotBody(
         }
     }
     if (raw.fill !== undefined && raw.fill !== 'fit') {
-        if (raw.fill === 'fill') {
-            slot.fill = 'fill';
+        if (raw.fill === 'fill' || raw.fill === 'stretch') {
+            slot.fill = raw.fill;
         } else {
             issues.push({ path: `${path}.fill`, message: `expected one of ${SLOT_FILLS.join(', ')} (defaulted to 'fit')` });
         }

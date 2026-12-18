@@ -51,6 +51,16 @@ import type { BlockUsageSummary } from './blockSchemeDraft';
 
 import styles from './blocksPage.module.scss';
 
+/**
+ * Glyph sizes for the two previews. Large on purpose (owner, 2026-12-17: "make
+ * this display way bigger"): the template editor's preview is where an author
+ * judges how each sign sits in its box, and a block is drawn inside the middle
+ * half of its glyph box, so 72 px showed a block barely 36 px tall. A long
+ * word still shrinks to fit (`fit="shrink"`).
+ */
+export const TEMPLATE_PREVIEW_GLYPH_PX = 240;
+export const TRY_A_WORD_GLYPH_PX = 160;
+
 export interface BlockPreviewProps {
     /** The scheme to render with (the draft, edited template applied, enabled). */
     scheme: BlockScheme;

@@ -43,7 +43,7 @@ import Button, { buttonStyles } from '@vendor/cyber-components/interactable/butt
 import type { VariantGroup } from '../../../../db/types';
 import type { BlockRole, BlockScheme, BlockTemplate } from '../../../../blocks';
 import RectLayoutEditor from './RectLayoutEditor';
-import BlockPreview from './BlockPreview';
+import BlockPreview, { TEMPLATE_PREVIEW_GLYPH_PX } from './BlockPreview';
 import SlotSettings from './SlotSettings';
 import { SLOT_ARRANGE_LABELS, describeSlotCount, labelWithCount, slotCountOf } from './slotCount';
 import {
@@ -246,7 +246,8 @@ export default function TemplateEditor({ template, scheme, groups, isNew, onChan
                     )}
                 </div>
 
-                <BlockPreview scheme={preview} />
+                {/* Big: this is where the author judges how each sign sits in its box. */}
+                <BlockPreview scheme={preview} glyphSize={TEMPLATE_PREVIEW_GLYPH_PX} />
             </div>
         </section>
     );

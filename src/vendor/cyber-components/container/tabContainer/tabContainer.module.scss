@@ -61,10 +61,17 @@
 // Clipping viewport. Padding lives HERE (not on the track) so the active
 // tab's baseline pseudo-elements — clipped at the padding-box edge — still
 // run through the 1em inset all the way to the card edges.
+//
+// The baseline sits in the tab's last pixel, which used to be the clip's last
+// pixel too. At a fractional screen scale (Windows 110 %, DPR 1.1) the clip edge
+// rounds up and the 1px line vanished — the panel's top border was missing
+// (etymolog, 2026-12-17). 2px of room below, cancelled by the negative margin,
+// keeps the line inside the clip without moving anything.
 .tabClip {
     position: relative;
     overflow: hidden;
-    padding: 0 1em;
+    padding: 0 1em 2px;
+    margin-bottom: -2px;
     flex: 1 1 auto;
     min-width: 0;
 }

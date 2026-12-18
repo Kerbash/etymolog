@@ -59,9 +59,11 @@ export type SlotPin =
 /**
  * How the sign fits its box. `'fit'` (absent) shrinks the sign inside the box
  * (`meet`); `'fill'` grows it to span the box and lets the rest overflow past
- * the box edges rather than crop or stretch (`slice` + `overflow="visible"`).
+ * the box edges rather than crop or stretch (`slice` + `overflow="visible"`);
+ * `'stretch'` scales width and height separately so the sign's ink exactly
+ * covers the box (`preserveAspectRatio="none"`) — the pin has no effect.
  */
-export type SlotFill = 'fit' | 'fill';
+export type SlotFill = 'fit' | 'fill' | 'stretch';
 
 /** One rectangle of a template's layout, on the unit square (0..1). */
 export interface BlockSlot {
@@ -74,7 +76,7 @@ export interface BlockSlot {
     h: number;
     /** Where the sign sits in the box. Absent = 'center' (N1: written only when not 'center'). */
     pin?: SlotPin;
-    /** How the sign fits the box. Absent = 'fit' (N1: written only when 'fill'). */
+    /** How the sign fits the box. Absent = 'fit' (N1: written only when not 'fit'). */
     fill?: SlotFill;
     /**
      * Fewest signs this slot takes: `0` makes it optional. Absent = 1
